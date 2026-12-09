@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大学物理下 · 期末复习系统</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7490'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a5f3fc' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+
+/* ============ 通用复习系统样式（6 门课复用，主题色由 COURSE 覆盖） ============ */
+:root{
+  --primary:#0e7490; --primary-d:#155e75; --cyan:#0891b2; --cyan-l:#22d3ee;
+  --pale:#ecfeff; --pale-2:#f0f9ff; --bg:#f4fbfd; --white:#fff;
+  --ink:#0f2a33; --ink-2:#335663; --line:#cfeaf2;
+  --t-must:#dc2626; --t-hot:#ea580c; --t-hard:#7c3aed; --t-easy:#059669; --t-know:#64748b;
+  --major:#f59e0b; --minor:#0891b2;
+  --nav-h:60px; --ok:#059669; --bad:#dc2626; --warn:#d97706;
+  --shadow:0 10px 30px rgba(14,116,144,.10); --shadow-s:0 4px 14px rgba(14,116,144,.08);
+  --font-title:"STZhongsong","华文中宋","SimSun",serif;
+  --font-body:"STFangsong","华文仿宋","FangSong",serif;
+  --font-kai:"KaiTi","楷体",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);padding-top:var(--nav-h);
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.10),transparent 42%),
+                   radial-gradient(circle at 88% 4%,rgba(14,116,144,.09),transparent 40%);
+  line-height:1.85;font-size:16px}
+::selection{background:rgba(34,211,238,.35)}
+button{font-family:inherit}
+
+/* ---- 导航 ---- */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:500;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:6px;
+  box-shadow:0 2px 12px rgba(14,116,144,.06)}
+.topnav .brand{font-family:var(--font-title);font-size:18px;color:var(--primary-d);letter-spacing:.06em;
+  display:flex;align-items:center;gap:9px;margin-right:14px;white-space:nowrap}
+.topnav .brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--primary),var(--cyan));
+  display:grid;place-items:center;color:#fff;font-size:14px}
+.topnav .nav-links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav .nav-links::-webkit-scrollbar{display:none}
+.topnav .nav-links a{font-family:var(--font-kai);font-size:15px;color:var(--ink-2);text-decoration:none;
+  padding:8px 14px;border-radius:10px;white-space:nowrap;transition:all .2s}
+.topnav .nav-links a:hover{background:var(--pale);color:var(--primary)}
+.topnav .nav-links a.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff}
+
+/* ---- 视图 ---- */
+.view{display:none;animation:viewIn .35s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+
+/* ---- 通用折叠 ---- */
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1)}
+.acc-body>.inner{overflow:hidden;min-height:0}
+.acc.open>.acc-body{grid-template-rows:1fr}
+.chev{transition:transform .35s;flex:none}
+.acc.open>.acc-head .chev{transform:rotate(90deg)}
+
+/* ---- 章 ---- */
+.chapter{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:22px;box-shadow:var(--shadow);overflow:hidden}
+.ch-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;
+  background:linear-gradient(90deg,var(--primary),var(--cyan));color:#ecfeff}
+.ch-num{font-family:var(--font-title);font-size:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:10px;padding:4px 14px;letter-spacing:.08em}
+.ch-name{font-family:var(--font-title);font-size:20px;letter-spacing:.08em;flex:1}
+.ch-head .chev{stroke:#e6fbff}
+.ch-body .inner{padding:8px 18px 16px}
+
+/* ---- 小节 ---- */
+.section{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--pale-2)}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer}
+.sec-head .bar{width:5px;height:20px;border-radius:3px;background:var(--cyan)}
+.sec-head h3{font-family:var(--font-title);font-size:17px;color:var(--primary-d);flex:1;letter-spacing:.04em}
+.sec-head .chev{stroke:var(--cyan)}
+.sec-body .inner{padding:2px 16px 14px}
+
+/* ---- 知识点 ---- */
+.kp{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:12px}
+.kp-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.kp-head h4{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;color:var(--ink)}
+.kp-head .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kp-head .chev{stroke:var(--primary)}
+.kp-body .inner{padding:0 18px 18px}
+.define{font-size:15.5px;padding:10px 14px;background:var(--pale);border-left:4px solid var(--cyan);border-radius:0 8px 8px 0}
+.plain{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--major);border-radius:0 10px 10px 0;
+  padding:12px 16px;font-family:var(--font-kai);font-size:15.5px}
+.plain .p-t{font-family:var(--font-title);color:#b45309;display:block;margin-bottom:4px;letter-spacing:.1em}
+.key-list{margin-top:12px;padding-left:4px}
+.key-list li{list-style:none;position:relative;padding-left:20px;margin-top:7px;font-size:15px}
+.key-list li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:2px;background:var(--cyan-l);transform:rotate(45deg)}
+
+/* ---- 标签 ---- */
+.tag{display:inline-block;font-family:var(--font-kai);font-size:13px;padding:2px 11px;border-radius:12px;white-space:nowrap;border:1px solid transparent}
+.tag.must{color:var(--t-must);background:#fef2f2;border-color:#fecaca}
+.tag.hot{color:var(--t-hot);background:#fff7ed;border-color:#fed7aa}
+.tag.hard{color:var(--t-hard);background:#f5f3ff;border-color:#ddd6fe}
+.tag.easy{color:var(--t-easy);background:#ecfdf5;border-color:#a7f3d0}
+.tag.know{color:var(--t-know);background:#f8fafc;border-color:#e2e8f0}
+
+/* ---- 对比表 / 图解 ---- */
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmp th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;padding:10px 14px;text-align:left;font-family:var(--font-title)}
+.cmp td{padding:9px 14px;border-bottom:1px solid #e6f1f5}
+.cmp tr:last-child td{border-bottom:none}
+.figure{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:#fff;overflow:hidden}
+.fig-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--pale-2);border-bottom:1px solid var(--line)}
+.f-title{font-family:var(--font-title);font-size:15px;color:var(--primary-d);flex:1}
+.fig-switch{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:16px;padding:5px 14px;cursor:pointer;font-size:13px;font-family:var(--font-kai)}
+.fig-stage{padding:16px;display:grid;place-items:center}
+.fig-note{padding:8px 16px 14px;font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2)}
+
+/* ---- 首页 ---- */
+.home-hero{background:linear-gradient(150deg,#083344,#0e5066 60%,var(--primary));border-radius:22px;padding:42px 38px;color:#e6fbff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.home-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 70%)}
+.home-hero h2{font-family:var(--font-title);font-size:clamp(24px,4vw,34px);letter-spacing:.1em;position:relative;z-index:1}
+.home-hero p{font-family:var(--font-kai);margin-top:14px;color:#b9e6f2;max-width:660px;line-height:1.9;position:relative;z-index:1}
+.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--font-kai);font-size:15px;padding:11px 22px;border-radius:24px;transition:all .22s;text-decoration:none}
+.btn-primary{background:#22d3ee;color:#06303d;font-weight:bold}
+.btn-primary:hover{background:#67e8f9;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#e6fbff;border:1px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-line{background:#fff;color:var(--primary-d);border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.btn-line:hover{border-color:var(--cyan);color:var(--cyan)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-s)}
+.sc-label{font-family:var(--font-kai);color:var(--ink-2);font-size:14px}
+.sc-value{font-family:var(--font-title);font-size:30px;color:var(--primary-d);margin-top:6px}
+.sc-sub{font-size:13px;color:var(--t-know);margin-top:4px;font-family:var(--font-kai)}
+.section-title{font-family:var(--font-title);font-size:20px;color:var(--primary-d);margin:34px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:.05em}
+.section-title::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--primary),var(--cyan))}
+.progress-bar{height:10px;background:#e3f2f7;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--cyan-l));border-radius:6px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.chip-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:all .22s;box-shadow:var(--shadow-s);text-decoration:none;color:var(--ink);display:block}
+.chip-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 24px rgba(14,116,144,.14)}
+.cc-no{font-family:var(--font-title);color:var(--cyan);font-size:14px}
+.cc-name{font-family:var(--font-kai);font-size:16px;font-weight:bold;margin-top:5px}
+.cc-meta{font-size:12.5px;color:var(--t-know);margin-top:8px}
+.chip-card.done .cc-no::after{content:" ✓";color:var(--ok)}
+.countdown-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.countdown-num{font-family:var(--font-title);font-size:46px;color:var(--warn);line-height:1}
+.countdown-label{font-family:var(--font-kai);color:var(--ink-2)}
+.inline-input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;color:var(--ink)}
+
+/* ---- 测试 ---- */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filter-bar select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;cursor:pointer}
+.q-summary{font-family:var(--font-kai);color:var(--ink-2);font-size:14px;margin-left:auto}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.q-index{font-family:var(--font-title);color:var(--primary);font-weight:bold;flex:none}
+.q-text{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;min-width:200px;line-height:1.7}
+.q-badges{display:flex;gap:6px;flex-wrap:wrap}
+.stars{color:var(--major);letter-spacing:1px;font-size:13px}
+.opt-list{margin-top:16px;display:grid;gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:all .18s;font-family:var(--font-kai);font-size:15.5px;background:#fbfdfe}
+.opt:hover{border-color:var(--cyan);background:var(--pale)}
+.opt-key{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.opt.selected{border-color:var(--primary);background:var(--pale)}
+.opt.selected .opt-key{background:var(--primary);color:#fff;border-color:var(--primary)}
+.opt.correct{border-color:var(--ok);background:#ecfdf5}
+.opt.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.opt.wrong .opt-key{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.disabled{cursor:default;pointer-events:none}
+.q-exp{margin-top:14px;padding:14px 16px;border-radius:10px;background:#f0f9ff;border-left:4px var(--cyan) solid;font-family:var(--font-kai);font-size:14.5px;display:none;line-height:1.8}
+.q-exp.show{display:block}
+.qe-t{font-family:var(--font-title);color:var(--primary-d);display:block;margin-bottom:4px}
+.q-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:18px;padding:7px 16px;cursor:pointer;font-family:var(--font-kai);font-size:13.5px;transition:all .2s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.result-banner{border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;color:#fff;display:none}
+.result-banner.show{display:block}
+.rb-score{font-family:var(--font-title);font-size:44px}
+.result-banner.good{background:linear-gradient(150deg,#059669,#10b981)}
+.result-banner.mid{background:linear-gradient(150deg,#d97706,#f59e0b)}
+.result-banner.low{background:linear-gradient(150deg,#dc2626,#ef4444)}
+
+/* ---- 考试 ---- */
+.exam-setup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow-s)}
+.exam-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.exam-mode{border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;background:#fbfdfe}
+.exam-mode:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.exam-mode h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px}
+.exam-mode p{font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.7}
+.exam-bar{position:sticky;top:var(--nav-h);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.exam-timer{font-family:var(--font-title);font-size:22px;color:var(--bad);font-variant-numeric:tabular-nums}
+
+/* ---- 错题 ---- */
+.empty-state{text-align:center;padding:60px 20px;color:var(--t-know);font-family:var(--font-kai)}
+.es-icon{font-size:52px;margin-bottom:12px}
+.wrong-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.wi-meta{font-size:13px;color:var(--t-know);font-family:var(--font-kai);margin-bottom:8px}
+
+/* ---- 计划 ---- */
+.plan-day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.plan-day.done{background:#f6fef9}
+.plan-day h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px;display:flex;align-items:center;gap:10px}
+.plan-task{display:flex;gap:11px;align-items:flex-start;margin-top:11px;font-family:var(--font-kai);font-size:15px;cursor:pointer}
+.plan-task input{margin-top:5px;width:17px;height:17px;accent-color:var(--primary);flex:none}
+.plan-task.done{color:var(--t-know);text-decoration:line-through}
+
+/* ---- 速记 tab ---- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:9px 20px;cursor:pointer;font-family:var(--font-kai);font-size:15px;transition:all .2s}
+.tab-btn.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;border-color:transparent}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.err-block{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow-s)}
+.eb-head{background:linear-gradient(90deg,#7f1d1d,#dc2626);color:#fff;padding:14px 22px;font-family:var(--font-title);font-size:16.5px;display:flex;align-items:center;gap:10px}
+.eb-body{padding:18px 24px}
+.err-row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:14.5px}
+.err-row:last-child{border-bottom:none}
+.er-k{color:var(--primary-d);font-family:var(--font-title);font-size:14px}
+.err-row.bad .er-k{color:var(--bad)}.err-row.good .er-k{color:var(--ok)}
+.tpl-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.tpl-block h4{font-family:var(--font-title);color:var(--primary-d);font-size:18px;margin-bottom:12px}
+.tpl-steps{counter-reset:tpl}
+.tpl-steps li{list-style:none;position:relative;padding-left:38px;margin-top:11px;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.tpl-steps li::before{counter-increment:tpl;content:counter(tpl);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--pale);border:1px solid var(--cyan);color:var(--primary);display:grid;place-items:center;font-family:var(--font-title);font-size:13px}
+.formula-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-s);margin-bottom:18px}
+.formula-tbl th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;font-family:var(--font-title);padding:12px 16px;text-align:left;font-size:15px}
+.formula-tbl td{padding:13px 16px;border-bottom:1px solid #e6f1f5;font-family:var(--font-kai);font-size:14.5px;vertical-align:top}
+.formula-tbl tr:last-child td{border-bottom:none}
+.f-eq{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;color:var(--primary-d);white-space:nowrap}
+.f-cond{color:var(--warn);font-size:13.5px}
+.sprint-list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 24px;box-shadow:var(--shadow-s);margin-bottom:16px}
+.sprint-list li{list-style:none;padding:11px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.sprint-list li:last-child{border-bottom:none}
+.sprint-list li b{color:var(--primary-d)}
+
+/* ---- 响应式 ---- */
+@media (max-width:760px){
+  .wrap{padding:20px 14px 50px}
+  .home-hero{padding:30px 22px}
+  .q-card,.wrong-item,.tpl-block,.plan-day{padding:18px 16px}
+  .err-row{grid-template-columns:1fr;gap:4px}
+  .formula-tbl{display:block;overflow-x:auto}
+  .topnav{padding:0 12px}
+  .topnav .brand{margin-right:8px;font-size:16px}
+  .topnav .nav-links a{padding:7px 10px;font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span class="logo">大学物理下</span>大学物理下复习系统</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/study" data-route="study">章节学习</a>
+    <a href="#/quiz" data-route="quiz">在线测试</a>
+    <a href="#/exam" data-route="exam">模拟考试</a>
+    <a href="#/wrong" data-route="wrong">错题本</a>
+    <a href="#/sprint" data-route="sprint">速记专区</a>
+    <a href="#/plan" data-route="plan">学习计划</a>
+    <a href="../" style="color:#fff;background:linear-gradient(150deg,var(--primary),var(--cyan));margin-left:6px">课程中心</a>
+  </div>
+</nav>
+
+<!-- 首页 -->
+<div class="view" id="view-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <h2>大学物理下 · 期末复习系统</h2>
+      <p>大学物理下</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/study">开始复习 →</a>
+        <a class="btn btn-ghost" href="#/quiz">知识点自测</a>
+        <a class="btn btn-ghost" href="#/exam">模拟考试</a>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">章节进度</div><div class="sc-value" id="homeChDone">0</div><div class="sc-sub">已完成章节</div></div>
+      <div class="stat-card"><div class="sc-label">题库规模</div><div class="sc-value" id="homeBank">0</div><div class="sc-sub">在线测试题</div></div>
+      <div class="stat-card"><div class="sc-label">测试正确率</div><div class="sc-value" id="homeRate">--</div><div class="sc-sub">累计作答</div></div>
+      <div class="stat-card"><div class="sc-label">错题本</div><div class="sc-value" id="homeWrong">0</div><div class="sc-sub">待攻克错题</div></div>
+    </div>
+    <div class="section-title">整体复习进度</div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>章节内容掌握情况</span><span id="homePct">0%</span></div>
+      <div class="progress-bar"><i id="homeBar" style="width:0%"></i></div>
+    </div>
+    <div class="section-title">考前倒计时</div>
+    <div class="stat-card countdown-box">
+      <div class="countdown-num" id="cdNum">--</div>
+      <div class="countdown-label">天<br><span style="font-size:12.5px;color:var(--t-know)">距离考试</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" class="inline-input" id="examDateInput">
+        <button class="mini-btn" id="saveExamDate" type="button">保存考试日期</button>
+      </div>
+    </div>
+    <div class="section-title">知识体系 · 点击进入章节</div>
+    <div class="chip-grid" id="homeChips"></div>
+  </div>
+</div>
+
+<!-- 在线测试 -->
+<div class="view" id="view-quiz">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">知识点在线自测</div>
+    <div class="filter-bar">
+      <select id="fCh"><option value="0">全部章节</option></select>
+      <select id="fType"><option value="0">全部题型</option><option value="single">选择题</option><option value="judge">判断题</option></select>
+      <select id="fLevel"><option value="0">全部难度</option><option value="1">★ 基础题</option><option value="2">★★ 提高题</option><option value="3">★★★ 综合题</option></select>
+      <button class="mini-btn" id="quizStart" type="button">开始练习</button>
+      <span class="q-summary" id="quizSummary"></span>
+    </div>
+    <div class="result-banner" id="quizBanner"><div class="rb-score" id="rbScore"></div><div id="rbText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    <div id="quizMount"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn btn-line" id="quizRetry" type="button" style="display:none">再练一遍</button></div>
+  </div>
+</div>
+
+<!-- 模拟考试 -->
+<div class="view" id="view-exam">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">综合模拟考试</div>
+    <div class="exam-setup" id="examSetup">
+      <p style="font-family:var(--font-kai);color:var(--ink-2)">从题库随机抽题组卷，限时作答、交卷评分。以下试卷为基于课程重点的预测性练习，不代表真实考试真题。</p>
+      <div class="exam-modes">
+        <div class="exam-mode" data-mode="basic"><h4>基础模拟卷</h4><p>覆盖核心知识，以基础与提高题为主，用于查漏补缺。</p></div>
+        <div class="exam-mode" data-mode="advanced"><h4>进阶模拟卷</h4><p>提高与综合题占比更高，强化综合计算与分析。</p></div>
+        <div class="exam-mode" data-mode="keynote"><h4>考前押重点卷</h4><p>优先抽取高频考点题，围绕必考结论集中训练。</p></div>
+      </div>
+    </div>
+    <div id="examPanel" style="display:none">
+      <div class="exam-bar">
+        <div class="exam-timer" id="examTimer">00:00</div>
+        <div style="font-family:var(--font-kai);font-size:14px;color:var(--ink-2)" id="examInfo"></div>
+        <button class="btn btn-primary" id="examSubmit" type="button" style="margin-left:auto;padding:8px 18px">交卷</button>
+      </div>
+      <div id="examMount"></div>
+      <div class="result-banner" id="examBanner"><div class="rb-score" id="examScore"></div><div id="examText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="btn btn-line" id="examBack" type="button" style="display:none">返回选择试卷</button></div>
+  </div>
+</div>
+
+<!-- 错题本 -->
+<div class="view" id="view-wrong">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">我的错题本</div>
+    <div class="filter-bar">
+      <button class="mini-btn" id="wrongClear" type="button">清空错题本</button>
+      <span class="q-summary" id="wrongSummary"></span>
+    </div>
+    <div id="wrongMount"></div>
+  </div>
+</div>
+
+<!-- 学习计划 -->
+<div class="view" id="view-plan">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">7 天复习计划</div>
+    <div class="stat-card" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>每日任务完成情况</span><span id="planPct">0%</span></div>
+      <div class="progress-bar"><i id="planBar" style="width:0%"></i></div>
+    </div>
+    <div id="planMount"></div>
+  </div>
+</div>
+
+<!-- 速记专区 -->
+<div class="view" id="view-sprint">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">考前速记 · 高频易错 · 解题模板 · 公式大全</div>
+<div class="tabs" id="sprintTabs">
+  <button class="tab-btn active" data-tab="t1" type="button">考前速记</button>
+  <button class="tab-btn" data-tab="t2" type="button">高频易错</button>
+  <button class="tab-btn" data-tab="t3" type="button">解题模板</button>
+  <button class="tab-btn" data-tab="t4" type="button">公式大全</button>
+</div>
+
+<div class="tab-pane active" id="t1">
+  <ul class="sprint-list">
+    <li><b>点电荷：</b>E=q/(4πε0r²)，U=q/(4πε0r)；E 矢量叠加、U 代数叠加。</li>
+    <li><b>高斯定理：</b>∮E·dS=q内/ε0；球面内 E=0；无限大平面 E=σ/(2ε0)。</li>
+    <li><b>场强电势：</b>E=−dU/dl，沿电场线电势降低。</li>
+    <li><b>电容：</b>平行板 C=ε0εrS/d；串联倒数相加、并联直接相加；W=CU²/2。</li>
+    <li><b>磁场：</b>长直导线 B=μ0I/(2πa)；圆心 B=μ0I/(2R)；螺线管 B=μ0nI。</li>
+    <li><b>洛伦兹力：</b>r=mv/(qB)，T=2πm/(qB) 与速率无关，不做功。</li>
+    <li><b>感应：</b>ε=−dΦ/dt；直杆切割 ε=BLv；自感 εL=−L dI/dt。</li>
+    <li><b>双缝：</b>Δx=λD/d；单缝暗纹 a sinθ=kλ；光栅 (a+b)sinθ=kλ。</li>
+    <li><b>偏振：</b>马吕斯 I=I0cos²α；布儒斯特 tan i0=n2/n1。</li>
+    <li><b>近代：</b>Δt=γΔτ，L=L0/γ；hν=W+Ekmax；λ=h/p；E=mc²。</li>
+  </ul>
+</div>
+
+<div class="tab-pane" id="t2">
+  <div class="err-block">
+    <div class="eb-head">易错点 1 · 单缝与双缝公式记反</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把 a sinθ=kλ 当双缝明纹或单缝明纹乱用。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>双缝 d sinθ=kλ 是明纹；单缝 a sinθ=kλ 是暗纹，形式相同意义相反。</span></div>
+    </div>
+  </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 2 · 高斯面场强来源</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>认为高斯面上 E 只由面内电荷产生。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>通量只由面内电荷决定，但面上各点 E 由内外电荷共同产生。</span></div>
+    </div>
+  </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 3 · 洛伦兹力做功</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>认为洛伦兹力可以改变带电粒子动能。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>F⊥v 恒成立，洛伦兹力永不做功，只改变方向。</span></div>
+    </div>
+  </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 4 · 光电效应光强作用</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>认为增大光强能使低于红限的光产生光电子。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>能否发生只取决于频率是否超过红限；光强只影响光电子数目。</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane" id="t3">
+  <div class="tpl-block">
+    <h4>模板一 · 高斯定理求场强</h4>
+    <ol class="tpl-steps">
+      <li>分析电荷分布的对称性。</li>
+      <li>选合适高斯面（球/柱/盒），使 E 在面上恒定或通量为零。</li>
+      <li>计算通量与面内电荷。</li>
+      <li>解出 E 并标明方向与适用区域。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板二 · 干涉条纹计算</h4>
+    <ol class="tpl-steps">
+      <li>确定两相干光的光路。</li>
+      <li>算光程差 δ（注意半波损失）。</li>
+      <li>δ=kλ 明纹、δ=(2k+1)λ/2 暗纹。</li>
+      <li>代入几何关系求条纹位置或间距。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板三 · 电磁感应计算</h4>
+    <ol class="tpl-steps">
+      <li>规定回路正方向。</li>
+      <li>写出磁通 Φ(t) 表达式。</li>
+      <li>ε=−dΦ/dt 求电动势。</li>
+      <li>由楞次定律核对感应电流方向。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="tab-pane" id="t4">
+  <table class="formula-tbl">
+    <thead><tr><th>公式</th><th>含义</th><th>条件</th></tr></thead>
+    <tbody>
+      <tr><td class="f-eq">E = q/(4πε0r²)</td><td>点电荷场强</td><td class="f-cond">真空</td></tr>
+      <tr><td class="f-eq">∮E·dS = q内/ε0</td><td>高斯定理</td><td class="f-cond">闭合面</td></tr>
+      <tr><td class="f-eq">C = ε0εrS/d</td><td>平行板电容</td><td class="f-cond">忽略边缘</td></tr>
+      <tr><td class="f-eq">B = μ0I/(2πa)</td><td>长直导线磁场</td><td class="f-cond">无限长</td></tr>
+      <tr><td class="f-eq">r = mv/(qB)</td><td>带电粒子圆周半径</td><td class="f-cond">v⊥B</td></tr>
+      <tr><td class="f-eq">ε = −dΦ/dt</td><td>法拉第电磁感应定律</td><td class="f-cond">单匝</td></tr>
+      <tr><td class="f-eq">Δx = λD/d</td><td>双缝条纹间距</td><td class="f-cond">小角度</td></tr>
+      <tr><td class="f-eq">hν = W + mv²max/2</td><td>爱因斯坦光电方程</td><td class="f-cond">ν>ν0</td></tr>
+    </tbody>
+  </table>
+</div>
+  </div>
+</div>
+
+<!-- 章节学习 -->
+<div class="view" id="view-study">
+<main>
+<!-- ===== 章节学习：大学物理下（扩充版） ===== -->
+<section class="chapter acc" id="ch1">
+  <div class="ch-head acc-head"><span class="ch-num">第一章</span><span class="ch-name">真空中的静电场</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.1 库仑定律与电场强度</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电荷守恒与库仑定律</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">电荷量子化 q=ne，守恒定律普适。真空中点电荷间 F=q1q2/(4πε0r²)，方向沿连线，同号相斥异号相吸；ε0=8.85×10⁻¹² F/m，1/(4πε0)=9×10⁹ N·m²/C²。</p>
+            <ul class="key-list"><li>只适用于点电荷（或球对称带电体外部）</li><li>多个电荷作用力矢量叠加</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电场强度与叠加原理</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">E=F/q0（试探电荷受力与电量之比），点电荷场 E=q/(4πε0r²)。连续带电体分割成 dq 后矢量积分。电偶极子中垂线上 E 与电矩反向。</p>
+            <div class="plain"><span class="p-t">大白话</span>场强是“每库仑受多大力”，与放不放试探电荷无关，是电场自己的属性。</div>
+            <ul class="key-list"><li>E 是矢量，叠加要分量积分</li><li>对称性可先判断某些分量抵消</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.2 电通量与高斯定理</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电场线与电通量</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">电场线起于正电荷止于负电荷、不闭合不相交，疏密表示场强大小。电通量 Φe=∫E·dS，闭合面取外法线为正。</p>
+            <ul class="key-list"><li>穿出为正、穿入为负</li><li>通量是标量</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>高斯定理及其应用</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">∮E·dS=Σq内/ε0：闭合面电通量只由面内电荷决定（但面上 E 由内外电荷共同产生）。适用于球、柱、面对称分布：均匀带电球面外 E=q/(4πε0r²)、内 E=0；无限长直线 E=λ/(2πε0r)；无限大平面 E=σ/(2ε0)。</p>
+            <table class="cmp"><tr><th>带电体</th><th>场强</th><th>特点</th></tr><tr><td>均匀带电球面外</td><td>q/(4πε0r²)</td><td>等效点电荷</td></tr><tr><td>均匀带电球面内</td><td>0</td><td>屏蔽</td></tr><tr><td>无限长带电直线</td><td>λ/(2πε0r)</td><td>∝1/r</td></tr><tr><td>无限大带电平面</td><td>σ/(2ε0)</td><td>均匀场</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>环路定理与静电场性质</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">∮E·dl=0：静电场是保守场（无旋场），电场力做功与路径无关，这是引入电势的依据。静电场是有源无旋场。</p>
+            <ul class="key-list"><li>高斯定理→有源；环路定理→无旋</li><li>感生电场则是有旋无源场，两者相反</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch2">
+  <div class="ch-head acc-head"><span class="ch-num">第二章</span><span class="ch-name">电势、导体与电介质</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.1 电势及其与场强的关系</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电势与电势差</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">U_a=∫_a^∞ E·dl（取无穷远为零势点），点电荷电势 U=q/(4πε0r)。电势差 U_ab=U_a−U_b=W_ab/q0。电势是标量，叠加用代数和。</p>
+            <ul class="key-list"><li>电势正负由电荷符号决定</li><li>电势零点可任选，电势差不变</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>场强与电势的关系</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">E=−∇U，即 E_l=−dU/dl：场强指向电势下降最快方向，大小等于电势的空间变化率。等势面与电场线处处正交，等势面密处场强大。</p>
+            <div class="plain"><span class="p-t">大白话</span>电势像地形高度，场强像坡度：坡越陡场越强，水（正电荷）往低处流。</div>
+            <ul class="key-list"><li>E=0 处 U 不一定为 0，U=0 处 E 不一定为 0</li><li>沿电场线方向电势降低</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.2 导体、电介质与电场能量</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>导体的静电平衡</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">静电平衡时导体内部 E=0、整体等势、电荷只分布在外表面（曲率大处密度大）；空腔内无电荷时腔内 E=0（静电屏蔽）。表面附近 E=σ/ε0。</p>
+            <ul class="key-list"><li>内部场强为零是感应电荷与外场叠加的结果</li><li>尖端放电源于曲率大处 σ 大</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电介质极化与有介质的高斯定理</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">电介质极化产生束缚电荷，削弱原场。电位移 D=ε0εr E，有介质时 ∮D·dS=Σq自由：D 通量只与自由电荷有关。相对介电常数 εr>1。</p>
+            <ul class="key-list"><li>E 变为真空时的 1/εr（充满均匀介质时）</li><li>D 是为了方便引入的辅助量</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电容与电场能量</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">C=Q/U 只由几何与介质决定。平行板 C=ε0εr S/d；孤立球 C=4πε0R。串联 1/C=Σ1/Ci（电荷相同），并联 C=ΣCi（电压相同）。储能 W=QU/2=CU²/2=Q²/(2C)；能量密度 w=ε0εr E²/2。</p>
+            <table class="cmp"><tr><th>连接</th><th>相同量</th><th>等效电容</th></tr><tr><td>串联</td><td>电荷 Q</td><td>1/C=Σ1/Ci</td></tr><tr><td>并联</td><td>电压 U</td><td>C=ΣCi</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch3">
+  <div class="ch-head acc-head"><span class="ch-num">第三章</span><span class="ch-name">稳恒磁场</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.1 磁场的产生与计算</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>磁感应强度与毕奥-萨伐尔定律</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">电流元产生 dB=μ0 I dl×r̂/(4πr²)。典型结果：无限长直导线 B=μ0I/(2πa)；圆电流圆心 B=μ0I/(2R)；圆弧圆心 B=μ0Iθ/(4πR)。方向用右手螺旋。</p>
+            <ul class="key-list"><li>dB 垂直于 dl 与 r 构成的平面</li><li>直线电流延长线上 B=0</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>安培环路定理</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">∮B·dl=μ0ΣI内：B 的环流只与穿过回路的电流有关（回路外电流不贡献环流但贡献 B）。适用于对称分布：长直螺线管内 B=μ0nI（均匀），螺绕环 B=μ0NI/(2πr)。</p>
+            <div class="plain"><span class="p-t">大白话</span>高斯定理管电场的“发散”，安培环路定理管磁场的“旋转”；穿过回路才算数，方向按右手定则取正负。</div>
+            <ul class="key-list"><li>电流方向与绕行方向右手关系定正负</li><li>磁场是无源有旋场：∮B·dS=0</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.2 磁场对电流与电荷的作用</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>安培力与磁力矩</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">电流元受力 dF=I dl×B；均匀场中直导线 F=BILsinθ。载流线圈磁矩 m=NIS，力矩 M=m×B，使磁矩转向与 B 同向；均匀场中线圈合力为零。</p>
+            <ul class="key-list"><li>平行电流同向相吸、反向相斥</li><li>电动机原理即磁力矩</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>洛伦兹力与带电粒子运动</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">F=qv×B，始终垂直速度、不做功。v⊥B 时匀速圆周：半径 r=mv/(qB)，周期 T=2πm/(qB)（与速率无关）；v 与 B 斜交时螺旋线，螺距 h=v∥T。霍尔效应可判断载流子符号。</p>
+            <ul class="key-list"><li>洛伦兹力只改变方向不改变动能</li><li>回旋加速器利用 T 与 v 无关</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch4">
+  <div class="ch-head acc-head"><span class="ch-num">第四章</span><span class="ch-name">电磁感应</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.1 感应电动势</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>法拉第定律与楞次定律</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">ε=−dΦ/dt（N 匝乘 N），负号体现楞次定律：感应电流的效果总是反抗磁通变化。磁通 Φ=∫B·dS，变化可来自 B、面积或夹角。</p>
+            <div class="plain"><span class="p-t">大白话</span>楞次定律就是“电磁惯性”：磁通要增我压着不让增，要减我托着不让减。</div>
+            <ul class="key-list"><li>先定正方向再算符号</li><li>反抗的是变化而不是磁通本身</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>动生电动势与感生电动势</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">动生：导体在磁场中运动，非静电力是洛伦兹力，ε=∫(v×B)·dl，直杆垂直切割 ε=BLv。感生：磁场随时间变化激发涡旋电场（有旋无源），ε=∮E感·dl=−dΦ/dt。</p>
+            <table class="cmp"><tr><th>类型</th><th>原因</th><th>非静电力</th></tr><tr><td>动生</td><td>导体运动</td><td>洛伦兹力</td></tr><tr><td>感生</td><td>B 随时间变化</td><td>涡旋电场力</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.2 自感、互感与磁场能量</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>自感与互感</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">自感 εL=−L dI/dt，L=Φ/I 由线圈几何与介质决定，长直螺线管 L=μ0n²V。互感 ε12=−M dI2/dt，M 由两线圈相对位置决定。</p>
+            <ul class="key-list"><li>自感阻碍电流变化：通电阻增、断电阻减</li><li>断电自感可产生高压电弧</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>磁场能量</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">自感线圈储能 W=LI²/2；磁能密度 w=B²/(2μ0)=B·H/2。与电场能量 w=ε0E²/2 对应，电磁场是能量的携带者。</p>
+            <ul class="key-list"><li>W=LI²/2 与 W=CU²/2 对偶</li><li>能量定域于场中</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch5">
+  <div class="ch-head acc-head"><span class="ch-num">第五章</span><span class="ch-name">电磁场与电磁波</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.1 麦克斯韦方程组</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>位移电流</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">麦克斯韦假设变化的电场等效于电流：Id=ε0 dΦe/dt（位移电流），使安培环路定理推广为全电流定理 ∮H·dl=I传导+Id。电容器充放电时极板间靠位移电流“接通”磁场。</p>
+            <ul class="key-list"><li>位移电流不产生焦耳热</li><li>变化电场激发磁场</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>麦克斯韦方程组要点</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">四个方程：电场高斯（电荷激发电场）、磁场高斯（磁通连续、无磁单极）、法拉第（变化磁场激发电场）、全电流安培（电流与变化电场激发磁场）。预言电磁波，速度 c=1/√(μ0ε0)。</p>
+            <ul class="key-list"><li>变化电场与变化磁场互相激发形成波</li><li>光是电磁波</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.2 电磁波的性质</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电磁波的基本性质</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">电磁波是横波：E⊥B⊥传播方向，E×B 指向传播方向；E 与 B 同相位，E=cB；真空中速度 c=3×10⁸ m/s。能流密度 S=E×H（坡印廷矢量），平均值即波强。</p>
+            <ul class="key-list"><li>E、B 同时达到最大同时为零</li><li>波强正比于 E 振幅平方</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电磁波谱</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">按频率从低到高：无线电波、微波、红外、可见光（400–760 nm）、紫外、X 射线、γ 射线。本质相同，都是电磁波，仅频率（波长）不同，产生机制与穿透能力各异。</p>
+            <ul class="key-list"><li>可见光只是极窄一段</li><li>频率越高光子能量越大</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch6">
+  <div class="ch-head acc-head"><span class="ch-num">第六章</span><span class="ch-name">波动光学</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.1 光的干涉</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>光程与光程差</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">光程=折射率×几何路程 nr，把介质中传播折算成真空等效路程。相位差 Δφ=2πδ/λ（δ 为光程差，λ 用真空波长）。透镜不引入附加光程差。</p>
+            <ul class="key-list"><li>比较相位必须用光程而不是几何路程</li><li>半波损失：光疏→光密反射附加 λ/2</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>杨氏双缝干涉</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">明纹 δ=d sinθ=kλ，暗纹 δ=(2k+1)λ/2。条纹位置 x=kλD/d，相邻条纹间距 Δx=λD/d（等间距）。白光照射中央为白色、两侧彩色（紫内红外）。</p>
+            <ul class="key-list"><li>Δx=λD/d：缝距越小、屏越远条纹越宽</li><li>k=0 为中央明纹</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>薄膜干涉、劈尖与牛顿环</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">垂直入射薄膜上下表面反射光干涉：δ=2ne+λ/2（有半波损失时）。劈尖相邻明（暗）纹厚度差 λ/(2n)，可测微小厚度与检验平整度；牛顿环是等厚干涉，中心为暗斑（接触处半波损失），环半径 r=√(kRλ)。</p>
+            <ul class="key-list"><li>等厚干涉条纹定域在膜面附近</li><li>增透膜利用干涉相消，厚度 λ/(4n)</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.2 光的衍射与偏振</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>单缝夫琅禾费衍射</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">暗纹 a sinθ=kλ（k=±1,±2,…），明纹近似 a sinθ=(2k+1)λ/2，中央明纹角宽度 2λ/a、线宽度 2λf/a，是其他明纹的 2 倍。半波带法解释：分成偶数个半波带为暗纹。</p>
+            <div class="plain"><span class="p-t">大白话</span>注意单缝的 a sinθ=kλ 是暗纹条件，恰好与双缝干涉的明纹公式形式相同，千万别记反。</div>
+            <ul class="key-list"><li>缝越窄衍射越显著</li><li>中央明纹最宽最亮</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>光栅衍射与分辨本领</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">光栅方程 (a+b)sinθ=kλ 定主极大位置；缺级条件 k=(a+b)/a·k'。主极大又亮又细，N 越大越锐。瑞利判据：最小分辨角 θmin=1.22λ/D，望远镜口径越大分辨越高。</p>
+            <ul class="key-list"><li>缺级=干涉主极大恰落单缝暗纹</li><li>光栅常数越小同级衍射角越大</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>光的偏振</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">自然光各方向振动均等；偏振片只透一个方向。马吕斯定律 I=I0cos²α（α 为两偏振化方向夹角）。布儒斯特定律 tan i0=n2/n1：以布儒斯特角入射时反射光为完全偏振光（垂直入射面振动），反射线⊥折射线。</p>
+            <ul class="key-list"><li>自然光过一个偏振片强度减半</li><li>偏振证明光是横波</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch7">
+  <div class="ch-head acc-head"><span class="ch-num">第七章</span><span class="ch-name">近代物理基础</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.1 狭义相对论</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>两条基本原理与洛伦兹变换</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">相对性原理：物理定律在一切惯性系中相同；光速不变原理：真空光速与光源运动无关。洛伦兹变换取代伽利略变换，γ=1/√(1−v²/c²)，低速时回到经典形式。</p>
+            <ul class="key-list"><li>同时性是相对的</li><li>任何信号速度不超过 c</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>时间膨胀、长度收缩与质能关系</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">运动时钟变慢 Δt=γΔτ（Δτ 为固有时）；沿运动方向长度收缩 L=L0/γ（L0 为固有长度）；质能关系 E=mc²，静止能量 E0=m0c²，动能 Ek=(γ−1)m0c²。</p>
+            <table class="cmp"><tr><th>效应</th><th>公式</th><th>固有量</th></tr><tr><td>时间膨胀</td><td>Δt=γΔτ</td><td>同地测得的时间 Δτ</td></tr><tr><td>长度收缩</td><td>L=L0/γ</td><td>静止系测得的长度 L0</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.2 量子物理入门</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>黑体辐射与光电效应</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">普朗克量子假设 E=nhν 解释黑体辐射。光电效应：光子能量 hν 一份份被吸收，爱因斯坦方程 hν=W+mv²max/2；存在红限 ν0=W/h，与光强无关；光强只决定光电子数目；瞬时发生。</p>
+            <ul class="key-list"><li>能否发生看频率、数目看光强</li><li>遏止电压 eUa=mv²max/2</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>康普顿效应与德布罗意波</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">X 射线散射波长变长（康普顿效应）证明光子有动量 p=h/λ。德布罗意假设实物粒子也有波动性：λ=h/p=h/(mv)，经电压 U 加速的电子 λ=h/√(2meU)≈1.226/√U nm，电子衍射实验证实。</p>
+            <ul class="key-list"><li>宏观物体波长极短波动性不显</li><li>波粒二象性普适</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>不确定关系与波函数</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">Δx·Δp≥ħ/2：位置与动量不能同时确定，是波粒二象性的必然结果而非仪器缺陷。波函数 ψ 的模平方 |ψ|² 表示粒子出现的概率密度，须归一化。</p>
+            <ul class="key-list"><li>不确定关系否定经典轨道概念</li><li>|ψ|² 是概率密度不是电荷密度</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+</main>
+</div>
+
+<script>
+var COURSE={"key": "phy2", "name": "大学物理下", "brand": "物下", "intro": "以高校理工科《大学物理（下册）》为蓝本，覆盖静电场、电势与导体电介质、稳恒磁场、电磁感应、电磁场与电磁波、波动光学（干涉、衍射、偏振）及近代物理基础（狭义相对论与量子物理入门）。突出场的观点、对称性分析与光程差方法。", "theme": {"--primary": "#7e22ce", "--primary-d": "#6b21a8", "--cyan": "#a855f7", "--cyan-l": "#d8b4fe"}, "examCount": 20, "examMinutes": 40, "chapters": [{"id": 1, "name": "真空中的静电场"}, {"id": 2, "name": "电势、导体与电介质"}, {"id": 3, "name": "稳恒磁场"}, {"id": 4, "name": "电磁感应"}, {"id": 5, "name": "电磁场与电磁波"}, {"id": 6, "name": "波动光学"}, {"id": 7, "name": "近代物理基础"}], "plan": [{"day": "第 1 天 · 静电场", "tasks": ["掌握库仑定律与场强叠加", "会用高斯定理求对称场", "熟记三种典型带电体场强", "完成第 1 章自测"]}, {"day": "第 2 天 · 电势与电容", "tasks": ["掌握电势叠加与场强电势关系", "理解导体静电平衡", "会算电容与电场能量", "完成第 2 章练习"]}, {"day": "第 3 天 · 稳恒磁场", "tasks": ["掌握毕奥-萨伐尔定律应用", "会用安培环路定理", "掌握安培力与洛伦兹力", "完成第 3 章练习"]}, {"day": "第 4 天 · 电磁感应", "tasks": ["掌握法拉第定律与楞次定律", "区分动生与感生电动势", "理解自感互感与磁能", "完成第 4 章练习"]}, {"day": "第 5 天 · 电磁波", "tasks": ["理解位移电流假设", "了解麦克斯韦方程组", "掌握电磁波性质", "完成第 5 章练习"]}, {"day": "第 6 天 · 波动光学", "tasks": ["掌握光程差与双缝干涉", "会算单缝衍射与光栅", "掌握马吕斯与布儒斯特定律", "完成第 6 章练习"]}, {"day": "第 7 天 · 近代物理冲刺", "tasks": ["掌握时间膨胀长度收缩", "会算光电效应与德布罗意波长", "理解不确定关系", "完成模拟考试并回顾错题"]}]};
+
+var BANK_FULL = [{"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "库仑定律", "q": "库仑力与距离的关系是？", "opts": ["与 r² 成反比", "与 r 成反比", "与 r² 成正比", "与 r 无关"], "a": 0, "exp": "平方反比。", "id": 1}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "场强定义", "q": "电场强度定义为？", "opts": ["F/q0", "F·q0", "q0/F", "F/q0²"], "a": 0, "exp": "单位电荷受力。", "id": 2}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "叠加", "q": "多个点电荷的场强叠加是？", "opts": ["矢量叠加", "代数相加", "取最大值", "取平均"], "a": 0, "exp": "E 是矢量。", "id": 3}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "高斯定理", "q": "闭合面电通量由什么决定？", "opts": ["面内电荷", "面外电荷", "内外全部电荷", "面的形状"], "a": 0, "exp": "q内/ε0。", "id": 4}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "带电球面", "q": "均匀带电球面内部场强为？", "opts": ["0", "q/(4πε0r²)", "σ/ε0", "随 r 增大"], "a": 0, "exp": "内部为零。", "id": 5}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "无限大平面", "q": "无限大均匀带电平面场强为？", "opts": ["σ/(2ε0)", "σ/ε0", "λ/(2πε0r)", "0"], "a": 0, "exp": "均匀场。", "id": 6}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "无限长直线", "q": "无限长带电直线场强与 r 的关系？", "opts": ["∝1/r", "∝1/r²", "∝r", "恒定"], "a": 0, "exp": "λ/(2πε0r)。", "id": 7}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "环路定理", "q": "静电场环路定理 ∮E·dl=0 说明静电场是？", "opts": ["保守场", "有旋场", "非保守场", "涡旋场"], "a": 0, "exp": "无旋保守。", "id": 8}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "高斯面上各点的场强只由面内电荷产生。", "opts": ["正确", "错误"], "a": 1, "exp": "内外电荷共同产生。", "id": 9}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电势", "q": "点电荷电势（无穷远为零）为？", "opts": ["q/(4πε0r)", "q/(4πε0r²)", "q/(2πε0r)", "0"], "a": 0, "exp": "∝1/r。", "id": 10}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "叠加", "q": "电势叠加是？", "opts": ["代数相加", "矢量叠加", "叉乘", "取最大"], "a": 0, "exp": "U 是标量。", "id": 11}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "场强电势", "q": "E 与 U 的微分关系为？", "opts": ["E=−dU/dl", "E=dU/dl", "E=−U/l", "E=U²"], "a": 0, "exp": "负梯度。", "id": 12}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "等势面", "q": "等势面与电场线的关系是？", "opts": ["处处正交", "处处平行", "重合", "无关"], "a": 0, "exp": "正交。", "id": 13}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "静电平衡", "q": "静电平衡导体内部场强为？", "opts": ["0", "σ/ε0", "随位置变化", "等于外场"], "a": 0, "exp": "内部为零。", "id": 14}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "电容", "q": "平行板电容 C 与板距 d 的关系？", "opts": ["成反比", "成正比", "无关", "平方反比"], "a": 0, "exp": "C=εS/d。", "id": 15}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容连接", "q": "电容串联时相同的是？", "opts": ["电荷", "电压", "电容", "能量"], "a": 0, "exp": "串联电荷相同。", "id": 16}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "电容器储能为？", "opts": ["CU²/2", "CU", "CU²", "2CU²"], "a": 0, "exp": "CU²/2。", "id": 17}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "E=0 的地方电势必为 0。", "opts": ["正确", "错误"], "a": 1, "exp": "如带电球面内 E=0 但 U≠0。", "id": 18}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "静电平衡时导体是等势体。", "opts": ["正确", "错误"], "a": 0, "exp": "内部 E=0。", "id": 19}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "毕萨定律", "q": "电流元产生的 dB 方向？", "opts": ["垂直 dl 与 r 所在平面", "沿 dl 方向", "沿 r 方向", "任意"], "a": 0, "exp": "叉乘方向。", "id": 20}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "长直导线", "q": "无限长直导线磁场 B=？", "opts": ["μ0I/(2πa)", "μ0I/(2a)", "μ0I/(4πa)", "μ0nI"], "a": 0, "exp": "μ0I/(2πa)。", "id": 21}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆电流", "q": "圆电流圆心处 B=？", "opts": ["μ0I/(2R)", "μ0I/(2πR)", "μ0I/R", "0"], "a": 0, "exp": "μ0I/(2R)。", "id": 22}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "螺线管", "q": "长直螺线管内部磁场为？", "opts": ["μ0nI", "μ0I/(2πr)", "μ0I/(2R)", "0"], "a": 0, "exp": "均匀 μ0nI。", "id": 23}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "安培环路", "q": "B 的环流由什么决定？", "opts": ["穿过回路的电流", "回路外电流", "全部电流", "回路形状"], "a": 0, "exp": "μ0ΣI内。", "id": 24}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "磁场性质", "q": "磁场的高斯定理 ∮B·dS=0 说明？", "opts": ["无磁单极、磁通连续", "磁场是保守场", "无电流", "B 恒为零"], "a": 0, "exp": "无源场。", "id": 25}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "洛伦兹力", "q": "洛伦兹力对带电粒子？", "opts": ["不做功", "做正功", "做负功", "视情况做功"], "a": 0, "exp": "F⊥v。", "id": 26}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "圆周半径", "q": "v⊥B 时圆周半径 r=？", "opts": ["mv/(qB)", "qB/(mv)", "mvB/q", "m/(qBv)"], "a": 0, "exp": "mv/(qB)。", "id": 27}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "周期", "q": "带电粒子圆周运动周期与速率的关系？", "opts": ["无关", "成正比", "成反比", "平方正比"], "a": 0, "exp": "T=2πm/(qB)。", "id": 28}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "平行电流", "q": "同向平行电流相互作用为？", "opts": ["相吸", "相斥", "无力", "先吸后斥"], "a": 0, "exp": "同向相吸。", "id": 29}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "均匀磁场中载流闭合线圈所受合力为零。", "opts": ["正确", "错误"], "a": 0, "exp": "合力零但可有力矩。", "id": 30}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "法拉第", "q": "感应电动势 ε=？", "opts": ["−dΦ/dt", "−Φ/t", "dΦ/dt", "−Φ"], "a": 0, "exp": "负变化率。", "id": 31}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "楞次", "q": "感应电流的效果总是？", "opts": ["反抗磁通变化", "加强磁通变化", "与原磁场同向", "与原磁场反向"], "a": 0, "exp": "反抗变化。", "id": 32}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "动生", "q": "直杆垂直切割磁感线 ε=？", "opts": ["BLv", "BLv²", "BL/v", "Bv/L"], "a": 0, "exp": "BLv。", "id": 33}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "感生", "q": "感生电动势的非静电力是？", "opts": ["涡旋电场力", "洛伦兹力", "静电力", "安培力"], "a": 0, "exp": "变化磁场激发涡旋电场。", "id": 34}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "涡旋电场", "q": "感生电场是？", "opts": ["有旋无源场", "有源无旋场", "保守场", "静电场"], "a": 0, "exp": "与静电场相反。", "id": 35}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "自感", "q": "自感电动势 εL=？", "opts": ["−L dI/dt", "−L I", "L dI/dt", "−I dL/dt"], "a": 0, "exp": "阻碍电流变化。", "id": 36}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "磁能", "q": "自感线圈储能为？", "opts": ["LI²/2", "LI", "LI²", "2LI²"], "a": 0, "exp": "LI²/2。", "id": 37}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "磁通不变时回路中也可能有感应电动势。", "opts": ["正确", "错误"], "a": 1, "exp": "ε 取决于变化率，磁通不变则 ε=0。", "id": 38}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "位移电流", "q": "位移电流的本质是？", "opts": ["变化的电场", "运动的电荷", "传导电流", "磁场变化"], "a": 0, "exp": "ε0 dΦe/dt。", "id": 39}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "电磁波速", "q": "真空中电磁波速度 c=？", "opts": ["1/√(μ0ε0)", "√(μ0ε0)", "μ0ε0", "1/(μ0ε0)"], "a": 0, "exp": "c=1/√(μ0ε0)。", "id": 40}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "电磁波性质", "q": "电磁波中 E 与 B 的相位关系？", "opts": ["同相", "反相", "差 π/2", "随机"], "a": 0, "exp": "同时最大同时为零。", "id": 41}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "横波", "q": "电磁波是？", "opts": ["横波", "纵波", "既横又纵", "机械波"], "a": 0, "exp": "E⊥B⊥传播方向。", "id": 42}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "位移电流和传导电流一样产生焦耳热。", "opts": ["正确", "错误"], "a": 1, "exp": "位移电流不产生焦耳热。", "id": 43}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "光程", "q": "光程等于？", "opts": ["折射率×几何路程", "几何路程/折射率", "几何路程", "波长×路程"], "a": 0, "exp": "nr。", "id": 44}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "半波损失", "q": "半波损失发生在？", "opts": ["光疏→光密介质反射", "光密→光疏反射", "折射时", "任何反射"], "a": 0, "exp": "附加 λ/2。", "id": 45}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝", "q": "双缝相邻明纹间距 Δx=？", "opts": ["λD/d", "λd/D", "D/(λd)", "d/(λD)"], "a": 0, "exp": "λD/d。", "id": 46}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "双缝变化", "q": "缝距 d 减小时条纹间距？", "opts": ["变大", "变小", "不变", "消失"], "a": 0, "exp": "反比关系。", "id": 47}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "单缝", "q": "单缝 a sinθ=kλ（k≠0）对应？", "opts": ["暗纹", "明纹", "中央明纹", "缺级"], "a": 0, "exp": "暗纹条件。", "id": 48}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "中央明纹", "q": "单缝中央明纹宽度是其他明纹的？", "opts": ["2 倍", "1 倍", "3 倍", "一半"], "a": 0, "exp": "角宽 2λ/a。", "id": 49}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "光栅", "q": "光栅方程为？", "opts": ["(a+b)sinθ=kλ", "a sinθ=kλ", "(a+b)sinθ=(2k+1)λ/2", "a cosθ=kλ"], "a": 0, "exp": "主极大。", "id": 50}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "马吕斯", "q": "线偏振光过检偏器 I=？", "opts": ["I0cos²α", "I0cosα", "I0sin²α", "I0/2"], "a": 0, "exp": "马吕斯定律。", "id": 51}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "自然光", "q": "自然光通过一个偏振片后强度变为？", "opts": ["一半", "不变", "零", "两倍"], "a": 0, "exp": "减半。", "id": 52}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "布儒斯特", "q": "布儒斯特角满足？", "opts": ["tan i0=n2/n1", "sin i0=n2/n1", "cos i0=n2/n1", "tan i0=n1/n2"], "a": 0, "exp": "反射光完全偏振。", "id": 53}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "偏振现象说明光是横波。", "opts": ["正确", "错误"], "a": 0, "exp": "纵波无偏振。", "id": 54}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "牛顿环中心（接触点）是暗斑。", "opts": ["正确", "错误"], "a": 0, "exp": "半波损失。", "id": 55}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "基本原理", "q": "光速不变原理指真空光速与什么无关？", "opts": ["光源运动", "频率", "介质", "观察者位置"], "a": 0, "exp": "一切惯性系中相同。", "id": 56}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "运动时钟测得的时间间隔比固有时？", "opts": ["长", "短", "相等", "不确定"], "a": 0, "exp": "Δt=γΔτ。", "id": 57}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "长度收缩", "q": "沿运动方向长度比固有长度？", "opts": ["短", "长", "相等", "加倍"], "a": 0, "exp": "L=L0/γ。", "id": 58}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "质能", "q": "质能关系为？", "opts": ["E=mc²", "E=mc", "E=m²c", "E=c²/m"], "a": 0, "exp": "E=mc²。", "id": 59}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光电效应", "q": "能否发生光电效应取决于？", "opts": ["入射光频率", "光强", "照射时间", "光斑面积"], "a": 0, "exp": "ν>ν0。", "id": 60}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光强作用", "q": "增大光强（ν 不变）使什么增大？", "opts": ["光电子数目", "最大初动能", "红限", "遏止电压"], "a": 0, "exp": "光子数增多。", "id": 61}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "德布罗意", "q": "实物粒子波长 λ=？", "opts": ["h/p", "h·p", "p/h", "h/(mc²)"], "a": 0, "exp": "λ=h/p。", "id": 62}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "康普顿", "q": "康普顿效应证明光子具有？", "opts": ["动量", "电荷", "静质量", "体积"], "a": 0, "exp": "p=h/λ。", "id": 63}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "不确定关系", "q": "Δx·Δp≥ħ/2 说明？", "opts": ["位置动量不能同时确定", "测量仪器不够精密", "粒子不存在", "波函数错误"], "a": 0, "exp": "波粒二象性必然。", "id": 64}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "|ψ|² 表示粒子出现的概率密度。", "opts": ["正确", "错误"], "a": 0, "exp": "玻恩统计诠释。", "id": 65}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "同时性在不同惯性系中是相对的。", "opts": ["正确", "错误"], "a": 0, "exp": "相对论结论。", "id": 66}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 9 μF 充电到 13 V，电荷量（μC）为？", "opts": ["115", "116", "119", "117", "118"], "a": 3, "exp": "Q=CU=117 μC。", "id": 67}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 6 μF 充电到 3 V，电荷量（μC）为？", "opts": ["18", "17", "20", "19", "16"], "a": 0, "exp": "Q=CU=18 μC。", "id": 68}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 7 μF 充电到 13 V，电荷量（μC）为？", "opts": ["93", "89", "92", "90", "91"], "a": 4, "exp": "Q=CU=91 μC。", "id": 69}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 9 μF 充电到 12 V，电荷量（μC）为？", "opts": ["110", "107", "108", "106", "109"], "a": 2, "exp": "Q=CU=108 μC。", "id": 70}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 2 μF 充电到 10 V，电荷量（μC）为？", "opts": ["22", "19", "21", "18", "20"], "a": 4, "exp": "Q=CU=20 μC。", "id": 71}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 7 μF 充电到 16 V，电荷量（μC）为？", "opts": ["110", "113", "111", "112", "114"], "a": 3, "exp": "Q=CU=112 μC。", "id": 72}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 3 μF 充电到 13 V，电荷量（μC）为？", "opts": ["41", "38", "40", "37", "39"], "a": 4, "exp": "Q=CU=39 μC。", "id": 73}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 3 μF 充电到 20 V，电荷量（μC）为？", "opts": ["60", "59", "58", "61", "62"], "a": 0, "exp": "Q=CU=60 μC。", "id": 74}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 4 μF 充电到 15 V，电荷量（μC）为？", "opts": ["58", "59", "60", "62", "61"], "a": 2, "exp": "Q=CU=60 μC。", "id": 75}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 9 μF 充电到 13 V，电荷量（μC）为？", "opts": ["115", "118", "119", "116", "117"], "a": 4, "exp": "Q=CU=117 μC。", "id": 76}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 4 μF 充电到 7 V，电荷量（μC）为？", "opts": ["28", "27", "29", "30", "26"], "a": 0, "exp": "Q=CU=28 μC。", "id": 77}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 3 μF 充电到 5 V，电荷量（μC）为？", "opts": ["17", "13", "16", "15", "14"], "a": 3, "exp": "Q=CU=15 μC。", "id": 78}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 4 μF 充电到 10 V，电荷量（μC）为？", "opts": ["41", "42", "40", "38", "39"], "a": 2, "exp": "Q=CU=40 μC。", "id": 79}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 5 μF 充电到 4 V，电荷量（μC）为？", "opts": ["22", "21", "18", "19", "20"], "a": 4, "exp": "Q=CU=20 μC。", "id": 80}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 3 μF 充电到 11 V，电荷量（μC）为？", "opts": ["33", "35", "32", "31", "34"], "a": 0, "exp": "Q=CU=33 μC。", "id": 81}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 8 μF 充电到 6 V，电荷量（μC）为？", "opts": ["48", "47", "50", "46", "49"], "a": 0, "exp": "Q=CU=48 μC。", "id": 82}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 2 μF 充电到 18 V，电荷量（μC）为？", "opts": ["34", "35", "37", "36", "38"], "a": 3, "exp": "Q=CU=36 μC。", "id": 83}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 8 μF 充电到 13 V，电荷量（μC）为？", "opts": ["102", "105", "103", "106", "104"], "a": 4, "exp": "Q=CU=104 μC。", "id": 84}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 4 μF 充电到 5 V，电荷量（μC）为？", "opts": ["19", "22", "21", "20", "18"], "a": 3, "exp": "Q=CU=20 μC。", "id": 85}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "电容", "q": "电容 6 μF 充电到 14 V，电荷量（μC）为？", "opts": ["86", "82", "84", "85", "83"], "a": 2, "exp": "Q=CU=84 μC。", "id": 86}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "5 μF 电容充电 5 V，储能（μJ）为？", "opts": ["63.5", "62.5", "60.5", "61.5", "64.5"], "a": 1, "exp": "W=CU²/2=62.5 μJ。", "id": 87}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "5 μF 电容充电 7 V，储能（μJ）为？", "opts": ["122.5", "123.5", "124.5", "121.5", "120.5"], "a": 0, "exp": "W=CU²/2=122.5 μJ。", "id": 88}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "6 μF 电容充电 4 V，储能（μJ）为？", "opts": ["47.0", "49.0", "50.0", "46.0", "48.0"], "a": 4, "exp": "W=CU²/2=48.0 μJ。", "id": 89}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "2 μF 电容充电 9 V，储能（μJ）为？", "opts": ["83.0", "79.0", "82.0", "81.0", "80.0"], "a": 3, "exp": "W=CU²/2=81.0 μJ。", "id": 90}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "8 μF 电容充电 9 V，储能（μJ）为？", "opts": ["324.0", "323.0", "325.0", "326.0", "322.0"], "a": 0, "exp": "W=CU²/2=324.0 μJ。", "id": 91}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "7 μF 电容充电 9 V，储能（μJ）为？", "opts": ["283.5", "282.5", "285.5", "284.5", "281.5"], "a": 0, "exp": "W=CU²/2=283.5 μJ。", "id": 92}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "7 μF 电容充电 7 V，储能（μJ）为？", "opts": ["171.5", "173.5", "169.5", "172.5", "170.5"], "a": 0, "exp": "W=CU²/2=171.5 μJ。", "id": 93}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "2 μF 电容充电 5 V，储能（μJ）为？", "opts": ["27.0", "26.0", "24.0", "25.0", "23.0"], "a": 3, "exp": "W=CU²/2=25.0 μJ。", "id": 94}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "4 μF 电容充电 3 V，储能（μJ）为？", "opts": ["17.0", "20.0", "18.0", "16.0", "19.0"], "a": 2, "exp": "W=CU²/2=18.0 μJ。", "id": 95}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "6 μF 电容充电 8 V，储能（μJ）为？", "opts": ["190.0", "192.0", "194.0", "191.0", "193.0"], "a": 1, "exp": "W=CU²/2=192.0 μJ。", "id": 96}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "3 μF 电容充电 4 V，储能（μJ）为？", "opts": ["22.0", "25.0", "23.0", "24.0", "26.0"], "a": 3, "exp": "W=CU²/2=24.0 μJ。", "id": 97}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "6 μF 电容充电 7 V，储能（μJ）为？", "opts": ["145.0", "146.0", "148.0", "147.0", "149.0"], "a": 3, "exp": "W=CU²/2=147.0 μJ。", "id": 98}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "6 μF 电容充电 5 V，储能（μJ）为？", "opts": ["74.0", "73.0", "76.0", "77.0", "75.0"], "a": 4, "exp": "W=CU²/2=75.0 μJ。", "id": 99}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "2 μF 电容充电 10 V，储能（μJ）为？", "opts": ["100.0", "99.0", "101.0", "102.0", "98.0"], "a": 0, "exp": "W=CU²/2=100.0 μJ。", "id": 100}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "储能", "q": "6 μF 电容充电 9 V，储能（μJ）为？", "opts": ["241.0", "244.0", "245.0", "242.0", "243.0"], "a": 4, "exp": "W=CU²/2=243.0 μJ。", "id": 101}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.2 T、杆长 2 m、垂直切割速度 4 m/s，ε（V）为？", "opts": ["0.6", "1.6", "2.6", "3.6", "-0.4"], "a": 1, "exp": "ε=BLv=1.6 V。", "id": 102}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.4 T、杆长 0.5 m、垂直切割速度 4 m/s，ε（V）为？", "opts": ["-1.2", "0.8", "2.8", "-0.2", "1.8"], "a": 1, "exp": "ε=BLv=0.8 V。", "id": 103}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.2 T、杆长 1 m、垂直切割速度 3 m/s，ε（V）为？", "opts": ["-1.4", "0.6", "1.6", "2.6", "-0.4"], "a": 1, "exp": "ε=BLv=0.6 V。", "id": 104}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.2 T、杆长 1 m、垂直切割速度 9 m/s，ε（V）为？", "opts": ["2.8", "0.8", "3.8", "-0.2", "1.8"], "a": 4, "exp": "ε=BLv=1.8 V。", "id": 105}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.4 T、杆长 0.25 m、垂直切割速度 4 m/s，ε（V）为？", "opts": ["-1.6", "-0.6", "0.4", "1.4", "2.4"], "a": 2, "exp": "ε=BLv=0.4 V。", "id": 106}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.8 T、杆长 2 m、垂直切割速度 8 m/s，ε（V）为？", "opts": ["14.8", "11.8", "10.8", "12.8", "13.8"], "a": 3, "exp": "ε=BLv=12.8 V。", "id": 107}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.5 T、杆长 1 m、垂直切割速度 8 m/s，ε（V）为？", "opts": ["5.0", "6.0", "2.0", "3.0", "4.0"], "a": 4, "exp": "ε=BLv=4.0 V。", "id": 108}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.2 T、杆长 0.25 m、垂直切割速度 9 m/s，ε（V）为？", "opts": ["0.45", "1.45", "-1.55", "2.45", "-0.55"], "a": 0, "exp": "ε=BLv=0.45 V。", "id": 109}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.8 T、杆长 1 m、垂直切割速度 4 m/s，ε（V）为？", "opts": ["3.2", "2.2", "5.2", "4.2", "1.2"], "a": 0, "exp": "ε=BLv=3.2 V。", "id": 110}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.5 T、杆长 0.25 m、垂直切割速度 9 m/s，ε（V）为？", "opts": ["2.125", "3.125", "-0.875", "0.125", "1.125"], "a": 4, "exp": "ε=BLv=1.125 V。", "id": 111}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.4 T、杆长 2 m、垂直切割速度 7 m/s，ε（V）为？", "opts": ["3.6", "4.6", "7.6", "5.6", "6.6"], "a": 3, "exp": "ε=BLv=5.6 V。", "id": 112}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.5 T、杆长 1 m、垂直切割速度 7 m/s，ε（V）为？", "opts": ["2.5", "3.5", "1.5", "4.5", "5.5"], "a": 1, "exp": "ε=BLv=3.5 V。", "id": 113}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.4 T、杆长 0.5 m、垂直切割速度 5 m/s，ε（V）为？", "opts": ["1.0", "-1.0", "2.0", "3.0", "0.0"], "a": 0, "exp": "ε=BLv=1.0 V。", "id": 114}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.5 T、杆长 1 m、垂直切割速度 3 m/s，ε（V）为？", "opts": ["2.5", "-0.5", "1.5", "3.5", "0.5"], "a": 2, "exp": "ε=BLv=1.5 V。", "id": 115}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.4 T、杆长 0.25 m、垂直切割速度 4 m/s，ε（V）为？", "opts": ["-1.6", "0.4", "2.4", "-0.6", "1.4"], "a": 1, "exp": "ε=BLv=0.4 V。", "id": 116}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.2 T、杆长 0.25 m、垂直切割速度 10 m/s，ε（V）为？", "opts": ["1.5", "2.5", "-1.5", "0.5", "-0.5"], "a": 3, "exp": "ε=BLv=0.5 V。", "id": 117}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.5 T、杆长 1 m、垂直切割速度 7 m/s，ε（V）为？", "opts": ["4.5", "2.5", "1.5", "3.5", "5.5"], "a": 3, "exp": "ε=BLv=3.5 V。", "id": 118}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.2 T、杆长 2 m、垂直切割速度 8 m/s，ε（V）为？", "opts": ["4.2", "1.2", "3.2", "2.2", "5.2"], "a": 2, "exp": "ε=BLv=3.2 V。", "id": 119}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.8 T、杆长 1 m、垂直切割速度 3 m/s，ε（V）为？", "opts": ["3.4", "4.4", "0.4", "1.4", "2.4"], "a": 4, "exp": "ε=BLv=2.4 V。", "id": 120}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "动生电动势", "q": "B=0.5 T、杆长 0.5 m、垂直切割速度 5 m/s，ε（V）为？", "opts": ["0.25", "1.25", "3.25", "2.25", "-0.75"], "a": 1, "exp": "ε=BLv=1.25 V。", "id": 121}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=600 nm、D=1 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["-0.8", "3.2", "2.2", "1.2", "0.2"], "a": 3, "exp": "Δx=λD/d=1.2 mm。", "id": 122}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["3.25", "2.25", "1.25", "5.25", "4.25"], "a": 0, "exp": "Δx=λD/d=3.25 mm。", "id": 123}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["5.25", "3.25", "1.25", "2.25", "4.25"], "a": 1, "exp": "Δx=λD/d=3.25 mm。", "id": 124}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=400 nm、D=1 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["0.0", "3.0", "2.0", "4.0", "1.0"], "a": 2, "exp": "Δx=λD/d=2.0 mm。", "id": 125}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=600 nm、D=1.5 m、d=0.25 mm，条纹间距（mm）为？", "opts": ["2.6", "4.6", "1.6", "3.6", "5.6"], "a": 3, "exp": "Δx=λD/d=3.6 mm。", "id": 126}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=400 nm、D=2 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["0.6", "-0.4", "1.6", "2.6", "3.6"], "a": 2, "exp": "Δx=λD/d=1.6 mm。", "id": 127}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["3.3", "0.3", "2.3", "-0.7", "1.3"], "a": 4, "exp": "Δx=λD/d=1.3 mm。", "id": 128}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1 m、d=0.25 mm，条纹间距（mm）为？", "opts": ["0.6", "4.6", "3.6", "1.6", "2.6"], "a": 4, "exp": "Δx=λD/d=2.6 mm。", "id": 129}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["2.3", "0.3", "-0.7", "3.3", "1.3"], "a": 4, "exp": "Δx=λD/d=1.3 mm。", "id": 130}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["1.25", "5.25", "2.25", "3.25", "4.25"], "a": 3, "exp": "Δx=λD/d=3.25 mm。", "id": 131}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=2 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["2.6", "4.6", "3.6", "0.6", "1.6"], "a": 0, "exp": "Δx=λD/d=2.6 mm。", "id": 132}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=2 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["4.6", "0.6", "2.6", "1.6", "3.6"], "a": 2, "exp": "Δx=λD/d=2.6 mm。", "id": 133}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=600 nm、D=1.5 m、d=0.25 mm，条纹间距（mm）为？", "opts": ["2.6", "1.6", "5.6", "4.6", "3.6"], "a": 4, "exp": "Δx=λD/d=3.6 mm。", "id": 134}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=500 nm、D=1 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["-1.0", "1.0", "0.0", "2.0", "3.0"], "a": 1, "exp": "Δx=λD/d=1.0 mm。", "id": 135}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1.5 m、d=0.5 mm，条纹间距（mm）为？", "opts": ["0.95", "1.95", "2.95", "-0.05", "3.95"], "a": 1, "exp": "Δx=λD/d=1.95 mm。", "id": 136}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=650 nm、D=1 m、d=0.25 mm，条纹间距（mm）为？", "opts": ["3.6", "0.6", "1.6", "2.6", "4.6"], "a": 3, "exp": "Δx=λD/d=2.6 mm。", "id": 137}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=400 nm、D=1.5 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["2.0", "1.0", "3.0", "4.0", "5.0"], "a": 2, "exp": "Δx=λD/d=3.0 mm。", "id": 138}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=600 nm、D=2 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["4.0", "7.0", "6.0", "5.0", "8.0"], "a": 2, "exp": "Δx=λD/d=6.0 mm。", "id": 139}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=400 nm、D=2 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["3.0", "6.0", "2.0", "5.0", "4.0"], "a": 4, "exp": "Δx=λD/d=4.0 mm。", "id": 140}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "双缝干涉", "q": "λ=600 nm、D=1.5 m、d=0.2 mm，条纹间距（mm）为？", "opts": ["6.5", "5.5", "3.5", "4.5", "2.5"], "a": 3, "exp": "Δx=λD/d=4.5 mm。", "id": 141}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 200 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["8.2", "7.2", "6.2", "4.2", "5.2"], "a": 2, "exp": "E=hc/λ=6.2 eV。", "id": 142}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 200 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["7.2", "4.2", "5.2", "6.2", "8.2"], "a": 3, "exp": "E=hc/λ=6.2 eV。", "id": 143}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 310 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["4.0", "3.0", "2.0", "5.0", "6.0"], "a": 0, "exp": "E=hc/λ=4.0 eV。", "id": 144}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 400 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["2.1", "1.1", "3.1", "5.1", "4.1"], "a": 2, "exp": "E=hc/λ=3.1 eV。", "id": 145}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 310 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["5.0", "6.0", "3.0", "4.0", "2.0"], "a": 3, "exp": "E=hc/λ=4.0 eV。", "id": 146}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 400 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["1.1", "4.1", "3.1", "5.1", "2.1"], "a": 2, "exp": "E=hc/λ=3.1 eV。", "id": 147}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 620 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["4.0", "3.0", "0.0", "2.0", "1.0"], "a": 3, "exp": "E=hc/λ=2.0 eV。", "id": 148}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 248 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["4.0", "7.0", "6.0", "5.0", "3.0"], "a": 3, "exp": "E=hc/λ=5.0 eV。", "id": 149}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 200 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["4.2", "8.2", "7.2", "6.2", "5.2"], "a": 3, "exp": "E=hc/λ=6.2 eV。", "id": 150}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 248 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["3.0", "7.0", "4.0", "6.0", "5.0"], "a": 4, "exp": "E=hc/λ=5.0 eV。", "id": 151}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 310 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["5.0", "3.0", "6.0", "4.0", "2.0"], "a": 3, "exp": "E=hc/λ=4.0 eV。", "id": 152}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 400 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["1.1", "5.1", "3.1", "4.1", "2.1"], "a": 2, "exp": "E=hc/λ=3.1 eV。", "id": 153}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 400 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["5.1", "2.1", "4.1", "3.1", "1.1"], "a": 3, "exp": "E=hc/λ=3.1 eV。", "id": 154}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 500 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["1.48", "3.48", "0.48", "4.48", "2.48"], "a": 4, "exp": "E=hc/λ=2.48 eV。", "id": 155}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 500 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["4.48", "2.48", "0.48", "3.48", "1.48"], "a": 1, "exp": "E=hc/λ=2.48 eV。", "id": 156}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 620 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["0.0", "2.0", "4.0", "1.0", "3.0"], "a": 1, "exp": "E=hc/λ=2.0 eV。", "id": 157}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 620 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["0.0", "2.0", "3.0", "4.0", "1.0"], "a": 1, "exp": "E=hc/λ=2.0 eV。", "id": 158}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 200 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["5.2", "7.2", "8.2", "4.2", "6.2"], "a": 4, "exp": "E=hc/λ=6.2 eV。", "id": 159}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 248 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["3.0", "7.0", "4.0", "5.0", "6.0"], "a": 3, "exp": "E=hc/λ=5.0 eV。", "id": 160}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "光子能量", "q": "波长 248 nm 的光子能量（eV，hc≈1240 eV·nm）为？", "opts": ["5.0", "7.0", "3.0", "4.0", "6.0"], "a": 0, "exp": "E=hc/λ=5.0 eV。", "id": 161}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=200 nm 光照射逸出功 3 eV 的金属，最大初动能（eV）为？", "opts": ["1.2", "3.2", "4.2", "2.2", "5.2"], "a": 1, "exp": "Ek=hc/λ−W=3.2 eV。", "id": 162}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=248 nm 光照射逸出功 3 eV 的金属，最大初动能（eV）为？", "opts": ["1.0", "2.0", "3.0", "4.0", "0.0"], "a": 1, "exp": "Ek=hc/λ−W=2.0 eV。", "id": 163}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=248 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["1.0", "3.0", "5.0", "2.0", "4.0"], "a": 1, "exp": "Ek=hc/λ−W=3.0 eV。", "id": 164}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=248 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["3.0", "2.0", "1.0", "5.0", "4.0"], "a": 0, "exp": "Ek=hc/λ−W=3.0 eV。", "id": 165}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=310 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["2.0", "0.0", "4.0", "1.0", "3.0"], "a": 0, "exp": "Ek=hc/λ−W=2.0 eV。", "id": 166}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=248 nm 光照射逸出功 3 eV 的金属，最大初动能（eV）为？", "opts": ["1.0", "4.0", "0.0", "2.0", "3.0"], "a": 3, "exp": "Ek=hc/λ−W=2.0 eV。", "id": 167}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=248 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["3.0", "2.0", "5.0", "4.0", "1.0"], "a": 0, "exp": "Ek=hc/λ−W=3.0 eV。", "id": 168}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=310 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["4.0", "2.0", "0.0", "3.0", "1.0"], "a": 1, "exp": "Ek=hc/λ−W=2.0 eV。", "id": 169}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=310 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["3.0", "1.0", "2.0", "4.0", "0.0"], "a": 2, "exp": "Ek=hc/λ−W=2.0 eV。", "id": 170}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=200 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["6.2", "4.2", "3.2", "5.2", "2.2"], "a": 1, "exp": "Ek=hc/λ−W=4.2 eV。", "id": 171}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=248 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["1.0", "5.0", "3.0", "2.0", "4.0"], "a": 2, "exp": "Ek=hc/λ−W=3.0 eV。", "id": 172}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=310 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["4.0", "3.0", "1.0", "0.0", "2.0"], "a": 4, "exp": "Ek=hc/λ−W=2.0 eV。", "id": 173}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=200 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["6.2", "4.2", "5.2", "2.2", "3.2"], "a": 1, "exp": "Ek=hc/λ−W=4.2 eV。", "id": 174}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=248 nm 光照射逸出功 3 eV 的金属，最大初动能（eV）为？", "opts": ["3.0", "1.0", "4.0", "2.0", "0.0"], "a": 3, "exp": "Ek=hc/λ−W=2.0 eV。", "id": 175}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "光电效应", "q": "λ=200 nm 光照射逸出功 2 eV 的金属，最大初动能（eV）为？", "opts": ["6.2", "4.2", "3.2", "5.2", "2.2"], "a": 1, "exp": "Ek=hc/λ−W=4.2 eV。", "id": 176}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=2、B=3，圆周半径为？", "opts": ["-1.333", "0.667", "-0.333", "1.667", "2.667"], "a": 1, "exp": "r=mv/(qB)=v/B=0.667。", "id": 177}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=10、B=2，圆周半径为？", "opts": ["4.0", "7.0", "6.0", "5.0", "3.0"], "a": 3, "exp": "r=mv/(qB)=v/B=5.0。", "id": 178}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=6、B=4，圆周半径为？", "opts": ["3.5", "1.5", "0.5", "2.5", "-0.5"], "a": 1, "exp": "r=mv/(qB)=v/B=1.5。", "id": 179}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=5、B=3，圆周半径为？", "opts": ["3.667", "-0.333", "1.667", "2.667", "0.667"], "a": 2, "exp": "r=mv/(qB)=v/B=1.667。", "id": 180}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=3、B=2，圆周半径为？", "opts": ["3.5", "2.5", "0.5", "-0.5", "1.5"], "a": 4, "exp": "r=mv/(qB)=v/B=1.5。", "id": 181}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=4、B=3，圆周半径为？", "opts": ["3.333", "2.333", "-0.667", "1.333", "0.333"], "a": 3, "exp": "r=mv/(qB)=v/B=1.333。", "id": 182}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=9、B=2，圆周半径为？", "opts": ["4.5", "2.5", "5.5", "3.5", "6.5"], "a": 0, "exp": "r=mv/(qB)=v/B=4.5。", "id": 183}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=2、B=3，圆周半径为？", "opts": ["0.667", "-1.333", "2.667", "1.667", "-0.333"], "a": 0, "exp": "r=mv/(qB)=v/B=0.667。", "id": 184}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=11、B=2，圆周半径为？", "opts": ["5.5", "7.5", "3.5", "6.5", "4.5"], "a": 0, "exp": "r=mv/(qB)=v/B=5.5。", "id": 185}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=7、B=3，圆周半径为？", "opts": ["0.333", "2.333", "4.333", "1.333", "3.333"], "a": 1, "exp": "r=mv/(qB)=v/B=2.333。", "id": 186}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=6、B=2，圆周半径为？", "opts": ["3.0", "1.0", "2.0", "5.0", "4.0"], "a": 0, "exp": "r=mv/(qB)=v/B=3.0。", "id": 187}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=11、B=1，圆周半径为？", "opts": ["9.0", "13.0", "11.0", "12.0", "10.0"], "a": 2, "exp": "r=mv/(qB)=v/B=11.0。", "id": 188}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=2、B=4，圆周半径为？", "opts": ["2.5", "0.5", "1.5", "-1.5", "-0.5"], "a": 1, "exp": "r=mv/(qB)=v/B=0.5。", "id": 189}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=3、B=4，圆周半径为？", "opts": ["1.75", "2.75", "-1.25", "-0.25", "0.75"], "a": 4, "exp": "r=mv/(qB)=v/B=0.75。", "id": 190}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "圆周半径", "q": "比荷 q/m=1（单位制）、v=11、B=4，圆周半径为？", "opts": ["2.75", "1.75", "3.75", "4.75", "0.75"], "a": 0, "exp": "r=mv/(qB)=v/B=2.75。", "id": 191}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.6c，船上固有时 3 s，地面测得时间（s）为？", "opts": ["1.75", "4.75", "5.75", "2.75", "3.75"], "a": 4, "exp": "Δt=γΔτ=3.75 s。", "id": 192}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.8c，船上固有时 3 s，地面测得时间（s）为？", "opts": ["3.0", "5.0", "6.0", "4.0", "7.0"], "a": 1, "exp": "Δt=γΔτ=5.0 s。", "id": 193}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.6c，船上固有时 4 s，地面测得时间（s）为？", "opts": ["7.0", "4.0", "5.0", "6.0", "3.0"], "a": 2, "exp": "Δt=γΔτ=5.0 s。", "id": 194}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.8c，船上固有时 4 s，地面测得时间（s）为？", "opts": ["5.67", "7.67", "6.67", "4.67", "8.67"], "a": 2, "exp": "Δt=γΔτ=6.67 s。", "id": 195}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.6c，船上固有时 10 s，地面测得时间（s）为？", "opts": ["14.5", "11.5", "13.5", "10.5", "12.5"], "a": 4, "exp": "Δt=γΔτ=12.5 s。", "id": 196}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.6c，船上固有时 2 s，地面测得时间（s）为？", "opts": ["3.5", "0.5", "2.5", "4.5", "1.5"], "a": 2, "exp": "Δt=γΔτ=2.5 s。", "id": 197}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.8c，船上固有时 5 s，地面测得时间（s）为？", "opts": ["8.33", "7.33", "10.33", "6.33", "9.33"], "a": 0, "exp": "Δt=γΔτ=8.33 s。", "id": 198}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.8c，船上固有时 5 s，地面测得时间（s）为？", "opts": ["7.33", "8.33", "6.33", "9.33", "10.33"], "a": 1, "exp": "Δt=γΔτ=8.33 s。", "id": 199}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.8c，船上固有时 7 s，地面测得时间（s）为？", "opts": ["11.67", "9.67", "10.67", "12.67", "13.67"], "a": 0, "exp": "Δt=γΔτ=11.67 s。", "id": 200}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.6c，船上固有时 4 s，地面测得时间（s）为？", "opts": ["4.0", "7.0", "6.0", "3.0", "5.0"], "a": 4, "exp": "Δt=γΔτ=5.0 s。", "id": 201}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.8c，船上固有时 4 s，地面测得时间（s）为？", "opts": ["7.67", "4.67", "5.67", "6.67", "8.67"], "a": 3, "exp": "Δt=γΔτ=6.67 s。", "id": 202}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "时间膨胀", "q": "飞船速度 0.6c，船上固有时 3 s，地面测得时间（s）为？", "opts": ["2.75", "1.75", "4.75", "3.75", "5.75"], "a": 3, "exp": "Δt=γΔτ=3.75 s。", "id": 203}];
+
+/* ============ 通用复习系统引擎（数据驱动，COURSE + BANK_FULL） ============ */
+(function(){
+"use strict";
+/* 应用课程主题色（覆盖 CSS 变量） */
+if(COURSE.theme){var _r=document.documentElement;Object.keys(COURSE.theme).forEach(function(k){_r.style.setProperty(k,COURSE.theme[k]);});}
+var BANK = BANK_FULL;
+var CH_META = COURSE.chapters;
+var CH_N = CH_META.length;
+var P = "sys_" + COURSE.key + "_";
+var KEYS={done:P+"done",wrong:P+"wrong",stat:P+"stat",plan:P+"plan",examdate:P+"examdate"};
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function $(s,ctx){return (ctx||document).querySelector(s);}
+function $$(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s));}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function stars(n){var s="";for(var i=0;i<3;i++){s+= i<n ? "★" : "☆";}return s;}
+function chName(id){var m=CH_META.filter(function(x){return x.id===id;})[0];return m?m.name:"";}
+function pad(n){return n<10?"0"+n:""+n;}
+
+/* 折叠（事件委托） */
+document.addEventListener("click",function(e){
+ var head=e.target.closest(".acc-head");
+ if(!head)return;
+ var acc=head.parentElement;
+ if(acc&&acc.classList.contains("acc"))acc.classList.toggle("open");
+});
+/* 单图动态/静态 */
+var figBtns=$$(".fig-switch");
+figBtns.forEach(function(btn){
+ btn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var fig=btn.closest(".figure");if(!fig)return;
+  var f=fig.classList.toggle("frozen");
+  btn.textContent=f?"切换动态":"切换静态";
+ });
+});
+/* 章节完成按钮 */
+function isDone(id){return load(KEYS.done,[]).indexOf(id)>=0;}
+function toggleDone(id){var d=load(KEYS.done,[]);var i=d.indexOf(id);if(i>=0)d.splice(i,1);else d.push(id);save(KEYS.done,d);}
+$$("main .chapter").forEach(function(ch){
+ var id=Number(ch.id.replace("ch",""));
+ var inner=$(".ch-body .inner",ch);if(!inner)return;
+ var box=document.createElement("div");box.style.cssText="margin-top:18px;text-align:right";
+ var btn=document.createElement("button");btn.type="button";btn.className="mini-btn";
+ function paint(){btn.textContent=isDone(id)?"✓ 已掌握（取消标记）":"标记本章已掌握";}
+ btn.addEventListener("click",function(){toggleDone(id);paint();if(route()==="home")renderHome();});
+ box.appendChild(btn);inner.appendChild(box);paint();
+});
+
+/* 路由 */
+function route(){return location.hash.replace("#/","")||"home";}
+function showView(name){
+ $$(".view").forEach(function(v){v.classList.remove("active");});
+ var el=$("#view-"+name);if(el)el.classList.add("active");
+ $$("#navLinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-route")===name);});
+ window.scrollTo(0,0);
+ if(name==="home")renderHome();
+ if(name==="quiz")initQuiz();
+ if(name==="wrong")renderWrong();
+ if(name==="plan")renderPlan();
+ if(name==="exam")resetExam();
+}
+window.addEventListener("hashchange",function(){showView(route());});
+
+/* 首页 */
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+function renderHome(){
+ var done=load(KEYS.done,[]),wrong=load(KEYS.wrong,[]),stat=load(KEYS.stat,{total:0,correct:0});
+ $("#homeChDone").textContent=done.length+"/"+CH_N;
+ $("#homeBank").textContent=BANK.length;
+ $("#homeRate").textContent=stat.total?Math.round(stat.correct/stat.total*100)+"%":"--";
+ $("#homeWrong").textContent=wrong.length;
+ var pct=Math.round(done.length/CH_N*100);
+ $("#homePct").textContent=pct+"%";$("#homeBar").style.width=pct+"%";
+ var dstr=load(KEYS.examdate,null);
+ if(dstr)$("#examDateInput").value=dstr;
+ $("#cdNum").textContent=dstr?daysBetween(todayStr(),dstr):"--";
+ var chips=$("#homeChips");chips.innerHTML="";
+ CH_META.forEach(function(m){
+  var a=document.createElement("a");
+  a.className="chip-card"+(isDone(m.id)?" done":"");a.href="#/study";
+  a.innerHTML='<div class="cc-no">第'+m.id+"章"+'</div><div class="cc-name">'+esc(m.name)+'</div><div class="cc-meta">题库 '+BANK.filter(function(q){return q.ch===m.id;}).length+' 题</div>';
+  chips.appendChild(a);
+ });
+}
+$("#saveExamDate").addEventListener("click",function(){var v=$("#examDateInput").value;if(v){save(KEYS.examdate,v);renderHome();}});
+
+/* 在线测试 */
+var quizState={list:[],picked:{}};
+function initQuiz(){
+ var sel=$("#fCh");
+ if(sel.options.length===1){CH_META.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent="第"+m.id+"章";sel.appendChild(o);});}
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="none";
+ $("#quizMount").innerHTML='<div class="empty-state"><div class="es-icon">📝</div>选择章节与难度后点击“开始练习”</div>';
+ $("#quizSummary").textContent="共 "+BANK.length+" 题可选";
+}
+function filterBank(){
+ var c=Number($("#fCh").value),t=$("#fType").value,l=Number($("#fLevel").value);
+ if(t==="0")t="";
+ return BANK.filter(function(q){return (!c||q.ch===c)&&(!t||q.type===t)&&(!l||q.lv===l);});
+}
+$("#quizStart").addEventListener("click",function(){
+ var list=filterBank();
+ if(!list.length){$("#quizMount").innerHTML='<div class="empty-state">该条件下暂无题目</div>';return;}
+ quizState={list:list.slice(),picked:{}};
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="inline-block";
+ renderQuizList();
+});
+$("#quizRetry").addEventListener("click",function(){quizState.picked={};$("#quizBanner").classList.remove("show");renderQuizList();});
+function renderQuizList(){
+ var mount=$("#quizMount");mount.innerHTML="";var an=0;
+ quizState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"practice"));if(quizState.picked[q.id]!=null)an++;});
+ $("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";
+}
+function buildQCard(q,idx,mode){
+ var card=document.createElement("div");card.className="q-card";card.setAttribute("data-qid",q.id);
+ var tn=q.type==="judge"?"判断题":"选择题";
+ var head='<div class="q-head"><span class="q-index">'+(idx+1)+'.</span><div class="q-text">'+esc(q.q)+'</div>'+
+  '<div class="q-badges"><span class="tag know">第'+q.ch+"章</span><span class=\"stars\">"+stars(q.lv)+'</span><span class="tag '+(q.hot?"hot":"know")+'">'+(q.hot?"高频":"")+tn+'</span></div></div>';
+ var opts='<div class="opt-list">';
+ q.opts.forEach(function(op,oi){opts+='<div class="opt" data-oi="'+oi+'"><span class="opt-key">'+(q.type==="judge"?(oi===0?"√":"×"):String.fromCharCode(65+oi))+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ card.innerHTML=head+opts;
+ $$(".opt",card).forEach(function(opt){opt.addEventListener("click",function(){
+  if(mode==="practice")answerPractice(q,card,Number(opt.getAttribute("data-oi")));
+  else pickExam(q,card,Number(opt.getAttribute("data-oi")));});});
+ if(quizState.picked[q.id]!=null&&mode==="exam")$$(".opt",card)[quizState.picked[q.id]].classList.add("selected");
+ return card;
+}
+function answerPractice(q,card,oi){
+ if(quizState.picked[q.id]!=null)return;
+ quizState.picked[q.id]=oi;
+ var opts=$$(".opt",card),correct=oi===q.a;
+ opts.forEach(function(o,i){o.classList.add("disabled");if(i===q.a)o.classList.add("correct");});
+ if(!correct)opts[oi].classList.add("wrong");
+ $(".q-exp",card).classList.add("show");
+ var st=load(KEYS.stat,{total:0,correct:0});st.total++;if(correct)st.correct++;save(KEYS.stat,st);
+ if(!correct)addWrong(q.id,oi);else removeWrong(q.id);
+ renderQuizSummary();
+ if(allAnswered())showQuizBanner();
+}
+function renderQuizSummary(){var an=quizState.list.filter(function(q){return quizState.picked[q.id]!=null;}).length;$("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";}
+function allAnswered(){return quizState.list.every(function(q){return quizState.picked[q.id]!=null;});}
+function showQuizBanner(){
+ var c=quizState.list.filter(function(q){return quizState.picked[q.id]===q.a;}).length,t=quizState.list.length,sc=Math.round(c/t*100);
+ var b=$("#quizBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#rbScore").textContent=sc+" 分";$("#rbText").textContent="答对 "+c+" / "+t+" 题，错题已自动收录";
+}
+
+/* 错题 */
+function addWrong(id,picked){var w=load(KEYS.wrong,[]);var ex=w.filter(function(x){return x.id===id;})[0];if(ex)ex.picked=picked;else w.push({id:id,picked:picked});save(KEYS.wrong,w);}
+function removeWrong(id){save(KEYS.wrong,load(KEYS.wrong,[]).filter(function(x){return x.id!==id;}));}
+function renderWrong(){
+ var w=load(KEYS.wrong,[]),mount=$("#wrongMount");mount.innerHTML="";
+ $("#wrongSummary").textContent=w.length?"共 "+w.length+" 道错题":"暂无错题";
+ if(!w.length){mount.innerHTML='<div class="empty-state"><div class="es-icon">🎉</div>还没有错题，去在线测试练一练</div>';return;}
+ w.forEach(function(item){
+  var q=BANK.filter(function(x){return x.id===item.id;})[0];if(!q)return;
+  var d=document.createElement("div");d.className="wrong-item";
+  var opts='<div class="opt-list">';
+  q.opts.forEach(function(op,oi){var cls="opt disabled";if(oi===q.a)cls+=" correct";if(oi===item.picked&&oi!==q.a)cls+=" wrong";opts+='<div class="'+cls+'"><span class="opt-key">'+String.fromCharCode(65+oi)+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp show"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ d.innerHTML='<div class="wi-meta">第'+q.ch+"章 · "+esc(chName(q.ch))+" · "+stars(q.lv)+'</div><div class="q-text" style="margin-bottom:6px">'+esc(q.q)+'</div>'+opts+'<div class="q-actions"><button class="mini-btn" data-rm="'+q.id+'" type="button">移除该题</button></div>';
+ mount.appendChild(d);
+ });
+ $$("[data-rm]",mount).forEach(function(b){b.addEventListener("click",function(){removeWrong(Number(b.getAttribute("data-rm")));renderWrong();});});
+}
+$("#wrongClear").addEventListener("click",function(){if(load(KEYS.wrong,[]).length){save(KEYS.wrong,[]);renderWrong();}});
+
+/* 模拟考试 */
+var examState={list:[],picked:{},timer:null,left:COURSE.examMinutes*60};
+function resetExam(){clearInterval(examState.timer);$("#examSetup").style.display="block";$("#examPanel").style.display="none";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");}
+$$(".exam-mode").forEach(function(m){m.addEventListener("click",function(){startExam(m.getAttribute("data-mode"));});});
+function pickPool(mode){
+ if(mode==="basic")return BANK.filter(function(q){return q.lv<=2;});
+ if(mode==="advanced")return BANK.filter(function(q){return q.lv>=2;});
+ return BANK.filter(function(q){return q.hot;});
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startExam(mode){
+ var pool=shuffle(pickPool(mode).slice());
+ if(pool.length<COURSE.examCount)pool=shuffle(BANK.slice());
+ examState={list:pool.slice(0,COURSE.examCount),picked:{},timer:null,left:COURSE.examMinutes*60};
+ $("#examSetup").style.display="none";$("#examPanel").style.display="block";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");
+ $("#examInfo").textContent={basic:"基础模拟卷",advanced:"进阶模拟卷",keynote:"考前押重点卷"}[mode]+" · 共 "+COURSE.examCount+" 题";
+ var mount=$("#examMount");mount.innerHTML="";
+ examState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"exam"));});
+ examState.timer=setInterval(tick,1000);updateTimerText();
+}
+function tick(){examState.left--;updateTimerText();if(examState.left<=0){clearInterval(examState.timer);submitExam();}}
+function updateTimerText(){$("#examTimer").textContent=pad(Math.floor(examState.left/60))+":"+pad(examState.left%60);}
+function pickExam(q,card,oi){examState.picked[q.id]=oi;$$(".opt",card).forEach(function(o,i){o.classList.toggle("selected",i===oi);});}
+$("#examSubmit").addEventListener("click",function(){clearInterval(examState.timer);submitExam();});
+function submitExam(){
+ var mount=$("#examMount"),c=0;
+ examState.list.forEach(function(q){
+  var card=$('.q-card[data-qid="'+q.id+'"]',mount),picked=examState.picked[q.id],opts=$$(".opt",card);
+  opts.forEach(function(o,i){o.classList.add("disabled");o.classList.remove("selected");if(i===q.a)o.classList.add("correct");});
+  if(picked===q.a)c++;else{if(picked!=null)opts[picked].classList.add("wrong");addWrong(q.id,picked);}
+  $(".q-exp",card).classList.add("show");
+ });
+ var sc=Math.round(c/COURSE.examCount*100);
+ var b=$("#examBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#examScore").textContent=sc+" 分";$("#examText").textContent="答对 "+c+" / "+COURSE.examCount+" 题，错题已收录";
+ $("#examBack").style.display="inline-block";
+}
+$("#examBack").addEventListener("click",resetExam);
+
+/* 学习计划 */
+function renderPlan(){
+ var done=load(KEYS.plan,{}),mount=$("#planMount");mount.innerHTML="";var total=0,fin=0;
+ COURSE.plan.forEach(function(d,di){
+  var box=document.createElement("div");box.className="plan-day";var html="<h4>"+esc(d.day)+"</h4>";
+  d.tasks.forEach(function(t,ti){total++;var key=di+"_"+ti,on=done[key];if(on)fin++;
+   html+='<label class="plan-task'+(on?" done":"")+'"><input type="checkbox" '+(on?"checked":"")+' data-k="'+key+'"><span>'+esc(t)+'</span></label>';});
+  box.innerHTML=html;mount.appendChild(box);
+ });
+ $$("input[type=checkbox]",mount).forEach(function(cb){cb.addEventListener("change",function(){
+  var d=load(KEYS.plan,{});if(cb.checked)d[cb.getAttribute("data-k")]=1;else delete d[cb.getAttribute("data-k")];
+  save(KEYS.plan,d);renderPlan();});});
+ var pct=total?Math.round(fin/total*100):0;
+ $("#planPct").textContent=pct+"%";$("#planBar").style.width=pct+"%";
+}
+
+/* 速记 tab */
+$$("#sprintTabs .tab-btn").forEach(function(b){b.addEventListener("click",function(){
+ $$("#sprintTabs .tab-btn").forEach(function(x){x.classList.remove("active");});
+ $$(".tab-pane").forEach(function(x){x.classList.remove("active");});
+ b.classList.add("active");$("#"+b.getAttribute("data-tab")).classList.add("active");});});
+
+showView(route());
+})();
+
+</script>
+</body>
+</html>

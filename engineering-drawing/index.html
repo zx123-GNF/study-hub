@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程制图 · 期末复习系统</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7490'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a5f3fc' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+
+/* ============ 通用复习系统样式（6 门课复用，主题色由 COURSE 覆盖） ============ */
+:root{
+  --primary:#0e7490; --primary-d:#155e75; --cyan:#0891b2; --cyan-l:#22d3ee;
+  --pale:#ecfeff; --pale-2:#f0f9ff; --bg:#f4fbfd; --white:#fff;
+  --ink:#0f2a33; --ink-2:#335663; --line:#cfeaf2;
+  --t-must:#dc2626; --t-hot:#ea580c; --t-hard:#7c3aed; --t-easy:#059669; --t-know:#64748b;
+  --major:#f59e0b; --minor:#0891b2;
+  --nav-h:60px; --ok:#059669; --bad:#dc2626; --warn:#d97706;
+  --shadow:0 10px 30px rgba(14,116,144,.10); --shadow-s:0 4px 14px rgba(14,116,144,.08);
+  --font-title:"STZhongsong","华文中宋","SimSun",serif;
+  --font-body:"STFangsong","华文仿宋","FangSong",serif;
+  --font-kai:"KaiTi","楷体",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);padding-top:var(--nav-h);
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.10),transparent 42%),
+                   radial-gradient(circle at 88% 4%,rgba(14,116,144,.09),transparent 40%);
+  line-height:1.85;font-size:16px}
+::selection{background:rgba(34,211,238,.35)}
+button{font-family:inherit}
+
+/* ---- 导航 ---- */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:500;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:6px;
+  box-shadow:0 2px 12px rgba(14,116,144,.06)}
+.topnav .brand{font-family:var(--font-title);font-size:18px;color:var(--primary-d);letter-spacing:.06em;
+  display:flex;align-items:center;gap:9px;margin-right:14px;white-space:nowrap}
+.topnav .brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--primary),var(--cyan));
+  display:grid;place-items:center;color:#fff;font-size:14px}
+.topnav .nav-links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav .nav-links::-webkit-scrollbar{display:none}
+.topnav .nav-links a{font-family:var(--font-kai);font-size:15px;color:var(--ink-2);text-decoration:none;
+  padding:8px 14px;border-radius:10px;white-space:nowrap;transition:all .2s}
+.topnav .nav-links a:hover{background:var(--pale);color:var(--primary)}
+.topnav .nav-links a.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff}
+
+/* ---- 视图 ---- */
+.view{display:none;animation:viewIn .35s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+
+/* ---- 通用折叠 ---- */
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1)}
+.acc-body>.inner{overflow:hidden;min-height:0}
+.acc.open>.acc-body{grid-template-rows:1fr}
+.chev{transition:transform .35s;flex:none}
+.acc.open>.acc-head .chev{transform:rotate(90deg)}
+
+/* ---- 章 ---- */
+.chapter{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:22px;box-shadow:var(--shadow);overflow:hidden}
+.ch-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;
+  background:linear-gradient(90deg,var(--primary),var(--cyan));color:#ecfeff}
+.ch-num{font-family:var(--font-title);font-size:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:10px;padding:4px 14px;letter-spacing:.08em}
+.ch-name{font-family:var(--font-title);font-size:20px;letter-spacing:.08em;flex:1}
+.ch-head .chev{stroke:#e6fbff}
+.ch-body .inner{padding:8px 18px 16px}
+
+/* ---- 小节 ---- */
+.section{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--pale-2)}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer}
+.sec-head .bar{width:5px;height:20px;border-radius:3px;background:var(--cyan)}
+.sec-head h3{font-family:var(--font-title);font-size:17px;color:var(--primary-d);flex:1;letter-spacing:.04em}
+.sec-head .chev{stroke:var(--cyan)}
+.sec-body .inner{padding:2px 16px 14px}
+
+/* ---- 知识点 ---- */
+.kp{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:12px}
+.kp-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.kp-head h4{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;color:var(--ink)}
+.kp-head .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kp-head .chev{stroke:var(--primary)}
+.kp-body .inner{padding:0 18px 18px}
+.define{font-size:15.5px;padding:10px 14px;background:var(--pale);border-left:4px solid var(--cyan);border-radius:0 8px 8px 0}
+.plain{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--major);border-radius:0 10px 10px 0;
+  padding:12px 16px;font-family:var(--font-kai);font-size:15.5px}
+.plain .p-t{font-family:var(--font-title);color:#b45309;display:block;margin-bottom:4px;letter-spacing:.1em}
+.key-list{margin-top:12px;padding-left:4px}
+.key-list li{list-style:none;position:relative;padding-left:20px;margin-top:7px;font-size:15px}
+.key-list li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:2px;background:var(--cyan-l);transform:rotate(45deg)}
+
+/* ---- 标签 ---- */
+.tag{display:inline-block;font-family:var(--font-kai);font-size:13px;padding:2px 11px;border-radius:12px;white-space:nowrap;border:1px solid transparent}
+.tag.must{color:var(--t-must);background:#fef2f2;border-color:#fecaca}
+.tag.hot{color:var(--t-hot);background:#fff7ed;border-color:#fed7aa}
+.tag.hard{color:var(--t-hard);background:#f5f3ff;border-color:#ddd6fe}
+.tag.easy{color:var(--t-easy);background:#ecfdf5;border-color:#a7f3d0}
+.tag.know{color:var(--t-know);background:#f8fafc;border-color:#e2e8f0}
+
+/* ---- 对比表 / 图解 ---- */
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmp th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;padding:10px 14px;text-align:left;font-family:var(--font-title)}
+.cmp td{padding:9px 14px;border-bottom:1px solid #e6f1f5}
+.cmp tr:last-child td{border-bottom:none}
+.figure{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:#fff;overflow:hidden}
+.fig-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--pale-2);border-bottom:1px solid var(--line)}
+.f-title{font-family:var(--font-title);font-size:15px;color:var(--primary-d);flex:1}
+.fig-switch{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:16px;padding:5px 14px;cursor:pointer;font-size:13px;font-family:var(--font-kai)}
+.fig-stage{padding:16px;display:grid;place-items:center}
+.fig-note{padding:8px 16px 14px;font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2)}
+
+/* ---- 首页 ---- */
+.home-hero{background:linear-gradient(150deg,#083344,#0e5066 60%,var(--primary));border-radius:22px;padding:42px 38px;color:#e6fbff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.home-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 70%)}
+.home-hero h2{font-family:var(--font-title);font-size:clamp(24px,4vw,34px);letter-spacing:.1em;position:relative;z-index:1}
+.home-hero p{font-family:var(--font-kai);margin-top:14px;color:#b9e6f2;max-width:660px;line-height:1.9;position:relative;z-index:1}
+.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--font-kai);font-size:15px;padding:11px 22px;border-radius:24px;transition:all .22s;text-decoration:none}
+.btn-primary{background:#22d3ee;color:#06303d;font-weight:bold}
+.btn-primary:hover{background:#67e8f9;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#e6fbff;border:1px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-line{background:#fff;color:var(--primary-d);border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.btn-line:hover{border-color:var(--cyan);color:var(--cyan)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-s)}
+.sc-label{font-family:var(--font-kai);color:var(--ink-2);font-size:14px}
+.sc-value{font-family:var(--font-title);font-size:30px;color:var(--primary-d);margin-top:6px}
+.sc-sub{font-size:13px;color:var(--t-know);margin-top:4px;font-family:var(--font-kai)}
+.section-title{font-family:var(--font-title);font-size:20px;color:var(--primary-d);margin:34px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:.05em}
+.section-title::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--primary),var(--cyan))}
+.progress-bar{height:10px;background:#e3f2f7;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--cyan-l));border-radius:6px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.chip-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:all .22s;box-shadow:var(--shadow-s);text-decoration:none;color:var(--ink);display:block}
+.chip-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 24px rgba(14,116,144,.14)}
+.cc-no{font-family:var(--font-title);color:var(--cyan);font-size:14px}
+.cc-name{font-family:var(--font-kai);font-size:16px;font-weight:bold;margin-top:5px}
+.cc-meta{font-size:12.5px;color:var(--t-know);margin-top:8px}
+.chip-card.done .cc-no::after{content:" ✓";color:var(--ok)}
+.countdown-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.countdown-num{font-family:var(--font-title);font-size:46px;color:var(--warn);line-height:1}
+.countdown-label{font-family:var(--font-kai);color:var(--ink-2)}
+.inline-input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;color:var(--ink)}
+
+/* ---- 测试 ---- */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filter-bar select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;cursor:pointer}
+.q-summary{font-family:var(--font-kai);color:var(--ink-2);font-size:14px;margin-left:auto}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.q-index{font-family:var(--font-title);color:var(--primary);font-weight:bold;flex:none}
+.q-text{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;min-width:200px;line-height:1.7}
+.q-badges{display:flex;gap:6px;flex-wrap:wrap}
+.stars{color:var(--major);letter-spacing:1px;font-size:13px}
+.opt-list{margin-top:16px;display:grid;gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:all .18s;font-family:var(--font-kai);font-size:15.5px;background:#fbfdfe}
+.opt:hover{border-color:var(--cyan);background:var(--pale)}
+.opt-key{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.opt.selected{border-color:var(--primary);background:var(--pale)}
+.opt.selected .opt-key{background:var(--primary);color:#fff;border-color:var(--primary)}
+.opt.correct{border-color:var(--ok);background:#ecfdf5}
+.opt.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.opt.wrong .opt-key{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.disabled{cursor:default;pointer-events:none}
+.q-exp{margin-top:14px;padding:14px 16px;border-radius:10px;background:#f0f9ff;border-left:4px var(--cyan) solid;font-family:var(--font-kai);font-size:14.5px;display:none;line-height:1.8}
+.q-exp.show{display:block}
+.qe-t{font-family:var(--font-title);color:var(--primary-d);display:block;margin-bottom:4px}
+.q-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:18px;padding:7px 16px;cursor:pointer;font-family:var(--font-kai);font-size:13.5px;transition:all .2s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.result-banner{border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;color:#fff;display:none}
+.result-banner.show{display:block}
+.rb-score{font-family:var(--font-title);font-size:44px}
+.result-banner.good{background:linear-gradient(150deg,#059669,#10b981)}
+.result-banner.mid{background:linear-gradient(150deg,#d97706,#f59e0b)}
+.result-banner.low{background:linear-gradient(150deg,#dc2626,#ef4444)}
+
+/* ---- 考试 ---- */
+.exam-setup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow-s)}
+.exam-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.exam-mode{border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;background:#fbfdfe}
+.exam-mode:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.exam-mode h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px}
+.exam-mode p{font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.7}
+.exam-bar{position:sticky;top:var(--nav-h);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.exam-timer{font-family:var(--font-title);font-size:22px;color:var(--bad);font-variant-numeric:tabular-nums}
+
+/* ---- 错题 ---- */
+.empty-state{text-align:center;padding:60px 20px;color:var(--t-know);font-family:var(--font-kai)}
+.es-icon{font-size:52px;margin-bottom:12px}
+.wrong-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.wi-meta{font-size:13px;color:var(--t-know);font-family:var(--font-kai);margin-bottom:8px}
+
+/* ---- 计划 ---- */
+.plan-day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.plan-day.done{background:#f6fef9}
+.plan-day h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px;display:flex;align-items:center;gap:10px}
+.plan-task{display:flex;gap:11px;align-items:flex-start;margin-top:11px;font-family:var(--font-kai);font-size:15px;cursor:pointer}
+.plan-task input{margin-top:5px;width:17px;height:17px;accent-color:var(--primary);flex:none}
+.plan-task.done{color:var(--t-know);text-decoration:line-through}
+
+/* ---- 速记 tab ---- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:9px 20px;cursor:pointer;font-family:var(--font-kai);font-size:15px;transition:all .2s}
+.tab-btn.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;border-color:transparent}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.err-block{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow-s)}
+.eb-head{background:linear-gradient(90deg,#7f1d1d,#dc2626);color:#fff;padding:14px 22px;font-family:var(--font-title);font-size:16.5px;display:flex;align-items:center;gap:10px}
+.eb-body{padding:18px 24px}
+.err-row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:14.5px}
+.err-row:last-child{border-bottom:none}
+.er-k{color:var(--primary-d);font-family:var(--font-title);font-size:14px}
+.err-row.bad .er-k{color:var(--bad)}.err-row.good .er-k{color:var(--ok)}
+.tpl-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.tpl-block h4{font-family:var(--font-title);color:var(--primary-d);font-size:18px;margin-bottom:12px}
+.tpl-steps{counter-reset:tpl}
+.tpl-steps li{list-style:none;position:relative;padding-left:38px;margin-top:11px;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.tpl-steps li::before{counter-increment:tpl;content:counter(tpl);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--pale);border:1px solid var(--cyan);color:var(--primary);display:grid;place-items:center;font-family:var(--font-title);font-size:13px}
+.formula-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-s);margin-bottom:18px}
+.formula-tbl th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;font-family:var(--font-title);padding:12px 16px;text-align:left;font-size:15px}
+.formula-tbl td{padding:13px 16px;border-bottom:1px solid #e6f1f5;font-family:var(--font-kai);font-size:14.5px;vertical-align:top}
+.formula-tbl tr:last-child td{border-bottom:none}
+.f-eq{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;color:var(--primary-d);white-space:nowrap}
+.f-cond{color:var(--warn);font-size:13.5px}
+.sprint-list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 24px;box-shadow:var(--shadow-s);margin-bottom:16px}
+.sprint-list li{list-style:none;padding:11px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.sprint-list li:last-child{border-bottom:none}
+.sprint-list li b{color:var(--primary-d)}
+
+/* ---- 响应式 ---- */
+@media (max-width:760px){
+  .wrap{padding:20px 14px 50px}
+  .home-hero{padding:30px 22px}
+  .q-card,.wrong-item,.tpl-block,.plan-day{padding:18px 16px}
+  .err-row{grid-template-columns:1fr;gap:4px}
+  .formula-tbl{display:block;overflow-x:auto}
+  .topnav{padding:0 12px}
+  .topnav .brand{margin-right:8px;font-size:16px}
+  .topnav .nav-links a{padding:7px 10px;font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span class="logo">工程制图</span>工程制图复习系统</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/study" data-route="study">章节学习</a>
+    <a href="#/quiz" data-route="quiz">在线测试</a>
+    <a href="#/exam" data-route="exam">模拟考试</a>
+    <a href="#/wrong" data-route="wrong">错题本</a>
+    <a href="#/sprint" data-route="sprint">速记专区</a>
+    <a href="#/plan" data-route="plan">学习计划</a>
+    <a href="../" style="color:#fff;background:linear-gradient(150deg,var(--primary),var(--cyan));margin-left:6px">课程中心</a>
+  </div>
+</nav>
+
+<!-- 首页 -->
+<div class="view" id="view-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <h2>工程制图 · 期末复习系统</h2>
+      <p>工程制图</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/study">开始复习 →</a>
+        <a class="btn btn-ghost" href="#/quiz">知识点自测</a>
+        <a class="btn btn-ghost" href="#/exam">模拟考试</a>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">章节进度</div><div class="sc-value" id="homeChDone">0</div><div class="sc-sub">已完成章节</div></div>
+      <div class="stat-card"><div class="sc-label">题库规模</div><div class="sc-value" id="homeBank">0</div><div class="sc-sub">在线测试题</div></div>
+      <div class="stat-card"><div class="sc-label">测试正确率</div><div class="sc-value" id="homeRate">--</div><div class="sc-sub">累计作答</div></div>
+      <div class="stat-card"><div class="sc-label">错题本</div><div class="sc-value" id="homeWrong">0</div><div class="sc-sub">待攻克错题</div></div>
+    </div>
+    <div class="section-title">整体复习进度</div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>章节内容掌握情况</span><span id="homePct">0%</span></div>
+      <div class="progress-bar"><i id="homeBar" style="width:0%"></i></div>
+    </div>
+    <div class="section-title">考前倒计时</div>
+    <div class="stat-card countdown-box">
+      <div class="countdown-num" id="cdNum">--</div>
+      <div class="countdown-label">天<br><span style="font-size:12.5px;color:var(--t-know)">距离考试</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" class="inline-input" id="examDateInput">
+        <button class="mini-btn" id="saveExamDate" type="button">保存考试日期</button>
+      </div>
+    </div>
+    <div class="section-title">知识体系 · 点击进入章节</div>
+    <div class="chip-grid" id="homeChips"></div>
+  </div>
+</div>
+
+<!-- 在线测试 -->
+<div class="view" id="view-quiz">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">知识点在线自测</div>
+    <div class="filter-bar">
+      <select id="fCh"><option value="0">全部章节</option></select>
+      <select id="fType"><option value="0">全部题型</option><option value="single">选择题</option><option value="judge">判断题</option></select>
+      <select id="fLevel"><option value="0">全部难度</option><option value="1">★ 基础题</option><option value="2">★★ 提高题</option><option value="3">★★★ 综合题</option></select>
+      <button class="mini-btn" id="quizStart" type="button">开始练习</button>
+      <span class="q-summary" id="quizSummary"></span>
+    </div>
+    <div class="result-banner" id="quizBanner"><div class="rb-score" id="rbScore"></div><div id="rbText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    <div id="quizMount"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn btn-line" id="quizRetry" type="button" style="display:none">再练一遍</button></div>
+  </div>
+</div>
+
+<!-- 模拟考试 -->
+<div class="view" id="view-exam">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">综合模拟考试</div>
+    <div class="exam-setup" id="examSetup">
+      <p style="font-family:var(--font-kai);color:var(--ink-2)">从题库随机抽题组卷，限时作答、交卷评分。以下试卷为基于课程重点的预测性练习，不代表真实考试真题。</p>
+      <div class="exam-modes">
+        <div class="exam-mode" data-mode="basic"><h4>基础模拟卷</h4><p>覆盖核心知识，以基础与提高题为主，用于查漏补缺。</p></div>
+        <div class="exam-mode" data-mode="advanced"><h4>进阶模拟卷</h4><p>提高与综合题占比更高，强化综合计算与分析。</p></div>
+        <div class="exam-mode" data-mode="keynote"><h4>考前押重点卷</h4><p>优先抽取高频考点题，围绕必考结论集中训练。</p></div>
+      </div>
+    </div>
+    <div id="examPanel" style="display:none">
+      <div class="exam-bar">
+        <div class="exam-timer" id="examTimer">00:00</div>
+        <div style="font-family:var(--font-kai);font-size:14px;color:var(--ink-2)" id="examInfo"></div>
+        <button class="btn btn-primary" id="examSubmit" type="button" style="margin-left:auto;padding:8px 18px">交卷</button>
+      </div>
+      <div id="examMount"></div>
+      <div class="result-banner" id="examBanner"><div class="rb-score" id="examScore"></div><div id="examText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="btn btn-line" id="examBack" type="button" style="display:none">返回选择试卷</button></div>
+  </div>
+</div>
+
+<!-- 错题本 -->
+<div class="view" id="view-wrong">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">我的错题本</div>
+    <div class="filter-bar">
+      <button class="mini-btn" id="wrongClear" type="button">清空错题本</button>
+      <span class="q-summary" id="wrongSummary"></span>
+    </div>
+    <div id="wrongMount"></div>
+  </div>
+</div>
+
+<!-- 学习计划 -->
+<div class="view" id="view-plan">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">7 天复习计划</div>
+    <div class="stat-card" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>每日任务完成情况</span><span id="planPct">0%</span></div>
+      <div class="progress-bar"><i id="planBar" style="width:0%"></i></div>
+    </div>
+    <div id="planMount"></div>
+  </div>
+</div>
+
+<!-- 速记专区 -->
+<div class="view" id="view-sprint">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">考前速记 · 高频易错 · 解题模板 · 公式大全</div>
+<div class="tabs" id="sprintTabs">
+  <button class="tab-btn active" data-tab="t1" type="button">考前速记</button>
+  <button class="tab-btn" data-tab="t2" type="button">高频易错</button>
+  <button class="tab-btn" data-tab="t3" type="button">解题模板</button>
+  <button class="tab-btn" data-tab="t4" type="button">公式大全</button>
+</div>
+
+<div class="tab-pane active" id="t1">
+  <ul class="sprint-list">
+    <li><b>三等关系：</b>长对正、高平齐、宽相等。</li>
+    <li><b>图线：</b>粗实线可见轮廓、虚线不可见、点画线轴线对称中心。</li>
+    <li><b>比例：</b>图形可缩放，标注永远是真实尺寸。</li>
+    <li><b>正投影：</b>平行实形、垂直积聚、倾斜类似。</li>
+    <li><b>直线：</b>平行线一斜两平；垂直线一点两斜；一般线三斜。</li>
+    <li><b>平面：</b>平行面一实形两直线；垂直面一斜线两类似。</li>
+    <li><b>基本体：</b>圆柱一圆两矩形；圆锥一圆两三角；球三圆。</li>
+    <li><b>截交：</b>圆柱斜截椭圆；相贯线弯向大圆柱轴线，等径正交为椭圆。</li>
+    <li><b>组合体：</b>平齐不画线、相切不画线、相交画交线。</li>
+    <li><b>剖视：</b>半剖分界点画线；局部剖分界波浪线；肋板纵剖不画剖面线。</li>
+    <li><b>螺纹：</b>旋合按外螺纹画；M20 粗牙不注螺距；公称直径=大径。</li>
+    <li><b>装配图：</b>接触面一条线；相邻零件剖面线要区分。</li>
+  </ul>
+</div>
+
+<div class="tab-pane" id="t2">
+  <div class="err-block">
+    <div class="eb-head">易错点 1 · 相切处画线</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>组合体表面相切处画分界线。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>相切是光滑过渡不画线；平齐也不画线；只有相交才画交线。</span></div>
+    </div>
+  </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 2 · 半剖分界线</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>半剖视图用粗实线或波浪线分界。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>半剖以对称中心线（细点画线）分界，局部剖才用波浪线。</span></div>
+    </div>
+  </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 3 · 肋板剖面线</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>纵向剖切肋板也画剖面线。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>肋板轮辐纵剖不画剖面线，用粗实线分开；横剖才画。</span></div>
+    </div>
+  </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 4 · 比例与尺寸</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>按 1:2 画图时把标注尺寸也减半。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>标注永远是实物真实尺寸，与绘图比例无关。</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane" id="t3">
+  <div class="tpl-block">
+    <h4>模板一 · 由两视图补第三视图</h4>
+    <ol class="tpl-steps">
+      <li>分线框、对投影，用形体分析拆块。</li>
+      <li>逐块想象空间形状。</li>
+      <li>按三等关系逐块画第三视图。</li>
+      <li>检查可见性补虚线，核对交线。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板二 · 求截交线</h4>
+    <ol class="tpl-steps">
+      <li>判断截平面与轴线相对位置定交线形状。</li>
+      <li>利用积聚性找已知投影。</li>
+      <li>取特殊点（轮廓线上）与一般点。</li>
+      <li>光滑连线并判可见性。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板三 · 读零件图</h4>
+    <ol class="tpl-steps">
+      <li>看标题栏了解名称材料比例。</li>
+      <li>分析视图表达方案想形状。</li>
+      <li>分析尺寸找基准。</li>
+      <li>看技术要求明确加工质量。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="tab-pane" id="t4">
+  <table class="formula-tbl">
+    <thead><tr><th>公式</th><th>含义</th><th>条件</th></tr></thead>
+    <tbody>
+      <tr><td class="f-eq">A4 = 210×297</td><td>基本图幅（mm）</td><td class="f-cond">A0 面积 1 m²</td></tr>
+      <tr><td class="f-eq">比例 = 图 : 物</td><td>比例定义</td><td class="f-cond">标注仍为真实尺寸</td></tr>
+      <tr><td class="f-eq">斜度 = H/L = 1:n</td><td>斜度</td><td class="f-cond">符号方向一致</td></tr>
+      <tr><td class="f-eq">锥度 = (D−d)/L = 1:n</td><td>锥度</td><td class="f-cond">圆锥台</td></tr>
+      <tr><td class="f-eq">小径 ≈ 0.85d</td><td>螺纹小径画法</td><td class="f-cond">外螺纹细实线</td></tr>
+      <tr><td class="f-eq">公差 = 上极限 − 下极限</td><td>尺寸公差</td><td class="f-cond">恒为正</td></tr>
+    </tbody>
+  </table>
+</div>
+  </div>
+</div>
+
+<!-- 章节学习 -->
+<div class="view" id="view-study">
+<main>
+<!-- ===== 章节学习：工程制图（扩充版） ===== -->
+<section class="chapter acc" id="ch1">
+  <div class="ch-head acc-head"><span class="ch-num">第一章</span><span class="ch-name">制图基本知识与技能</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.1 国家标准基本规定</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>图纸幅面与标题栏</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">基本幅面 A0~A4：A0=841×1189 mm，每小一号面积减半（A4=210×297）。图框用粗实线，标题栏位于右下角，看图方向与标题栏方向一致。</p>
+            <ul class="key-list"><li>A3=297×420，A2=420×594</li><li>必要时可加长幅面</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>比例与字体</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">比例=图形与实物线性尺寸之比：1:1 原值、2:1 放大、1:2 缩小；无论采用何种比例，图上标注的都是实物真实尺寸。汉字用长仿宋体，字号系列 3.5、5、7、10 等。</p>
+            <ul class="key-list"><li>比例变了尺寸数字不变</li><li>同一图样比例注写在标题栏</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>图线及其用途</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">粗实线：可见轮廓线；细虚线：不可见轮廓线；细点画线：轴线、对称中心线；细实线：尺寸线、尺寸界线、剖面线、引出线；波浪线：断裂边界。粗细分明（约 2:1），点画线首末应为长画。</p>
+            <table class="cmp"><tr><th>线型</th><th>用途</th></tr><tr><td>粗实线</td><td>可见轮廓</td></tr><tr><td>细虚线</td><td>不可见轮廓</td></tr><tr><td>细点画线</td><td>轴线/对称中心</td></tr><tr><td>细实线</td><td>尺寸线/剖面线</td></tr><tr><td>波浪线</td><td>断裂边界</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.2 尺寸标注与几何作图</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>尺寸标注三要素与规则</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">三要素：尺寸界线、尺寸线（含箭头）、尺寸数字。线性尺寸数字一般注在尺寸线上方，水平方向字头朝上、竖直方向字头朝左；直径加 φ、半径加 R、球面加 Sφ/SR；角度数字一律水平书写。尺寸单位 mm 不注写。</p>
+            <ul class="key-list"><li>真实大小以尺寸数字为准，与图形大小无关</li><li>尺寸线不能用其他图线代替</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>平面图形的尺寸与线段分析</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">平面图形尺寸分定形尺寸与定位尺寸。线段按尺寸齐全程度分：已知线段（定形定位齐全，先画）、中间线段（缺一个定位尺寸，次画）、连接线段（只有定形尺寸，靠相切条件最后画）。</p>
+            <ul class="key-list"><li>作图顺序：已知→中间→连接</li><li>连接弧圆心由相切条件确定</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>几何作图与平面图形</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">等分圆周、斜度（1:n，符号方向与倾斜方向一致）、锥度（1:n，D−d 与长度之比）；圆弧连接的关键是求连接弧圆心与切点。平面图形线段分为已知、中间、连接线段，按此顺序作图。</p>
+            <ul class="key-list"><li>斜度=高度差/长度，锥度=直径差/长度</li><li>先画已知线段再画连接线段</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch2">
+  <div class="ch-head acc-head"><span class="ch-num">第二章</span><span class="ch-name">投影基础与三视图</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.1 投影法</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>投影法分类</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">中心投影法：投射线汇交一点，立体感强但度量性差（透视图）。平行投影法分斜投影与正投影；正投影投射线垂直投影面，度量性好，工程图样主要采用。</p>
+            <ul class="key-list"><li>机械图样用正投影</li><li>轴测图属平行投影</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>正投影的基本特性</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">实形性：平行于投影面时投影反映实长实形；积聚性：垂直时积聚成点或直线；类似性：倾斜时投影为缩短的类似形。</p>
+            <table class="cmp"><tr><th>几何元素与投影面</th><th>投影特性</th></tr><tr><td>平行</td><td>实形性（实长/实形）</td></tr><tr><td>垂直</td><td>积聚性（点/线）</td></tr><tr><td>倾斜</td><td>类似性（缩小类似形）</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>第一角与第三角画法</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">我国采用第一角画法：物体位于观察者与投影面之间（人→物→面）。第三角画法（美日等采用）：投影面位于观察者与物体之间（人→面→物），其顶视图在主视图上方、右视图在主视图右方。两种画法有专用识别符号。</p>
+            <ul class="key-list"><li>第一角：俯视图在主视图下方</li><li>第三角：顶视图在主视图上方</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.2 三视图的形成与规律</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>三投影面体系与三视图</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">V 面（正立）得主视图、H 面（水平）得俯视图、W 面（侧立）得左视图。展开：V 不动，H 向下转 90°，W 向右转 90°。俯视图在主视图正下方，左视图在主视图正右方。</p>
+            <ul class="key-list"><li>主视图反映上下左右</li><li>俯视图反映前后左右，左视图反映上下前后</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>三等关系</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">长对正：主俯视图长度方向对正；高平齐：主左视图高度平齐；宽相等：俯左视图宽度相等（前后对应）。这是画图和读图的根本依据。</p>
+            <div class="plain"><span class="p-t">大白话</span>九字口诀“长对正、高平齐、宽相等”，任何一块形体、一条线都必须同时满足。</div>
+            <ul class="key-list"><li>俯、左视图中远离主视图的一侧是物体的前面</li><li>量宽度可用 45° 辅助线转移</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch3">
+  <div class="ch-head acc-head"><span class="ch-num">第三章</span><span class="ch-name">点、直线、平面的投影</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.1 点与直线的投影</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>点的投影规律</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">点 A(x,y,z)：a（H 面）由 x、y 定，a'（V 面）由 x、z 定，a"（W 面）由 y、z 定。aa'⊥OX，a'a"⊥OZ；a 到 OX 距离=a" 到 OZ 距离=y（宽相等）。重影点：坐标小者被遮挡，投影加括号。</p>
+            <ul class="key-list"><li>x 定左右、y 定前后、z 定上下</li><li>两点某面重影看第三坐标大小</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>各种位置直线</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">投影面平行线（水平线/正平线/侧平线）：在所平行的面上反映实长与真实倾角；投影面垂直线（铅垂线/正垂线/侧垂线）：在所垂直的面上积聚成点；一般位置直线三面投影都缩短、都不平行于轴。</p>
+            <table class="cmp"><tr><th>类型</th><th>投影特征</th></tr><tr><td>平行线</td><td>一斜两平，斜的反映实长</td></tr><tr><td>垂直线</td><td>一点两斜（垂直轴），两斜反映实长</td></tr><tr><td>一般线</td><td>三斜，均缩短</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.2 平面的投影</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>各种位置平面</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">投影面平行面（水平面/正平面/侧平面）：所平行的面上反映实形，另两面积聚成直线；投影面垂直面（铅垂面/正垂面/侧垂面）：所垂直的面上积聚成斜线，另两面为类似形；一般位置平面三面都是类似形。</p>
+            <ul class="key-list"><li>一面两线是平行面</li><li>一斜线两类似是垂直面</li><li>三类似是一般面</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>平面上的点和直线</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">点在平面内 ⇔ 点在平面内的一条直线上；直线在平面内 ⇔ 过面内两点，或过面内一点且平行于面内一直线。求面内点的投影先在面内作辅助线。</p>
+            <ul class="key-list"><li>从属性是求点求线的依据</li><li>辅助线常取过顶点的线或平行线</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch4">
+  <div class="ch-head acc-head"><span class="ch-num">第四章</span><span class="ch-name">基本体与表面交线</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.1 基本体及其表面上取点</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>平面立体与回转体</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">棱柱棱锥由平面围成，投影为多边形组合；圆柱、圆锥、球、圆环是回转体。圆柱一圆两矩形，圆锥一圆两三角形，球三视图都是等直径圆（分别是三个方向轮廓圆的投影）。</p>
+            <ul class="key-list"><li>球的三个圆不是同一个圆</li><li>回转体轴线用点画线</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>立体表面上取点</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">棱柱棱锥用积聚性或辅助线法；圆柱用积聚性（圆周上）；圆锥用辅助素线或辅助纬圆法；球用辅助纬圆法。可见性：点所在表面在该视图可见则点可见。</p>
+            <ul class="key-list"><li>先判断点所在表面</li><li>不可见表面上的点投影加括号</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.2 截交线与相贯线</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>截交线</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">截平面与立体表面的交线，是封闭的平面图形。圆柱被截：平行轴线得矩形、垂直得圆、倾斜得椭圆；圆锥按截平面位置得圆、椭圆、抛物线、双曲线、三角形（过锥顶）。</p>
+            <ul class="key-list"><li>截交线既在截平面内又在立体表面</li><li>利用积聚性可简化求法</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>相贯线</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">两立体表面的交线，一般为封闭空间曲线；两圆柱正交常用积聚性法取点连线。特殊情况：等径两圆柱正交相贯线为两个椭圆（投影成直线）；共轴回转体相贯线为圆。相贯线弯向大圆柱轴线。</p>
+            <ul class="key-list"><li>求相贯线=求两表面共有点</li><li>等径正交是常考特例</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch5">
+  <div class="ch-head acc-head"><span class="ch-num">第五章</span><span class="ch-name">组合体</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.1 组合体的画图与尺寸</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>形体分析法与组合形式</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">组合体由基本体经叠加、切割（挖切）综合而成。形体分析法：分解为基本体→弄清相对位置与表面连接关系（平齐不画线、相切不画线、相交画交线）→逐个画出。</p>
+            <ul class="key-list"><li>表面平齐无分界线</li><li>相切处光滑过渡不画线</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>组合体的尺寸标注</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">三类尺寸：定形尺寸（各基本体大小）、定位尺寸（相对位置，需选长宽高三个方向的基准）、总体尺寸。标注要求正确、完整、清晰；尺寸尽量注在反映实形的视图上，避免重复。</p>
+            <ul class="key-list"><li>基准常选对称面、底面、端面、轴线</li><li>总体尺寸与定形定位尺寸重复时省略其一</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.2 读组合体视图</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>读图方法与步骤</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">形体分析法为主：抓特征视图分线框→对投影（三等关系）→想象各部分形状→综合整体。线面分析法为辅：分析线框与图线的空间含义，攻克切割类难点。</p>
+            <div class="plain"><span class="p-t">大白话</span>读图就是“拆积木”：先把视图拆成几个线框，每个线框对应一块基本体，再按位置拼回去。</div>
+            <ul class="key-list"><li>几个视图联系起来看，一个视图不能定形</li><li>虚线表示被遮挡结构</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>补视图与补漏线</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">已知两视图求第三视图：先分块想象形状，再按三等关系逐块画出并检查可见性。补漏线重点检查：截切产生的交线、相贯线、孔的轮廓与虚线。</p>
+            <ul class="key-list"><li>逐块画、逐块核对三等</li><li>不可见轮廓别忘虚线</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch6">
+  <div class="ch-head acc-head"><span class="ch-num">第六章</span><span class="ch-name">机件的表达方法</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.1 视图与剖视图</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>视图</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">基本视图六个（主俯左右仰后），按位置配置不标注；向视图自由配置需标箭头与字母；局部视图画部分结构，断裂边界用波浪线；斜视图向不平行基本面的平面投影，表达倾斜结构实形。</p>
+            <ul class="key-list"><li>最常用的仍是主俯左三视图</li><li>斜视图可旋转配置并加注旋转符号</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>剖视图的概念与画法</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">假想用剖切面剖开机件，移去观察者与剖切面之间部分，将其余部分投影。剖切是假想的，其他视图仍完整画。剖面区域画剖面线（金属材料 45° 细实线）；剖切位置用剖切符号加字母标注，剖视图上方注 A—A。</p>
+            <ul class="key-list"><li>剖开后内部虚线变实线</li><li>剖切面一般过对称面或轴线</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>全剖、半剖与局部剖</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">全剖：完全剖开，适合内形复杂、外形简单或不对称机件；半剖：对称机件一半视图一半剖视，分界用点画线（不能粗实线）；局部剖：波浪线分界，保留大部分外形，波浪线不能穿空而过或超出轮廓。</p>
+            <table class="cmp"><tr><th>类型</th><th>适用</th><th>分界</th></tr><tr><td>全剖</td><td>内形复杂不对称</td><td>无</td></tr><tr><td>半剖</td><td>对称机件内外都要表达</td><td>细点画线</td></tr><tr><td>局部剖</td><td>局部内形</td><td>波浪线</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.2 断面图与规定画法</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>断面图</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">只画剖切面与机件接触部分的图形。移出断面画在视图外（轮廓粗实线），重合断面画在视图内（轮廓细实线）。剖切面过回转面形成的孔或凹坑轴线时，这些结构按剖视绘制。</p>
+            <ul class="key-list"><li>断面只画“切到的面”，剖视要画“切面后全部”</li><li>键槽、肋板断面常用移出断面</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>规定画法与简化画法</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">肋板、轮辐纵向剖切不画剖面线（用粗实线与邻接部分分开）；均匀分布的孔与肋可旋转到剖切面画出；相同结构只画一处其余用点画线示意；较长杆件可断开缩短绘制。</p>
+            <ul class="key-list"><li>肋板纵剖不画剖面线是高频考点</li><li>横剖肋板要画剖面线</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch7">
+  <div class="ch-head acc-head"><span class="ch-num">第七章</span><span class="ch-name">标准件、零件图与装配图</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.1 螺纹与标准件</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>螺纹要素与规定画法</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">五要素：牙型、公称直径、螺距（导程）、线数、旋向，全部相同才能旋合。外螺纹大径粗实线、小径细实线（约0.85d）；内螺纹剖视中相反；旋合部分按外螺纹画。螺纹终止线用粗实线。</p>
+            <ul class="key-list"><li>公称直径指大径</li><li>旋合段一律按外螺纹绘制</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>螺纹标注与常用标准件</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">普通螺纹 M20×2-6g：M 牙型、20 公称直径、×2 细牙螺距（粗牙不注）、6g 公差带、右旋不注（左旋 LH）。Tr 梯形、G 管螺纹、B 锯齿形。键连接传递扭矩，销定位，滚动轴承按规定画法（通用/特征画法）。</p>
+            <ul class="key-list"><li>M20 默认粗牙</li><li>管螺纹标注用引出线指大径</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.2 零件图与装配图</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>零件图的内容与视图选择</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">四项内容：一组视图、完整尺寸、技术要求（粗糙度、公差、热处理等）、标题栏。主视图按加工位置（轴类横放）或工作位置（箱体类）选择，并尽量反映形状特征。</p>
+            <ul class="key-list"><li>轴套类一个主视图加断面即可</li><li>表面粗糙度 Ra 值越小越光洁</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>公差配合基础</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">尺寸公差=上极限−下极限尺寸，恒为正。配合分间隙、过盈、过渡三类；基孔制 H（下偏差 0）、基轴制 h（上偏差 0）。φ50H7/g6 表示基孔制间隙配合。</p>
+            <ul class="key-list"><li>优先选用基孔制</li><li>公差带代号=基本偏差字母+公差等级数字</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>装配图</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">表达机器工作原理与装配关系：一组视图、必要尺寸（性能规格、装配、安装、外形）、技术要求、零件序号与明细栏。规定画法：接触面画一条线、非接触面画两条线；相邻零件剖面线方向或间隔不同；实心杆件与紧固件纵剖不剖。</p>
+            <ul class="key-list"><li>接触面一条线是读装配图关键</li><li>明细栏自下而上填写</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+</main>
+</div>
+
+<script>
+var COURSE={"key": "edraw", "name": "工程制图", "brand": "制图", "intro": "以高校工科《工程制图（画法几何及机械制图）》为蓝本，覆盖制图国家标准、投影基础、点线面投影、基本体与截交相贯、组合体、机件表达方法、标准件与零件图装配图。按“规范 → 投影规律 → 形体分析 → 读图画图”的路径组织，突出三等关系与形体分析法。", "theme": {"--primary": "#475569", "--primary-d": "#334155", "--cyan": "#64748b", "--cyan-l": "#cbd5e1"}, "examCount": 20, "examMinutes": 40, "chapters": [{"id": 1, "name": "制图基本知识与技能"}, {"id": 2, "name": "投影基础与三视图"}, {"id": 3, "name": "点、直线、平面的投影"}, {"id": 4, "name": "基本体与表面交线"}, {"id": 5, "name": "组合体"}, {"id": 6, "name": "机件的表达方法"}, {"id": 7, "name": "标准件、零件图与装配图"}], "plan": [{"day": "第 1 天 · 制图规范", "tasks": ["熟记图幅比例与图线用法", "掌握尺寸标注三要素", "了解几何作图方法", "完成第 1 章自测"]}, {"day": "第 2 天 · 投影基础", "tasks": ["理解正投影法", "牢记长对正高平齐宽相等", "会由轴测图画三视图", "完成第 2 章练习"]}, {"day": "第 3 天 · 点线面", "tasks": ["掌握点的投影规律", "分清各种位置直线平面", "理解从属性与积聚性", "完成第 3 章练习"]}, {"day": "第 4 天 · 基本体交线", "tasks": ["掌握基本体三视图", "会求截交线", "会用积聚性求相贯线", "完成第 4 章练习"]}, {"day": "第 5 天 · 组合体", "tasks": ["掌握形体分析法", "会标注组合体尺寸", "熟练读组合体视图", "完成第 5 章练习"]}, {"day": "第 6 天 · 表达方法", "tasks": ["掌握视图剖视图断面图", "分清全剖半剖局部剖", "了解规定画法", "完成第 6 章练习"]}, {"day": "第 7 天 · 图样冲刺", "tasks": ["掌握螺纹标注与规定画法", "会读零件图", "了解装配图内容", "完成模拟考试并回顾错题"]}]};
+
+var BANK_FULL = [{"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "图幅", "q": "A4 图纸尺寸是？", "opts": ["210×297", "297×420", "420×594", "148×210"], "a": 0, "exp": "A4=210×297。", "id": 1}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A3 图纸尺寸是？", "opts": ["297×420", "210×297", "420×594", "594×841"], "a": 0, "exp": "A3=297×420。", "id": 2}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "1:2 属于什么比例？", "opts": ["缩小", "放大", "原值", "任意"], "a": 0, "exp": "图比物小。", "id": 3}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 2:1 画图时标注尺寸应为？", "opts": ["实物真实尺寸", "实物的2倍", "实物的一半", "图形量取值"], "a": 0, "exp": "标注永远真实。", "id": 4}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "图线", "q": "可见轮廓线用？", "opts": ["粗实线", "细实线", "虚线", "点画线"], "a": 0, "exp": "粗实线。", "id": 5}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "图线", "q": "不可见轮廓线用？", "opts": ["细虚线", "粗实线", "点画线", "波浪线"], "a": 0, "exp": "虚线。", "id": 6}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "图线", "q": "轴线与对称中心线用？", "opts": ["细点画线", "粗实线", "细实线", "虚线"], "a": 0, "exp": "点画线。", "id": 7}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图线", "q": "尺寸线与剖面线用？", "opts": ["细实线", "粗实线", "虚线", "点画线"], "a": 0, "exp": "细实线。", "id": 8}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图线", "q": "断裂边界用？", "opts": ["波浪线", "点画线", "粗实线", "虚线"], "a": 0, "exp": "波浪线。", "id": 9}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "尺寸", "q": "尺寸标注三要素是？", "opts": ["尺寸界线、尺寸线、尺寸数字", "长宽高", "箭头字体单位", "图框标题栏比例"], "a": 0, "exp": "三要素。", "id": 10}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "尺寸", "q": "直径、半径符号分别是？", "opts": ["φ、R", "R、φ", "D、r", "S、R"], "a": 0, "exp": "φ 直径 R 半径。", "id": 11}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "字体", "q": "图样汉字应写？", "opts": ["长仿宋体", "楷体", "黑体", "宋体"], "a": 0, "exp": "长仿宋。", "id": 12}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "图样尺寸以 mm 为单位时不必注写单位。", "opts": ["正确", "错误"], "a": 0, "exp": "默认 mm。", "id": 13}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "角度尺寸数字应沿尺寸线方向书写。", "opts": ["正确", "错误"], "a": 1, "exp": "一律水平。", "id": 14}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "投影法", "q": "工程图样主要采用？", "opts": ["正投影法", "中心投影法", "斜投影法", "透视法"], "a": 0, "exp": "正投影。", "id": 15}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "投影特性", "q": "平面平行于投影面时投影？", "opts": ["反映实形", "积聚成线", "缩小类似形", "成点"], "a": 0, "exp": "实形性。", "id": 16}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "投影特性", "q": "直线垂直于投影面时投影？", "opts": ["积聚成点", "实长", "缩短", "类似形"], "a": 0, "exp": "积聚性。", "id": 17}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "投影特性", "q": "平面倾斜于投影面时投影？", "opts": ["缩小的类似形", "实形", "直线", "点"], "a": 0, "exp": "类似性。", "id": 18}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "三视图", "q": "俯视图位于主视图的？", "opts": ["正下方", "正右方", "正上方", "正左方"], "a": 0, "exp": "H 面向下转。", "id": 19}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "三视图", "q": "左视图位于主视图的？", "opts": ["正右方", "正下方", "正左方", "正上方"], "a": 0, "exp": "W 面向右转。", "id": 20}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "三等", "q": "主俯视图之间满足？", "opts": ["长对正", "高平齐", "宽相等", "无关系"], "a": 0, "exp": "长对正。", "id": 21}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "三等", "q": "主左视图之间满足？", "opts": ["高平齐", "长对正", "宽相等", "无关系"], "a": 0, "exp": "高平齐。", "id": 22}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "三等", "q": "俯左视图之间满足？", "opts": ["宽相等", "长对正", "高平齐", "无关系"], "a": 0, "exp": "宽相等。", "id": 23}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "方位", "q": "俯视图反映物体的？", "opts": ["前后左右", "上下左右", "上下前后", "只有左右"], "a": 0, "exp": "俯视看前后左右。", "id": 24}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "一个视图就能唯一确定物体形状。", "opts": ["正确", "错误"], "a": 1, "exp": "需多视图联系。", "id": 25}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点的正面投影与水平投影连线垂直于？", "opts": ["OX 轴", "OY 轴", "OZ 轴", "任意轴"], "a": 0, "exp": "aa'⊥OX。", "id": 26}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "坐标", "q": "点的 y 坐标反映什么方位？", "opts": ["前后", "左右", "上下", "无关"], "a": 0, "exp": "y 定前后。", "id": 27}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "重影点", "q": "重影点中被遮挡点的投影？", "opts": ["加括号", "加引号", "省略", "加粗"], "a": 0, "exp": "括号表示不可见。", "id": 28}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "直线", "q": "水平线的水平投影？", "opts": ["反映实长", "积聚成点", "缩短", "平行 OZ"], "a": 0, "exp": "平行面反映实长。", "id": 29}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "直线", "q": "铅垂线的水平投影？", "opts": ["积聚成点", "实长", "斜线", "类似形"], "a": 0, "exp": "垂直积聚。", "id": 30}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "直线", "q": "一般位置直线的三面投影？", "opts": ["都缩短且倾斜", "一实长两缩短", "一点两线", "都平行轴"], "a": 0, "exp": "三斜。", "id": 31}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "平面", "q": "正平面的正面投影？", "opts": ["反映实形", "积聚成线", "类似形", "点"], "a": 0, "exp": "平行面实形。", "id": 32}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "平面", "q": "铅垂面的水平投影？", "opts": ["积聚成斜线", "实形", "类似形", "点"], "a": 0, "exp": "垂直面积聚斜线。", "id": 33}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "平面", "q": "一般位置平面三面投影都是？", "opts": ["类似形", "实形", "直线", "点"], "a": 0, "exp": "三类似。", "id": 34}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "面内点", "q": "点在平面内的条件是点在？", "opts": ["面内一条直线上", "面外直线上", "任意线上", "投影面上"], "a": 0, "exp": "从属性。", "id": 35}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "直线的投影一定还是直线。", "opts": ["正确", "错误"], "a": 1, "exp": "垂直时积聚成点。", "id": 36}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "基本体", "q": "圆柱的三视图是？", "opts": ["一圆两矩形", "三圆", "一圆两三角", "三矩形"], "a": 0, "exp": "一圆两矩形。", "id": 37}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "基本体", "q": "圆锥的三视图是？", "opts": ["一圆两三角形", "一圆两矩形", "三圆", "三三角"], "a": 0, "exp": "一圆两三角。", "id": 38}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "基本体", "q": "球的三视图是？", "opts": ["三个等直径圆", "一圆两矩形", "椭圆", "一圆两点"], "a": 0, "exp": "三圆但对应不同轮廓。", "id": 39}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "取点", "q": "圆柱表面取点常用？", "opts": ["积聚性", "辅助素线", "辅助纬圆", "换面法"], "a": 0, "exp": "圆周积聚。", "id": 40}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "取点", "q": "球面取点用？", "opts": ["辅助纬圆法", "积聚性", "辅助素线", "直尺量"], "a": 0, "exp": "纬圆法。", "id": 41}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "截交", "q": "平面倾斜截圆柱（不平行不垂直轴线）得？", "opts": ["椭圆", "圆", "矩形", "双曲线"], "a": 0, "exp": "斜截椭圆。", "id": 42}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "截交", "q": "平面垂直圆柱轴线截得？", "opts": ["圆", "椭圆", "矩形", "抛物线"], "a": 0, "exp": "横截圆。", "id": 43}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "截交", "q": "平面过锥顶截圆锥得？", "opts": ["三角形（两素线）", "圆", "椭圆", "双曲线"], "a": 0, "exp": "过顶两素线。", "id": 44}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "相贯", "q": "两圆柱正交相贯线弯向？", "opts": ["大圆柱轴线", "小圆柱轴线", "上方", "随机"], "a": 0, "exp": "弯向大者。", "id": 45}, {"ch": 4, "type": "single", "lv": 3, "hot": 0, "kp": "相贯", "q": "等径两圆柱正交相贯线是？", "opts": ["两个椭圆（投影为直线）", "空间圆", "抛物线", "直线段"], "a": 0, "exp": "特例。", "id": 46}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "截交线一定是封闭的平面图形。", "opts": ["正确", "错误"], "a": 0, "exp": "截平面截立体成封闭形。", "id": 47}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "组合形式", "q": "组合体组合形式为？", "opts": ["叠加、切割、综合", "只有叠加", "只有切割", "旋转"], "a": 0, "exp": "三类。", "id": 48}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "表面连接", "q": "两形体表面平齐时？", "opts": ["不画分界线", "画粗实线", "画虚线", "画点画线"], "a": 0, "exp": "平齐无线。", "id": 49}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "表面连接", "q": "两形体表面相切时？", "opts": ["不画线", "画交线", "画虚线", "画波浪线"], "a": 0, "exp": "光滑过渡。", "id": 50}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "表面连接", "q": "两形体表面相交时？", "opts": ["画交线", "不画线", "画点画线", "省略"], "a": 0, "exp": "相交画交线。", "id": 51}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "尺寸", "q": "组合体三类尺寸是？", "opts": ["定形、定位、总体", "长宽高", "大小位置方向", "基本实际极限"], "a": 0, "exp": "三类。", "id": 52}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "基准", "q": "定位尺寸需要几个方向的基准？", "opts": ["3", "1", "2", "6"], "a": 0, "exp": "长宽高。", "id": 53}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "读图", "q": "读组合体视图主要用？", "opts": ["形体分析法", "线面分析法", "换面法", "旋转法"], "a": 0, "exp": "形体分析为主。", "id": 54}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "读图", "q": "切割类难点辅以？", "opts": ["线面分析法", "形体分析法", "透视法", "类比法"], "a": 0, "exp": "线面为辅。", "id": 55}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "尺寸应尽量标注在反映实形的视图上。", "opts": ["正确", "错误"], "a": 0, "exp": "清晰原则。", "id": 56}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "视图", "q": "基本视图共有几个？", "opts": ["6", "3", "4", "8"], "a": 0, "exp": "六面。", "id": 57}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "视图", "q": "表达倾斜结构实形用？", "opts": ["斜视图", "局部视图", "向视图", "后视图"], "a": 0, "exp": "斜视图。", "id": 58}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "剖视", "q": "剖视图的剖切是？", "opts": ["假想的", "真实的", "部分真实", "随机的"], "a": 0, "exp": "假想，其他视图仍完整。", "id": 59}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "剖面线", "q": "金属材料剖面线是？", "opts": ["45°细实线", "45°粗实线", "30°虚线", "任意点画线"], "a": 0, "exp": "45°细实线。", "id": 60}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "全剖", "q": "全剖适用于？", "opts": ["内形复杂不对称机件", "对称机件", "实心轴", "薄板"], "a": 0, "exp": "内形复杂。", "id": 61}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "半剖", "q": "半剖视图的分界线是？", "opts": ["细点画线", "粗实线", "波浪线", "虚线"], "a": 0, "exp": "对称中心线。", "id": 62}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "局部剖", "q": "局部剖的分界线是？", "opts": ["波浪线", "点画线", "粗实线", "双点画线"], "a": 0, "exp": "波浪线。", "id": 63}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "断面", "q": "断面图与剖视图的区别是？", "opts": ["断面只画切到的面", "完全相同", "断面画全部", "断面不画剖面线"], "a": 0, "exp": "面与体。", "id": 64}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "断面", "q": "移出断面轮廓用？", "opts": ["粗实线", "细实线", "虚线", "点画线"], "a": 0, "exp": "移出粗、重合细。", "id": 65}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "规定画法", "q": "肋板纵向剖切时？", "opts": ["不画剖面线", "画剖面线", "省略不画", "画虚线"], "a": 0, "exp": "纵剖不画剖面线。", "id": 66}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "半剖视图适合表达对称机件的内外形状。", "opts": ["正确", "错误"], "a": 0, "exp": "一半外形一半内形。", "id": 67}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "局部剖的波浪线可以穿过空腔。", "opts": ["正确", "错误"], "a": 1, "exp": "不能穿空而过。", "id": 68}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "螺纹要素", "q": "螺纹五要素不包括？", "opts": ["长度", "牙型", "公称直径", "螺距"], "a": 0, "exp": "牙型直径螺距线数旋向。", "id": 69}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "螺纹画法", "q": "内外螺纹旋合部分按什么画？", "opts": ["外螺纹", "内螺纹", "各画一半", "剖视"], "a": 0, "exp": "旋合按外。", "id": 70}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "外螺纹小径用？", "opts": ["细实线", "粗实线", "虚线", "点画线"], "a": 0, "exp": "大径粗小径细。", "id": 71}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "标注", "q": "M20 中 20 指？", "opts": ["公称直径（大径）", "小径", "螺距", "中径"], "a": 0, "exp": "大径。", "id": 72}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "标注", "q": "M20×2 与 M20 的区别？", "opts": ["细牙注螺距，粗牙不注", "都是粗牙", "都是细牙", "无区别"], "a": 0, "exp": "细牙才注。", "id": 73}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "标注", "q": "左旋螺纹标注？", "opts": ["LH", "RH", "L", "Z"], "a": 0, "exp": "左旋 LH。", "id": 74}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "标准件", "q": "键连接主要用于？", "opts": ["传递扭矩", "轴向定位", "密封", "防松"], "a": 0, "exp": "周向固定传扭。", "id": 75}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "零件图", "q": "零件图四项内容不包括？", "opts": ["明细栏", "一组视图", "完整尺寸", "技术要求"], "a": 0, "exp": "明细栏属装配图。", "id": 76}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "视图选择", "q": "轴类零件主视图按？", "opts": ["加工位置横放", "工作位置", "任意", "竖直"], "a": 0, "exp": "车床加工横放。", "id": 77}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "粗糙度", "q": "Ra 数值越小说明表面？", "opts": ["越光洁", "越粗糙", "越硬", "越软"], "a": 0, "exp": "越小越光洁。", "id": 78}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "配合", "q": "基孔制的孔基本偏差代号是？", "opts": ["H", "h", "G", "g"], "a": 0, "exp": "H 下偏差0。", "id": 79}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "配合", "q": "φ50H7/g6 属于？", "opts": ["基孔制间隙配合", "基轴制过盈", "过渡", "基孔制过盈"], "a": 0, "exp": "H 孔 g 轴间隙。", "id": 80}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "装配图", "q": "装配图规定画法：接触面画？", "opts": ["一条线", "两条线", "虚线", "不画"], "a": 0, "exp": "接触一条线。", "id": 81}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "装配图", "q": "相邻两零件剖面线应？", "opts": ["方向或间隔不同", "完全相同", "都不画", "都用粗线"], "a": 0, "exp": "区分零件。", "id": 82}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "尺寸公差恒为正值。", "opts": ["正确", "错误"], "a": 0, "exp": "上极限减下极限。", "id": 83}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "装配图中实心杆件纵向剖切按不剖绘制。", "opts": ["正确", "错误"], "a": 0, "exp": "紧固件杆件纵剖不剖。", "id": 84}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 91 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["44", "43", "47", "45", "46"], "a": 3, "exp": "图=物/2=45 mm。", "id": 85}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 139 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["70", "68", "69", "67", "71"], "a": 2, "exp": "图=物/2=69 mm。", "id": 86}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 147 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["72", "75", "73", "71", "74"], "a": 2, "exp": "图=物/2=73 mm。", "id": 87}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 150 mm，按 1:5 绘图，图上应画多长（mm）？", "opts": ["31", "30", "32", "29", "28"], "a": 1, "exp": "图=物/5=30 mm。", "id": 88}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 61 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["32", "31", "28", "30", "29"], "a": 3, "exp": "图=物/2=30 mm。", "id": 89}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 183 mm，按 1:5 绘图，图上应画多长（mm）？", "opts": ["38", "36", "37", "35", "34"], "a": 1, "exp": "图=物/5=36 mm。", "id": 90}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 136 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["66", "69", "68", "70", "67"], "a": 2, "exp": "图=物/2=68 mm。", "id": 91}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 127 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["64", "63", "61", "62", "65"], "a": 1, "exp": "图=物/2=63 mm。", "id": 92}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 182 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["90", "91", "92", "89", "93"], "a": 1, "exp": "图=物/2=91 mm。", "id": 93}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 37 mm，按 1:5 绘图，图上应画多长（mm）？", "opts": ["6", "7", "9", "8", "5"], "a": 1, "exp": "图=物/5=7 mm。", "id": 94}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 164 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["82", "83", "84", "81", "80"], "a": 0, "exp": "图=物/2=82 mm。", "id": 95}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 99 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["48", "49", "50", "51", "47"], "a": 1, "exp": "图=物/2=49 mm。", "id": 96}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 57 mm，按 1:5 绘图，图上应画多长（mm）？", "opts": ["11", "9", "12", "13", "10"], "a": 0, "exp": "图=物/5=11 mm。", "id": 97}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 185 mm，按 1:5 绘图，图上应画多长（mm）？", "opts": ["35", "36", "38", "39", "37"], "a": 4, "exp": "图=物/5=37 mm。", "id": 98}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 30 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["15", "14", "17", "13", "16"], "a": 0, "exp": "图=物/2=15 mm。", "id": 99}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 185 mm，按 1:5 绘图，图上应画多长（mm）？", "opts": ["38", "36", "39", "35", "37"], "a": 4, "exp": "图=物/5=37 mm。", "id": 100}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 57 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["28", "26", "27", "30", "29"], "a": 0, "exp": "图=物/2=28 mm。", "id": 101}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 49 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["22", "24", "26", "25", "23"], "a": 1, "exp": "图=物/2=24 mm。", "id": 102}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 173 mm，按 1:2 绘图，图上应画多长（mm）？", "opts": ["84", "85", "88", "87", "86"], "a": 4, "exp": "图=物/2=86 mm。", "id": 103}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "实物长 44 mm，按 1:5 绘图，图上应画多长（mm）？", "opts": ["7", "9", "8", "10", "6"], "a": 2, "exp": "图=物/5=8 mm。", "id": 104}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 54 mm，实物长（mm）为？", "opts": ["9", "8", "10", "12", "11"], "a": 2, "exp": "物=图/5=10。", "id": 105}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 21 mm，实物长（mm）为？", "opts": ["6", "4", "2", "3", "5"], "a": 1, "exp": "物=图/5=4。", "id": 106}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 18 mm，实物长（mm）为？", "opts": ["5", "4", "1", "2", "3"], "a": 4, "exp": "物=图/5=3。", "id": 107}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 18 mm，实物长（mm）为？", "opts": ["3", "4", "1", "5", "2"], "a": 0, "exp": "物=图/5=3。", "id": 108}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 2:1 绘图，图上量得 14 mm，实物长（mm）为？", "opts": ["8", "6", "9", "5", "7"], "a": 4, "exp": "物=图/2=7。", "id": 109}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 2:1 绘图，图上量得 42 mm，实物长（mm）为？", "opts": ["23", "19", "22", "21", "20"], "a": 3, "exp": "物=图/2=21。", "id": 110}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 2:1 绘图，图上量得 50 mm，实物长（mm）为？", "opts": ["23", "25", "24", "27", "26"], "a": 1, "exp": "物=图/2=25。", "id": 111}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 31 mm，实物长（mm）为？", "opts": ["8", "5", "4", "7", "6"], "a": 4, "exp": "物=图/5=6。", "id": 112}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 2:1 绘图，图上量得 59 mm，实物长（mm）为？", "opts": ["29", "30", "27", "31", "28"], "a": 0, "exp": "物=图/2=29。", "id": 113}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 2:1 绘图，图上量得 49 mm，实物长（mm）为？", "opts": ["25", "23", "26", "22", "24"], "a": 4, "exp": "物=图/2=24。", "id": 114}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 2:1 绘图，图上量得 19 mm，实物长（mm）为？", "opts": ["11", "8", "7", "9", "10"], "a": 3, "exp": "物=图/2=9。", "id": 115}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 56 mm，实物长（mm）为？", "opts": ["13", "9", "11", "10", "12"], "a": 2, "exp": "物=图/5=11。", "id": 116}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 40 mm，实物长（mm）为？", "opts": ["7", "8", "9", "10", "6"], "a": 1, "exp": "物=图/5=8。", "id": 117}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 18 mm，实物长（mm）为？", "opts": ["4", "1", "5", "3", "2"], "a": 3, "exp": "物=图/5=3。", "id": 118}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "比例", "q": "按 5:1 绘图，图上量得 52 mm，实物长（mm）为？", "opts": ["11", "12", "10", "9", "8"], "a": 2, "exp": "物=图/5=10。", "id": 119}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A3 的多少倍？", "opts": ["10", "7", "9", "6", "8"], "a": 4, "exp": "每小一号面积减半，2^3=8。", "id": 120}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A1 的多少倍？", "opts": ["0", "4", "2", "3", "1"], "a": 2, "exp": "每小一号面积减半，2^1=2。", "id": 121}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A4 的多少倍？", "opts": ["18", "16", "14", "15", "17"], "a": 1, "exp": "每小一号面积减半，2^4=16。", "id": 122}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A4 的多少倍？", "opts": ["14", "18", "17", "15", "16"], "a": 4, "exp": "每小一号面积减半，2^4=16。", "id": 123}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A4 的多少倍？", "opts": ["16", "14", "18", "15", "17"], "a": 0, "exp": "每小一号面积减半，2^4=16。", "id": 124}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A3 的多少倍？", "opts": ["6", "7", "9", "10", "8"], "a": 4, "exp": "每小一号面积减半，2^3=8。", "id": 125}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A3 的多少倍？", "opts": ["8", "7", "9", "6", "10"], "a": 0, "exp": "每小一号面积减半，2^3=8。", "id": 126}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A3 的多少倍？", "opts": ["10", "8", "9", "6", "7"], "a": 1, "exp": "每小一号面积减半，2^3=8。", "id": 127}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A4 的多少倍？", "opts": ["18", "15", "14", "16", "17"], "a": 3, "exp": "每小一号面积减半，2^4=16。", "id": 128}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "图幅", "q": "A0 图纸面积是 A4 的多少倍？", "opts": ["16", "15", "18", "14", "17"], "a": 0, "exp": "每小一号面积减半，2^4=16。", "id": 129}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(26,7,27)，水平投影 a 到 OX 轴的距离为？", "opts": ["7", "9", "6", "8", "5"], "a": 0, "exp": "距离=y=7。", "id": 130}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(15,14,17)，水平投影 a 到 OX 轴的距离为？", "opts": ["15", "16", "14", "13", "12"], "a": 2, "exp": "距离=y=14。", "id": 131}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(5,30,22)，水平投影 a 到 OX 轴的距离为？", "opts": ["28", "32", "31", "29", "30"], "a": 4, "exp": "距离=y=30。", "id": 132}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(16,20,9)，水平投影 a 到 OX 轴的距离为？", "opts": ["21", "18", "20", "19", "22"], "a": 2, "exp": "距离=y=20。", "id": 133}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(15,17,30)，水平投影 a 到 OX 轴的距离为？", "opts": ["16", "19", "18", "17", "15"], "a": 3, "exp": "距离=y=17。", "id": 134}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(22,15,16)，水平投影 a 到 OX 轴的距离为？", "opts": ["14", "16", "13", "17", "15"], "a": 4, "exp": "距离=y=15。", "id": 135}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(26,26,15)，水平投影 a 到 OX 轴的距离为？", "opts": ["24", "27", "28", "25", "26"], "a": 4, "exp": "距离=y=26。", "id": 136}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(7,16,28)，水平投影 a 到 OX 轴的距离为？", "opts": ["18", "16", "17", "14", "15"], "a": 1, "exp": "距离=y=16。", "id": 137}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(20,24,13)，水平投影 a 到 OX 轴的距离为？", "opts": ["23", "22", "25", "26", "24"], "a": 4, "exp": "距离=y=24。", "id": 138}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(20,28,12)，水平投影 a 到 OX 轴的距离为？", "opts": ["27", "26", "29", "30", "28"], "a": 4, "exp": "距离=y=28。", "id": 139}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(10,11,13)，水平投影 a 到 OX 轴的距离为？", "opts": ["11", "10", "13", "9", "12"], "a": 0, "exp": "距离=y=11。", "id": 140}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(13,14,23)，水平投影 a 到 OX 轴的距离为？", "opts": ["12", "15", "14", "16", "13"], "a": 2, "exp": "距离=y=14。", "id": 141}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(30,27,11)，水平投影 a 到 OX 轴的距离为？", "opts": ["28", "29", "27", "26", "25"], "a": 2, "exp": "距离=y=27。", "id": 142}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(25,23,24)，水平投影 a 到 OX 轴的距离为？", "opts": ["23", "24", "21", "25", "22"], "a": 0, "exp": "距离=y=23。", "id": 143}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(12,30,27)，水平投影 a 到 OX 轴的距离为？", "opts": ["28", "30", "29", "32", "31"], "a": 1, "exp": "距离=y=30。", "id": 144}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(26,16,24)，正面投影 a' 到 OX 轴的距离为？", "opts": ["24", "23", "22", "26", "25"], "a": 0, "exp": "距离=z=24。", "id": 145}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(26,18,6)，正面投影 a' 到 OX 轴的距离为？", "opts": ["4", "7", "8", "5", "6"], "a": 4, "exp": "距离=z=6。", "id": 146}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(7,20,18)，正面投影 a' 到 OX 轴的距离为？", "opts": ["17", "19", "18", "16", "20"], "a": 2, "exp": "距离=z=18。", "id": 147}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(10,25,22)，正面投影 a' 到 OX 轴的距离为？", "opts": ["22", "20", "24", "23", "21"], "a": 0, "exp": "距离=z=22。", "id": 148}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(20,14,5)，正面投影 a' 到 OX 轴的距离为？", "opts": ["5", "6", "4", "3", "7"], "a": 0, "exp": "距离=z=5。", "id": 149}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(16,10,23)，正面投影 a' 到 OX 轴的距离为？", "opts": ["25", "24", "23", "22", "21"], "a": 2, "exp": "距离=z=23。", "id": 150}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(24,19,11)，正面投影 a' 到 OX 轴的距离为？", "opts": ["12", "10", "13", "9", "11"], "a": 4, "exp": "距离=z=11。", "id": 151}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(26,22,18)，正面投影 a' 到 OX 轴的距离为？", "opts": ["19", "20", "16", "18", "17"], "a": 3, "exp": "距离=z=18。", "id": 152}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(12,26,25)，正面投影 a' 到 OX 轴的距离为？", "opts": ["23", "27", "26", "25", "24"], "a": 3, "exp": "距离=z=25。", "id": 153}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(5,18,25)，正面投影 a' 到 OX 轴的距离为？", "opts": ["26", "23", "24", "27", "25"], "a": 4, "exp": "距离=z=25。", "id": 154}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(19,28,23)，正面投影 a' 到 OX 轴的距离为？", "opts": ["25", "23", "24", "22", "21"], "a": 1, "exp": "距离=z=23。", "id": 155}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(13,24,13)，正面投影 a' 到 OX 轴的距离为？", "opts": ["13", "11", "12", "14", "15"], "a": 0, "exp": "距离=z=13。", "id": 156}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(17,25,6)，正面投影 a' 到 OX 轴的距离为？", "opts": ["5", "4", "8", "6", "7"], "a": 3, "exp": "距离=z=6。", "id": 157}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(11,17,6)，正面投影 a' 到 OX 轴的距离为？", "opts": ["4", "8", "5", "7", "6"], "a": 4, "exp": "距离=z=6。", "id": 158}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "点的投影", "q": "点 A(15,27,16)，正面投影 a' 到 OX 轴的距离为？", "opts": ["14", "16", "15", "18", "17"], "a": 1, "exp": "距离=z=16。", "id": 159}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M30 外螺纹画图时小径约取（mm）？", "opts": ["27.5", "26.5", "25.5", "24.5", "23.5"], "a": 2, "exp": "≈0.85d=25.5 mm。", "id": 160}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M30 外螺纹画图时小径约取（mm）？", "opts": ["23.5", "25.5", "24.5", "26.5", "27.5"], "a": 1, "exp": "≈0.85d=25.5 mm。", "id": 161}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M30 外螺纹画图时小径约取（mm）？", "opts": ["26.5", "23.5", "27.5", "24.5", "25.5"], "a": 4, "exp": "≈0.85d=25.5 mm。", "id": 162}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M40 外螺纹画图时小径约取（mm）？", "opts": ["36.0", "33.0", "32.0", "34.0", "35.0"], "a": 3, "exp": "≈0.85d=34.0 mm。", "id": 163}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M40 外螺纹画图时小径约取（mm）？", "opts": ["33.0", "35.0", "34.0", "32.0", "36.0"], "a": 2, "exp": "≈0.85d=34.0 mm。", "id": 164}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M40 外螺纹画图时小径约取（mm）？", "opts": ["32.0", "36.0", "35.0", "33.0", "34.0"], "a": 4, "exp": "≈0.85d=34.0 mm。", "id": 165}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M10 外螺纹画图时小径约取（mm）？", "opts": ["6.5", "8.5", "7.5", "10.5", "9.5"], "a": 1, "exp": "≈0.85d=8.5 mm。", "id": 166}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M20 外螺纹画图时小径约取（mm）？", "opts": ["19.0", "15.0", "18.0", "16.0", "17.0"], "a": 4, "exp": "≈0.85d=17.0 mm。", "id": 167}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M30 外螺纹画图时小径约取（mm）？", "opts": ["24.5", "25.5", "27.5", "23.5", "26.5"], "a": 1, "exp": "≈0.85d=25.5 mm。", "id": 168}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M30 外螺纹画图时小径约取（mm）？", "opts": ["27.5", "23.5", "26.5", "25.5", "24.5"], "a": 3, "exp": "≈0.85d=25.5 mm。", "id": 169}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M40 外螺纹画图时小径约取（mm）？", "opts": ["33.0", "32.0", "35.0", "34.0", "36.0"], "a": 3, "exp": "≈0.85d=34.0 mm。", "id": 170}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M10 外螺纹画图时小径约取（mm）？", "opts": ["9.5", "6.5", "10.5", "7.5", "8.5"], "a": 4, "exp": "≈0.85d=8.5 mm。", "id": 171}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M30 外螺纹画图时小径约取（mm）？", "opts": ["27.5", "26.5", "24.5", "25.5", "23.5"], "a": 3, "exp": "≈0.85d=25.5 mm。", "id": 172}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M30 外螺纹画图时小径约取（mm）？", "opts": ["26.5", "27.5", "23.5", "25.5", "24.5"], "a": 3, "exp": "≈0.85d=25.5 mm。", "id": 173}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "螺纹画法", "q": "M20 外螺纹画图时小径约取（mm）？", "opts": ["18.0", "19.0", "17.0", "15.0", "16.0"], "a": 2, "exp": "≈0.85d=17.0 mm。", "id": 174}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ54 上偏差 +0.05、下偏差 −0.05（mm），公差为 0.0 几 mm？", "opts": ["8", "9", "11", "10", "12"], "a": 3, "exp": "公差=上−下=0.010 mm。", "id": 175}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ48 上偏差 +0.05、下偏差 −0.01（mm），公差为 0.0 几 mm？", "opts": ["8", "5", "6", "4", "7"], "a": 2, "exp": "公差=上−下=0.06 mm。", "id": 176}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ35 上偏差 +0.04、下偏差 −0.01（mm），公差为 0.0 几 mm？", "opts": ["5", "6", "3", "7", "4"], "a": 0, "exp": "公差=上−下=0.05 mm。", "id": 177}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ41 上偏差 +0.03、下偏差 −0.05（mm），公差为 0.0 几 mm？", "opts": ["8", "10", "9", "7", "6"], "a": 0, "exp": "公差=上−下=0.08 mm。", "id": 178}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ54 上偏差 +0.01、下偏差 −0.04（mm），公差为 0.0 几 mm？", "opts": ["5", "3", "4", "6", "7"], "a": 0, "exp": "公差=上−下=0.05 mm。", "id": 179}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ52 上偏差 +0.05、下偏差 −0.03（mm），公差为 0.0 几 mm？", "opts": ["8", "7", "6", "10", "9"], "a": 0, "exp": "公差=上−下=0.08 mm。", "id": 180}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ52 上偏差 +0.05、下偏差 −0.01（mm），公差为 0.0 几 mm？", "opts": ["8", "6", "7", "5", "4"], "a": 1, "exp": "公差=上−下=0.06 mm。", "id": 181}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ59 上偏差 +0.02、下偏差 −0.05（mm），公差为 0.0 几 mm？", "opts": ["5", "8", "9", "7", "6"], "a": 3, "exp": "公差=上−下=0.07 mm。", "id": 182}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ24 上偏差 +0.02、下偏差 −0.04（mm），公差为 0.0 几 mm？", "opts": ["4", "8", "5", "7", "6"], "a": 4, "exp": "公差=上−下=0.06 mm。", "id": 183}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ36 上偏差 +0.01、下偏差 −0.03（mm），公差为 0.0 几 mm？", "opts": ["3", "2", "6", "4", "5"], "a": 3, "exp": "公差=上−下=0.04 mm。", "id": 184}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ59 上偏差 +0.04、下偏差 −0.02（mm），公差为 0.0 几 mm？", "opts": ["6", "8", "4", "5", "7"], "a": 0, "exp": "公差=上−下=0.06 mm。", "id": 185}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ58 上偏差 +0.03、下偏差 −0.04（mm），公差为 0.0 几 mm？", "opts": ["6", "7", "8", "5", "9"], "a": 1, "exp": "公差=上−下=0.07 mm。", "id": 186}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ60 上偏差 +0.05、下偏差 −0.05（mm），公差为 0.0 几 mm？", "opts": ["12", "10", "8", "9", "11"], "a": 1, "exp": "公差=上−下=0.010 mm。", "id": 187}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ49 上偏差 +0.01、下偏差 −0.02（mm），公差为 0.0 几 mm？", "opts": ["3", "5", "4", "1", "2"], "a": 0, "exp": "公差=上−下=0.03 mm。", "id": 188}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ21 上偏差 +0.04、下偏差 −0.05（mm），公差为 0.0 几 mm？", "opts": ["9", "8", "10", "7", "11"], "a": 0, "exp": "公差=上−下=0.09 mm。", "id": 189}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ23 上偏差 +0.01、下偏差 −0.04（mm），公差为 0.0 几 mm？", "opts": ["5", "7", "6", "3", "4"], "a": 0, "exp": "公差=上−下=0.05 mm。", "id": 190}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ37 上偏差 +0.04、下偏差 −0.02（mm），公差为 0.0 几 mm？", "opts": ["6", "8", "5", "4", "7"], "a": 0, "exp": "公差=上−下=0.06 mm。", "id": 191}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ46 上偏差 +0.05、下偏差 −0.03（mm），公差为 0.0 几 mm？", "opts": ["6", "7", "9", "8", "10"], "a": 3, "exp": "公差=上−下=0.08 mm。", "id": 192}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ31 上偏差 +0.03、下偏差 −0.03（mm），公差为 0.0 几 mm？", "opts": ["5", "7", "4", "6", "8"], "a": 3, "exp": "公差=上−下=0.06 mm。", "id": 193}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "公差", "q": "φ48 上偏差 +0.04、下偏差 −0.04（mm），公差为 0.0 几 mm？", "opts": ["9", "7", "8", "10", "6"], "a": 2, "exp": "公差=上−下=0.08 mm。", "id": 194}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 10 mm、长度 50 mm，斜度 1:n 中 n 为？", "opts": ["7", "6", "3", "4", "5"], "a": 4, "exp": "斜度=H/L=1:5。", "id": 195}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 10 mm、长度 100 mm，斜度 1:n 中 n 为？", "opts": ["11", "9", "8", "10", "12"], "a": 3, "exp": "斜度=H/L=1:10。", "id": 196}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 10 mm、长度 100 mm，斜度 1:n 中 n 为？", "opts": ["10", "8", "9", "12", "11"], "a": 0, "exp": "斜度=H/L=1:10。", "id": 197}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 9 mm、长度 45 mm，斜度 1:n 中 n 为？", "opts": ["4", "5", "7", "3", "6"], "a": 1, "exp": "斜度=H/L=1:5。", "id": 198}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 3 mm、长度 15 mm，斜度 1:n 中 n 为？", "opts": ["6", "7", "4", "3", "5"], "a": 4, "exp": "斜度=H/L=1:5。", "id": 199}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 10 mm、长度 100 mm，斜度 1:n 中 n 为？", "opts": ["11", "10", "9", "8", "12"], "a": 1, "exp": "斜度=H/L=1:10。", "id": 200}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 3 mm、长度 15 mm，斜度 1:n 中 n 为？", "opts": ["3", "5", "4", "6", "7"], "a": 1, "exp": "斜度=H/L=1:5。", "id": 201}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 8 mm、长度 40 mm，斜度 1:n 中 n 为？", "opts": ["6", "4", "5", "3", "7"], "a": 2, "exp": "斜度=H/L=1:5。", "id": 202}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 6 mm、长度 30 mm，斜度 1:n 中 n 为？", "opts": ["3", "5", "4", "6", "7"], "a": 1, "exp": "斜度=H/L=1:5。", "id": 203}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 6 mm、长度 30 mm，斜度 1:n 中 n 为？", "opts": ["4", "5", "6", "3", "7"], "a": 1, "exp": "斜度=H/L=1:5。", "id": 204}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 10 mm、长度 50 mm，斜度 1:n 中 n 为？", "opts": ["4", "6", "3", "5", "7"], "a": 3, "exp": "斜度=H/L=1:5。", "id": 205}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "斜度", "q": "高度差 5 mm、长度 50 mm，斜度 1:n 中 n 为？", "opts": ["9", "8", "10", "12", "11"], "a": 2, "exp": "斜度=H/L=1:10。", "id": 206}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 21、小径 11、长 50，锥度 1:n 中 n 为？", "opts": ["4", "7", "6", "3", "5"], "a": 4, "exp": "锥度=(D−d)/L=1:5。", "id": 207}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 22、小径 12、长 50，锥度 1:n 中 n 为？", "opts": ["7", "4", "6", "5", "3"], "a": 3, "exp": "锥度=(D−d)/L=1:5。", "id": 208}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 24、小径 14、长 20，锥度 1:n 中 n 为？", "opts": ["4", "1", "3", "0", "2"], "a": 4, "exp": "锥度=(D−d)/L=1:2。", "id": 209}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 21、小径 11、长 20，锥度 1:n 中 n 为？", "opts": ["1", "2", "3", "0", "4"], "a": 1, "exp": "锥度=(D−d)/L=1:2。", "id": 210}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 26、小径 16、长 20，锥度 1:n 中 n 为？", "opts": ["2", "4", "3", "0", "1"], "a": 0, "exp": "锥度=(D−d)/L=1:2。", "id": 211}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 36、小径 26、长 20，锥度 1:n 中 n 为？", "opts": ["1", "3", "4", "0", "2"], "a": 4, "exp": "锥度=(D−d)/L=1:2。", "id": 212}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 38、小径 28、长 50，锥度 1:n 中 n 为？", "opts": ["7", "4", "5", "3", "6"], "a": 2, "exp": "锥度=(D−d)/L=1:5。", "id": 213}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 28、小径 18、长 50，锥度 1:n 中 n 为？", "opts": ["4", "6", "3", "7", "5"], "a": 4, "exp": "锥度=(D−d)/L=1:5。", "id": 214}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 23、小径 13、长 50，锥度 1:n 中 n 为？", "opts": ["7", "3", "6", "4", "5"], "a": 4, "exp": "锥度=(D−d)/L=1:5。", "id": 215}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 24、小径 14、长 50，锥度 1:n 中 n 为？", "opts": ["3", "7", "4", "6", "5"], "a": 4, "exp": "锥度=(D−d)/L=1:5。", "id": 216}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 40、小径 30、长 20，锥度 1:n 中 n 为？", "opts": ["0", "1", "2", "4", "3"], "a": 2, "exp": "锥度=(D−d)/L=1:2。", "id": 217}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "锥度", "q": "大径 33、小径 23、长 20，锥度 1:n 中 n 为？", "opts": ["0", "1", "3", "2", "4"], "a": 3, "exp": "锥度=(D−d)/L=1:2。", "id": 218}];
+
+/* ============ 通用复习系统引擎（数据驱动，COURSE + BANK_FULL） ============ */
+(function(){
+"use strict";
+/* 应用课程主题色（覆盖 CSS 变量） */
+if(COURSE.theme){var _r=document.documentElement;Object.keys(COURSE.theme).forEach(function(k){_r.style.setProperty(k,COURSE.theme[k]);});}
+var BANK = BANK_FULL;
+var CH_META = COURSE.chapters;
+var CH_N = CH_META.length;
+var P = "sys_" + COURSE.key + "_";
+var KEYS={done:P+"done",wrong:P+"wrong",stat:P+"stat",plan:P+"plan",examdate:P+"examdate"};
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function $(s,ctx){return (ctx||document).querySelector(s);}
+function $$(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s));}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function stars(n){var s="";for(var i=0;i<3;i++){s+= i<n ? "★" : "☆";}return s;}
+function chName(id){var m=CH_META.filter(function(x){return x.id===id;})[0];return m?m.name:"";}
+function pad(n){return n<10?"0"+n:""+n;}
+
+/* 折叠（事件委托） */
+document.addEventListener("click",function(e){
+ var head=e.target.closest(".acc-head");
+ if(!head)return;
+ var acc=head.parentElement;
+ if(acc&&acc.classList.contains("acc"))acc.classList.toggle("open");
+});
+/* 单图动态/静态 */
+var figBtns=$$(".fig-switch");
+figBtns.forEach(function(btn){
+ btn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var fig=btn.closest(".figure");if(!fig)return;
+  var f=fig.classList.toggle("frozen");
+  btn.textContent=f?"切换动态":"切换静态";
+ });
+});
+/* 章节完成按钮 */
+function isDone(id){return load(KEYS.done,[]).indexOf(id)>=0;}
+function toggleDone(id){var d=load(KEYS.done,[]);var i=d.indexOf(id);if(i>=0)d.splice(i,1);else d.push(id);save(KEYS.done,d);}
+$$("main .chapter").forEach(function(ch){
+ var id=Number(ch.id.replace("ch",""));
+ var inner=$(".ch-body .inner",ch);if(!inner)return;
+ var box=document.createElement("div");box.style.cssText="margin-top:18px;text-align:right";
+ var btn=document.createElement("button");btn.type="button";btn.className="mini-btn";
+ function paint(){btn.textContent=isDone(id)?"✓ 已掌握（取消标记）":"标记本章已掌握";}
+ btn.addEventListener("click",function(){toggleDone(id);paint();if(route()==="home")renderHome();});
+ box.appendChild(btn);inner.appendChild(box);paint();
+});
+
+/* 路由 */
+function route(){return location.hash.replace("#/","")||"home";}
+function showView(name){
+ $$(".view").forEach(function(v){v.classList.remove("active");});
+ var el=$("#view-"+name);if(el)el.classList.add("active");
+ $$("#navLinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-route")===name);});
+ window.scrollTo(0,0);
+ if(name==="home")renderHome();
+ if(name==="quiz")initQuiz();
+ if(name==="wrong")renderWrong();
+ if(name==="plan")renderPlan();
+ if(name==="exam")resetExam();
+}
+window.addEventListener("hashchange",function(){showView(route());});
+
+/* 首页 */
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+function renderHome(){
+ var done=load(KEYS.done,[]),wrong=load(KEYS.wrong,[]),stat=load(KEYS.stat,{total:0,correct:0});
+ $("#homeChDone").textContent=done.length+"/"+CH_N;
+ $("#homeBank").textContent=BANK.length;
+ $("#homeRate").textContent=stat.total?Math.round(stat.correct/stat.total*100)+"%":"--";
+ $("#homeWrong").textContent=wrong.length;
+ var pct=Math.round(done.length/CH_N*100);
+ $("#homePct").textContent=pct+"%";$("#homeBar").style.width=pct+"%";
+ var dstr=load(KEYS.examdate,null);
+ if(dstr)$("#examDateInput").value=dstr;
+ $("#cdNum").textContent=dstr?daysBetween(todayStr(),dstr):"--";
+ var chips=$("#homeChips");chips.innerHTML="";
+ CH_META.forEach(function(m){
+  var a=document.createElement("a");
+  a.className="chip-card"+(isDone(m.id)?" done":"");a.href="#/study";
+  a.innerHTML='<div class="cc-no">第'+m.id+"章"+'</div><div class="cc-name">'+esc(m.name)+'</div><div class="cc-meta">题库 '+BANK.filter(function(q){return q.ch===m.id;}).length+' 题</div>';
+  chips.appendChild(a);
+ });
+}
+$("#saveExamDate").addEventListener("click",function(){var v=$("#examDateInput").value;if(v){save(KEYS.examdate,v);renderHome();}});
+
+/* 在线测试 */
+var quizState={list:[],picked:{}};
+function initQuiz(){
+ var sel=$("#fCh");
+ if(sel.options.length===1){CH_META.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent="第"+m.id+"章";sel.appendChild(o);});}
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="none";
+ $("#quizMount").innerHTML='<div class="empty-state"><div class="es-icon">📝</div>选择章节与难度后点击“开始练习”</div>';
+ $("#quizSummary").textContent="共 "+BANK.length+" 题可选";
+}
+function filterBank(){
+ var c=Number($("#fCh").value),t=$("#fType").value,l=Number($("#fLevel").value);
+ if(t==="0")t="";
+ return BANK.filter(function(q){return (!c||q.ch===c)&&(!t||q.type===t)&&(!l||q.lv===l);});
+}
+$("#quizStart").addEventListener("click",function(){
+ var list=filterBank();
+ if(!list.length){$("#quizMount").innerHTML='<div class="empty-state">该条件下暂无题目</div>';return;}
+ quizState={list:list.slice(),picked:{}};
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="inline-block";
+ renderQuizList();
+});
+$("#quizRetry").addEventListener("click",function(){quizState.picked={};$("#quizBanner").classList.remove("show");renderQuizList();});
+function renderQuizList(){
+ var mount=$("#quizMount");mount.innerHTML="";var an=0;
+ quizState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"practice"));if(quizState.picked[q.id]!=null)an++;});
+ $("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";
+}
+function buildQCard(q,idx,mode){
+ var card=document.createElement("div");card.className="q-card";card.setAttribute("data-qid",q.id);
+ var tn=q.type==="judge"?"判断题":"选择题";
+ var head='<div class="q-head"><span class="q-index">'+(idx+1)+'.</span><div class="q-text">'+esc(q.q)+'</div>'+
+  '<div class="q-badges"><span class="tag know">第'+q.ch+"章</span><span class=\"stars\">"+stars(q.lv)+'</span><span class="tag '+(q.hot?"hot":"know")+'">'+(q.hot?"高频":"")+tn+'</span></div></div>';
+ var opts='<div class="opt-list">';
+ q.opts.forEach(function(op,oi){opts+='<div class="opt" data-oi="'+oi+'"><span class="opt-key">'+(q.type==="judge"?(oi===0?"√":"×"):String.fromCharCode(65+oi))+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ card.innerHTML=head+opts;
+ $$(".opt",card).forEach(function(opt){opt.addEventListener("click",function(){
+  if(mode==="practice")answerPractice(q,card,Number(opt.getAttribute("data-oi")));
+  else pickExam(q,card,Number(opt.getAttribute("data-oi")));});});
+ if(quizState.picked[q.id]!=null&&mode==="exam")$$(".opt",card)[quizState.picked[q.id]].classList.add("selected");
+ return card;
+}
+function answerPractice(q,card,oi){
+ if(quizState.picked[q.id]!=null)return;
+ quizState.picked[q.id]=oi;
+ var opts=$$(".opt",card),correct=oi===q.a;
+ opts.forEach(function(o,i){o.classList.add("disabled");if(i===q.a)o.classList.add("correct");});
+ if(!correct)opts[oi].classList.add("wrong");
+ $(".q-exp",card).classList.add("show");
+ var st=load(KEYS.stat,{total:0,correct:0});st.total++;if(correct)st.correct++;save(KEYS.stat,st);
+ if(!correct)addWrong(q.id,oi);else removeWrong(q.id);
+ renderQuizSummary();
+ if(allAnswered())showQuizBanner();
+}
+function renderQuizSummary(){var an=quizState.list.filter(function(q){return quizState.picked[q.id]!=null;}).length;$("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";}
+function allAnswered(){return quizState.list.every(function(q){return quizState.picked[q.id]!=null;});}
+function showQuizBanner(){
+ var c=quizState.list.filter(function(q){return quizState.picked[q.id]===q.a;}).length,t=quizState.list.length,sc=Math.round(c/t*100);
+ var b=$("#quizBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#rbScore").textContent=sc+" 分";$("#rbText").textContent="答对 "+c+" / "+t+" 题，错题已自动收录";
+}
+
+/* 错题 */
+function addWrong(id,picked){var w=load(KEYS.wrong,[]);var ex=w.filter(function(x){return x.id===id;})[0];if(ex)ex.picked=picked;else w.push({id:id,picked:picked});save(KEYS.wrong,w);}
+function removeWrong(id){save(KEYS.wrong,load(KEYS.wrong,[]).filter(function(x){return x.id!==id;}));}
+function renderWrong(){
+ var w=load(KEYS.wrong,[]),mount=$("#wrongMount");mount.innerHTML="";
+ $("#wrongSummary").textContent=w.length?"共 "+w.length+" 道错题":"暂无错题";
+ if(!w.length){mount.innerHTML='<div class="empty-state"><div class="es-icon">🎉</div>还没有错题，去在线测试练一练</div>';return;}
+ w.forEach(function(item){
+  var q=BANK.filter(function(x){return x.id===item.id;})[0];if(!q)return;
+  var d=document.createElement("div");d.className="wrong-item";
+  var opts='<div class="opt-list">';
+  q.opts.forEach(function(op,oi){var cls="opt disabled";if(oi===q.a)cls+=" correct";if(oi===item.picked&&oi!==q.a)cls+=" wrong";opts+='<div class="'+cls+'"><span class="opt-key">'+String.fromCharCode(65+oi)+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp show"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ d.innerHTML='<div class="wi-meta">第'+q.ch+"章 · "+esc(chName(q.ch))+" · "+stars(q.lv)+'</div><div class="q-text" style="margin-bottom:6px">'+esc(q.q)+'</div>'+opts+'<div class="q-actions"><button class="mini-btn" data-rm="'+q.id+'" type="button">移除该题</button></div>';
+ mount.appendChild(d);
+ });
+ $$("[data-rm]",mount).forEach(function(b){b.addEventListener("click",function(){removeWrong(Number(b.getAttribute("data-rm")));renderWrong();});});
+}
+$("#wrongClear").addEventListener("click",function(){if(load(KEYS.wrong,[]).length){save(KEYS.wrong,[]);renderWrong();}});
+
+/* 模拟考试 */
+var examState={list:[],picked:{},timer:null,left:COURSE.examMinutes*60};
+function resetExam(){clearInterval(examState.timer);$("#examSetup").style.display="block";$("#examPanel").style.display="none";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");}
+$$(".exam-mode").forEach(function(m){m.addEventListener("click",function(){startExam(m.getAttribute("data-mode"));});});
+function pickPool(mode){
+ if(mode==="basic")return BANK.filter(function(q){return q.lv<=2;});
+ if(mode==="advanced")return BANK.filter(function(q){return q.lv>=2;});
+ return BANK.filter(function(q){return q.hot;});
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startExam(mode){
+ var pool=shuffle(pickPool(mode).slice());
+ if(pool.length<COURSE.examCount)pool=shuffle(BANK.slice());
+ examState={list:pool.slice(0,COURSE.examCount),picked:{},timer:null,left:COURSE.examMinutes*60};
+ $("#examSetup").style.display="none";$("#examPanel").style.display="block";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");
+ $("#examInfo").textContent={basic:"基础模拟卷",advanced:"进阶模拟卷",keynote:"考前押重点卷"}[mode]+" · 共 "+COURSE.examCount+" 题";
+ var mount=$("#examMount");mount.innerHTML="";
+ examState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"exam"));});
+ examState.timer=setInterval(tick,1000);updateTimerText();
+}
+function tick(){examState.left--;updateTimerText();if(examState.left<=0){clearInterval(examState.timer);submitExam();}}
+function updateTimerText(){$("#examTimer").textContent=pad(Math.floor(examState.left/60))+":"+pad(examState.left%60);}
+function pickExam(q,card,oi){examState.picked[q.id]=oi;$$(".opt",card).forEach(function(o,i){o.classList.toggle("selected",i===oi);});}
+$("#examSubmit").addEventListener("click",function(){clearInterval(examState.timer);submitExam();});
+function submitExam(){
+ var mount=$("#examMount"),c=0;
+ examState.list.forEach(function(q){
+  var card=$('.q-card[data-qid="'+q.id+'"]',mount),picked=examState.picked[q.id],opts=$$(".opt",card);
+  opts.forEach(function(o,i){o.classList.add("disabled");o.classList.remove("selected");if(i===q.a)o.classList.add("correct");});
+  if(picked===q.a)c++;else{if(picked!=null)opts[picked].classList.add("wrong");addWrong(q.id,picked);}
+  $(".q-exp",card).classList.add("show");
+ });
+ var sc=Math.round(c/COURSE.examCount*100);
+ var b=$("#examBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#examScore").textContent=sc+" 分";$("#examText").textContent="答对 "+c+" / "+COURSE.examCount+" 题，错题已收录";
+ $("#examBack").style.display="inline-block";
+}
+$("#examBack").addEventListener("click",resetExam);
+
+/* 学习计划 */
+function renderPlan(){
+ var done=load(KEYS.plan,{}),mount=$("#planMount");mount.innerHTML="";var total=0,fin=0;
+ COURSE.plan.forEach(function(d,di){
+  var box=document.createElement("div");box.className="plan-day";var html="<h4>"+esc(d.day)+"</h4>";
+  d.tasks.forEach(function(t,ti){total++;var key=di+"_"+ti,on=done[key];if(on)fin++;
+   html+='<label class="plan-task'+(on?" done":"")+'"><input type="checkbox" '+(on?"checked":"")+' data-k="'+key+'"><span>'+esc(t)+'</span></label>';});
+  box.innerHTML=html;mount.appendChild(box);
+ });
+ $$("input[type=checkbox]",mount).forEach(function(cb){cb.addEventListener("change",function(){
+  var d=load(KEYS.plan,{});if(cb.checked)d[cb.getAttribute("data-k")]=1;else delete d[cb.getAttribute("data-k")];
+  save(KEYS.plan,d);renderPlan();});});
+ var pct=total?Math.round(fin/total*100):0;
+ $("#planPct").textContent=pct+"%";$("#planBar").style.width=pct+"%";
+}
+
+/* 速记 tab */
+$$("#sprintTabs .tab-btn").forEach(function(b){b.addEventListener("click",function(){
+ $$("#sprintTabs .tab-btn").forEach(function(x){x.classList.remove("active");});
+ $$(".tab-pane").forEach(function(x){x.classList.remove("active");});
+ b.classList.add("active");$("#"+b.getAttribute("data-tab")).classList.add("active");});});
+
+showView(route());
+})();
+
+</script>
+</body>
+</html>
