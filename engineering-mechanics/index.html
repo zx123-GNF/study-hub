@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程力学 · 期末复习系统</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7490'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a5f3fc' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+
+/* ============ 通用复习系统样式（6 门课复用，主题色由 COURSE 覆盖） ============ */
+:root{
+  --primary:#0e7490; --primary-d:#155e75; --cyan:#0891b2; --cyan-l:#22d3ee;
+  --pale:#ecfeff; --pale-2:#f0f9ff; --bg:#f4fbfd; --white:#fff;
+  --ink:#0f2a33; --ink-2:#335663; --line:#cfeaf2;
+  --t-must:#dc2626; --t-hot:#ea580c; --t-hard:#7c3aed; --t-easy:#059669; --t-know:#64748b;
+  --major:#f59e0b; --minor:#0891b2;
+  --nav-h:60px; --ok:#059669; --bad:#dc2626; --warn:#d97706;
+  --shadow:0 10px 30px rgba(14,116,144,.10); --shadow-s:0 4px 14px rgba(14,116,144,.08);
+  --font-title:"STZhongsong","华文中宋","SimSun",serif;
+  --font-body:"STFangsong","华文仿宋","FangSong",serif;
+  --font-kai:"KaiTi","楷体",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);padding-top:var(--nav-h);
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.10),transparent 42%),
+                   radial-gradient(circle at 88% 4%,rgba(14,116,144,.09),transparent 40%);
+  line-height:1.85;font-size:16px}
+::selection{background:rgba(34,211,238,.35)}
+button{font-family:inherit}
+
+/* ---- 导航 ---- */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:500;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:6px;
+  box-shadow:0 2px 12px rgba(14,116,144,.06)}
+.topnav .brand{font-family:var(--font-title);font-size:18px;color:var(--primary-d);letter-spacing:.06em;
+  display:flex;align-items:center;gap:9px;margin-right:14px;white-space:nowrap}
+.topnav .brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--primary),var(--cyan));
+  display:grid;place-items:center;color:#fff;font-size:14px}
+.topnav .nav-links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav .nav-links::-webkit-scrollbar{display:none}
+.topnav .nav-links a{font-family:var(--font-kai);font-size:15px;color:var(--ink-2);text-decoration:none;
+  padding:8px 14px;border-radius:10px;white-space:nowrap;transition:all .2s}
+.topnav .nav-links a:hover{background:var(--pale);color:var(--primary)}
+.topnav .nav-links a.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff}
+
+/* ---- 视图 ---- */
+.view{display:none;animation:viewIn .35s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+
+/* ---- 通用折叠 ---- */
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1)}
+.acc-body>.inner{overflow:hidden;min-height:0}
+.acc.open>.acc-body{grid-template-rows:1fr}
+.chev{transition:transform .35s;flex:none}
+.acc.open>.acc-head .chev{transform:rotate(90deg)}
+
+/* ---- 章 ---- */
+.chapter{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:22px;box-shadow:var(--shadow);overflow:hidden}
+.ch-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;
+  background:linear-gradient(90deg,var(--primary),var(--cyan));color:#ecfeff}
+.ch-num{font-family:var(--font-title);font-size:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:10px;padding:4px 14px;letter-spacing:.08em}
+.ch-name{font-family:var(--font-title);font-size:20px;letter-spacing:.08em;flex:1}
+.ch-head .chev{stroke:#e6fbff}
+.ch-body .inner{padding:8px 18px 16px}
+
+/* ---- 小节 ---- */
+.section{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--pale-2)}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer}
+.sec-head .bar{width:5px;height:20px;border-radius:3px;background:var(--cyan)}
+.sec-head h3{font-family:var(--font-title);font-size:17px;color:var(--primary-d);flex:1;letter-spacing:.04em}
+.sec-head .chev{stroke:var(--cyan)}
+.sec-body .inner{padding:2px 16px 14px}
+
+/* ---- 知识点 ---- */
+.kp{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:12px}
+.kp-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.kp-head h4{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;color:var(--ink)}
+.kp-head .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kp-head .chev{stroke:var(--primary)}
+.kp-body .inner{padding:0 18px 18px}
+.define{font-size:15.5px;padding:10px 14px;background:var(--pale);border-left:4px solid var(--cyan);border-radius:0 8px 8px 0}
+.plain{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--major);border-radius:0 10px 10px 0;
+  padding:12px 16px;font-family:var(--font-kai);font-size:15.5px}
+.plain .p-t{font-family:var(--font-title);color:#b45309;display:block;margin-bottom:4px;letter-spacing:.1em}
+.key-list{margin-top:12px;padding-left:4px}
+.key-list li{list-style:none;position:relative;padding-left:20px;margin-top:7px;font-size:15px}
+.key-list li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:2px;background:var(--cyan-l);transform:rotate(45deg)}
+
+/* ---- 标签 ---- */
+.tag{display:inline-block;font-family:var(--font-kai);font-size:13px;padding:2px 11px;border-radius:12px;white-space:nowrap;border:1px solid transparent}
+.tag.must{color:var(--t-must);background:#fef2f2;border-color:#fecaca}
+.tag.hot{color:var(--t-hot);background:#fff7ed;border-color:#fed7aa}
+.tag.hard{color:var(--t-hard);background:#f5f3ff;border-color:#ddd6fe}
+.tag.easy{color:var(--t-easy);background:#ecfdf5;border-color:#a7f3d0}
+.tag.know{color:var(--t-know);background:#f8fafc;border-color:#e2e8f0}
+
+/* ---- 对比表 / 图解 ---- */
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmp th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;padding:10px 14px;text-align:left;font-family:var(--font-title)}
+.cmp td{padding:9px 14px;border-bottom:1px solid #e6f1f5}
+.cmp tr:last-child td{border-bottom:none}
+.figure{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:#fff;overflow:hidden}
+.fig-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--pale-2);border-bottom:1px solid var(--line)}
+.f-title{font-family:var(--font-title);font-size:15px;color:var(--primary-d);flex:1}
+.fig-switch{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:16px;padding:5px 14px;cursor:pointer;font-size:13px;font-family:var(--font-kai)}
+.fig-stage{padding:16px;display:grid;place-items:center}
+.fig-note{padding:8px 16px 14px;font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2)}
+
+/* ---- 首页 ---- */
+.home-hero{background:linear-gradient(150deg,#083344,#0e5066 60%,var(--primary));border-radius:22px;padding:42px 38px;color:#e6fbff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.home-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 70%)}
+.home-hero h2{font-family:var(--font-title);font-size:clamp(24px,4vw,34px);letter-spacing:.1em;position:relative;z-index:1}
+.home-hero p{font-family:var(--font-kai);margin-top:14px;color:#b9e6f2;max-width:660px;line-height:1.9;position:relative;z-index:1}
+.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--font-kai);font-size:15px;padding:11px 22px;border-radius:24px;transition:all .22s;text-decoration:none}
+.btn-primary{background:#22d3ee;color:#06303d;font-weight:bold}
+.btn-primary:hover{background:#67e8f9;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#e6fbff;border:1px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-line{background:#fff;color:var(--primary-d);border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.btn-line:hover{border-color:var(--cyan);color:var(--cyan)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-s)}
+.sc-label{font-family:var(--font-kai);color:var(--ink-2);font-size:14px}
+.sc-value{font-family:var(--font-title);font-size:30px;color:var(--primary-d);margin-top:6px}
+.sc-sub{font-size:13px;color:var(--t-know);margin-top:4px;font-family:var(--font-kai)}
+.section-title{font-family:var(--font-title);font-size:20px;color:var(--primary-d);margin:34px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:.05em}
+.section-title::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--primary),var(--cyan))}
+.progress-bar{height:10px;background:#e3f2f7;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--cyan-l));border-radius:6px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.chip-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:all .22s;box-shadow:var(--shadow-s);text-decoration:none;color:var(--ink);display:block}
+.chip-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 24px rgba(14,116,144,.14)}
+.cc-no{font-family:var(--font-title);color:var(--cyan);font-size:14px}
+.cc-name{font-family:var(--font-kai);font-size:16px;font-weight:bold;margin-top:5px}
+.cc-meta{font-size:12.5px;color:var(--t-know);margin-top:8px}
+.chip-card.done .cc-no::after{content:" ✓";color:var(--ok)}
+.countdown-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.countdown-num{font-family:var(--font-title);font-size:46px;color:var(--warn);line-height:1}
+.countdown-label{font-family:var(--font-kai);color:var(--ink-2)}
+.inline-input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;color:var(--ink)}
+
+/* ---- 测试 ---- */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filter-bar select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;cursor:pointer}
+.q-summary{font-family:var(--font-kai);color:var(--ink-2);font-size:14px;margin-left:auto}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.q-index{font-family:var(--font-title);color:var(--primary);font-weight:bold;flex:none}
+.q-text{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;min-width:200px;line-height:1.7}
+.q-badges{display:flex;gap:6px;flex-wrap:wrap}
+.stars{color:var(--major);letter-spacing:1px;font-size:13px}
+.opt-list{margin-top:16px;display:grid;gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:all .18s;font-family:var(--font-kai);font-size:15.5px;background:#fbfdfe}
+.opt:hover{border-color:var(--cyan);background:var(--pale)}
+.opt-key{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.opt.selected{border-color:var(--primary);background:var(--pale)}
+.opt.selected .opt-key{background:var(--primary);color:#fff;border-color:var(--primary)}
+.opt.correct{border-color:var(--ok);background:#ecfdf5}
+.opt.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.opt.wrong .opt-key{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.disabled{cursor:default;pointer-events:none}
+.q-exp{margin-top:14px;padding:14px 16px;border-radius:10px;background:#f0f9ff;border-left:4px var(--cyan) solid;font-family:var(--font-kai);font-size:14.5px;display:none;line-height:1.8}
+.q-exp.show{display:block}
+.qe-t{font-family:var(--font-title);color:var(--primary-d);display:block;margin-bottom:4px}
+.q-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:18px;padding:7px 16px;cursor:pointer;font-family:var(--font-kai);font-size:13.5px;transition:all .2s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.result-banner{border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;color:#fff;display:none}
+.result-banner.show{display:block}
+.rb-score{font-family:var(--font-title);font-size:44px}
+.result-banner.good{background:linear-gradient(150deg,#059669,#10b981)}
+.result-banner.mid{background:linear-gradient(150deg,#d97706,#f59e0b)}
+.result-banner.low{background:linear-gradient(150deg,#dc2626,#ef4444)}
+
+/* ---- 考试 ---- */
+.exam-setup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow-s)}
+.exam-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.exam-mode{border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;background:#fbfdfe}
+.exam-mode:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.exam-mode h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px}
+.exam-mode p{font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.7}
+.exam-bar{position:sticky;top:var(--nav-h);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.exam-timer{font-family:var(--font-title);font-size:22px;color:var(--bad);font-variant-numeric:tabular-nums}
+
+/* ---- 错题 ---- */
+.empty-state{text-align:center;padding:60px 20px;color:var(--t-know);font-family:var(--font-kai)}
+.es-icon{font-size:52px;margin-bottom:12px}
+.wrong-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.wi-meta{font-size:13px;color:var(--t-know);font-family:var(--font-kai);margin-bottom:8px}
+
+/* ---- 计划 ---- */
+.plan-day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.plan-day.done{background:#f6fef9}
+.plan-day h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px;display:flex;align-items:center;gap:10px}
+.plan-task{display:flex;gap:11px;align-items:flex-start;margin-top:11px;font-family:var(--font-kai);font-size:15px;cursor:pointer}
+.plan-task input{margin-top:5px;width:17px;height:17px;accent-color:var(--primary);flex:none}
+.plan-task.done{color:var(--t-know);text-decoration:line-through}
+
+/* ---- 速记 tab ---- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:9px 20px;cursor:pointer;font-family:var(--font-kai);font-size:15px;transition:all .2s}
+.tab-btn.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;border-color:transparent}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.err-block{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow-s)}
+.eb-head{background:linear-gradient(90deg,#7f1d1d,#dc2626);color:#fff;padding:14px 22px;font-family:var(--font-title);font-size:16.5px;display:flex;align-items:center;gap:10px}
+.eb-body{padding:18px 24px}
+.err-row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:14.5px}
+.err-row:last-child{border-bottom:none}
+.er-k{color:var(--primary-d);font-family:var(--font-title);font-size:14px}
+.err-row.bad .er-k{color:var(--bad)}.err-row.good .er-k{color:var(--ok)}
+.tpl-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.tpl-block h4{font-family:var(--font-title);color:var(--primary-d);font-size:18px;margin-bottom:12px}
+.tpl-steps{counter-reset:tpl}
+.tpl-steps li{list-style:none;position:relative;padding-left:38px;margin-top:11px;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.tpl-steps li::before{counter-increment:tpl;content:counter(tpl);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--pale);border:1px solid var(--cyan);color:var(--primary);display:grid;place-items:center;font-family:var(--font-title);font-size:13px}
+.formula-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-s);margin-bottom:18px}
+.formula-tbl th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;font-family:var(--font-title);padding:12px 16px;text-align:left;font-size:15px}
+.formula-tbl td{padding:13px 16px;border-bottom:1px solid #e6f1f5;font-family:var(--font-kai);font-size:14.5px;vertical-align:top}
+.formula-tbl tr:last-child td{border-bottom:none}
+.f-eq{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;color:var(--primary-d);white-space:nowrap}
+.f-cond{color:var(--warn);font-size:13.5px}
+.sprint-list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 24px;box-shadow:var(--shadow-s);margin-bottom:16px}
+.sprint-list li{list-style:none;padding:11px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.sprint-list li:last-child{border-bottom:none}
+.sprint-list li b{color:var(--primary-d)}
+
+/* ---- 响应式 ---- */
+@media (max-width:760px){
+  .wrap{padding:20px 14px 50px}
+  .home-hero{padding:30px 22px}
+  .q-card,.wrong-item,.tpl-block,.plan-day{padding:18px 16px}
+  .err-row{grid-template-columns:1fr;gap:4px}
+  .formula-tbl{display:block;overflow-x:auto}
+  .topnav{padding:0 12px}
+  .topnav .brand{margin-right:8px;font-size:16px}
+  .topnav .nav-links a{padding:7px 10px;font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span class="logo">工程力学</span>工程力学复习系统</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/study" data-route="study">章节学习</a>
+    <a href="#/quiz" data-route="quiz">在线测试</a>
+    <a href="#/exam" data-route="exam">模拟考试</a>
+    <a href="#/wrong" data-route="wrong">错题本</a>
+    <a href="#/sprint" data-route="sprint">速记专区</a>
+    <a href="#/plan" data-route="plan">学习计划</a>
+    <a href="../" style="color:#fff;background:linear-gradient(150deg,var(--primary),var(--cyan));margin-left:6px">课程中心</a>
+  </div>
+</nav>
+
+<!-- 首页 -->
+<div class="view" id="view-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <h2>工程力学 · 期末复习系统</h2>
+      <p>工程力学</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/study">开始复习 →</a>
+        <a class="btn btn-ghost" href="#/quiz">知识点自测</a>
+        <a class="btn btn-ghost" href="#/exam">模拟考试</a>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">章节进度</div><div class="sc-value" id="homeChDone">0</div><div class="sc-sub">已完成章节</div></div>
+      <div class="stat-card"><div class="sc-label">题库规模</div><div class="sc-value" id="homeBank">0</div><div class="sc-sub">在线测试题</div></div>
+      <div class="stat-card"><div class="sc-label">测试正确率</div><div class="sc-value" id="homeRate">--</div><div class="sc-sub">累计作答</div></div>
+      <div class="stat-card"><div class="sc-label">错题本</div><div class="sc-value" id="homeWrong">0</div><div class="sc-sub">待攻克错题</div></div>
+    </div>
+    <div class="section-title">整体复习进度</div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>章节内容掌握情况</span><span id="homePct">0%</span></div>
+      <div class="progress-bar"><i id="homeBar" style="width:0%"></i></div>
+    </div>
+    <div class="section-title">考前倒计时</div>
+    <div class="stat-card countdown-box">
+      <div class="countdown-num" id="cdNum">--</div>
+      <div class="countdown-label">天<br><span style="font-size:12.5px;color:var(--t-know)">距离考试</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" class="inline-input" id="examDateInput">
+        <button class="mini-btn" id="saveExamDate" type="button">保存考试日期</button>
+      </div>
+    </div>
+    <div class="section-title">知识体系 · 点击进入章节</div>
+    <div class="chip-grid" id="homeChips"></div>
+  </div>
+</div>
+
+<!-- 在线测试 -->
+<div class="view" id="view-quiz">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">知识点在线自测</div>
+    <div class="filter-bar">
+      <select id="fCh"><option value="0">全部章节</option></select>
+      <select id="fType"><option value="0">全部题型</option><option value="single">选择题</option><option value="judge">判断题</option></select>
+      <select id="fLevel"><option value="0">全部难度</option><option value="1">★ 基础题</option><option value="2">★★ 提高题</option><option value="3">★★★ 综合题</option></select>
+      <button class="mini-btn" id="quizStart" type="button">开始练习</button>
+      <span class="q-summary" id="quizSummary"></span>
+    </div>
+    <div class="result-banner" id="quizBanner"><div class="rb-score" id="rbScore"></div><div id="rbText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    <div id="quizMount"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn btn-line" id="quizRetry" type="button" style="display:none">再练一遍</button></div>
+  </div>
+</div>
+
+<!-- 模拟考试 -->
+<div class="view" id="view-exam">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">综合模拟考试</div>
+    <div class="exam-setup" id="examSetup">
+      <p style="font-family:var(--font-kai);color:var(--ink-2)">从题库随机抽题组卷，限时作答、交卷评分。以下试卷为基于课程重点的预测性练习，不代表真实考试真题。</p>
+      <div class="exam-modes">
+        <div class="exam-mode" data-mode="basic"><h4>基础模拟卷</h4><p>覆盖核心知识，以基础与提高题为主，用于查漏补缺。</p></div>
+        <div class="exam-mode" data-mode="advanced"><h4>进阶模拟卷</h4><p>提高与综合题占比更高，强化综合计算与分析。</p></div>
+        <div class="exam-mode" data-mode="keynote"><h4>考前押重点卷</h4><p>优先抽取高频考点题，围绕必考结论集中训练。</p></div>
+      </div>
+    </div>
+    <div id="examPanel" style="display:none">
+      <div class="exam-bar">
+        <div class="exam-timer" id="examTimer">00:00</div>
+        <div style="font-family:var(--font-kai);font-size:14px;color:var(--ink-2)" id="examInfo"></div>
+        <button class="btn btn-primary" id="examSubmit" type="button" style="margin-left:auto;padding:8px 18px">交卷</button>
+      </div>
+      <div id="examMount"></div>
+      <div class="result-banner" id="examBanner"><div class="rb-score" id="examScore"></div><div id="examText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="btn btn-line" id="examBack" type="button" style="display:none">返回选择试卷</button></div>
+  </div>
+</div>
+
+<!-- 错题本 -->
+<div class="view" id="view-wrong">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">我的错题本</div>
+    <div class="filter-bar">
+      <button class="mini-btn" id="wrongClear" type="button">清空错题本</button>
+      <span class="q-summary" id="wrongSummary"></span>
+    </div>
+    <div id="wrongMount"></div>
+  </div>
+</div>
+
+<!-- 学习计划 -->
+<div class="view" id="view-plan">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">7 天复习计划</div>
+    <div class="stat-card" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>每日任务完成情况</span><span id="planPct">0%</span></div>
+      <div class="progress-bar"><i id="planBar" style="width:0%"></i></div>
+    </div>
+    <div id="planMount"></div>
+  </div>
+</div>
+
+<!-- 速记专区 -->
+<div class="view" id="view-sprint">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">考前速记 · 高频易错 · 解题模板 · 公式大全</div>
+<div class="tabs" id="sprintTabs">
+  <button class="tab-btn active" data-tab="t1" type="button">考前速记</button>
+  <button class="tab-btn" data-tab="t2" type="button">高频易错</button>
+  <button class="tab-btn" data-tab="t3" type="button">解题模板</button>
+  <button class="tab-btn" data-tab="t4" type="button">公式大全</button>
+</div>
+
+<div class="tab-pane active" id="t1">
+  <ul class="sprint-list">
+    <li><b>二力杆：</b>只在两点受力平衡，力沿两点连线。</li>
+    <li><b>固定端：</b>两个约束力 + 一个约束力偶。</li>
+    <li><b>平面一般力系：</b>ΣFx=ΣFy=ΣM=0，三个独立方程。</li>
+    <li><b>摩擦角：</b>tanφ_m=f_s；主动力在摩擦角内即自锁。</li>
+    <li><b>轴力应力：</b>σ=N/A；胡克 Δl=NL/(EA)。</li>
+    <li><b>扭转：</b>τ_max=T/W_t，I_p=πd⁴/32，G I_p 抗扭刚度。</li>
+    <li><b>弯曲：</b>σ_max=M/W_z，矩形 W_z=bh²/6。</li>
+    <li><b>微分关系：</b>dF_s/dx=q，dM/dx=F_s。</li>
+    <li><b>强度理论：</b>第三 σ1−σ3，第四形状改变比能式。</li>
+    <li><b>压杆：</b>F_cr=π²EI/(μl)²。</li>
+  </ul>
+</div>
+
+<div class="tab-pane" id="t2">
+  <div class="err-block">
+    <div class="eb-head">易错点 1 · 作用反作用与二力平衡混淆</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把作用反作用当成一对平衡力互相抵消。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>作用反作用作用在两个不同物体上；二力平衡的两个力作用在同一物体上。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 2 · 静摩擦力直接用 f_s N</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>未临界就把静摩擦力写成 f_s N。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>未临界时静摩擦力由平衡方程确定，只有临界状态才取最大值 f_s N。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 3 · 扭转切应力分布</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>认为圆轴扭转切应力在截面均匀分布。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>切应力沿半径线性分布，中心为零、边缘最大，方向垂直于半径。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 4 · 弯矩正负与受拉侧</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>弯矩正负判断与受拉侧搞反。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>规定使梁下部受拉的弯矩为正；正应力中性轴一侧拉、另一侧压。</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane" id="t3">
+  <div class="tpl-block">
+    <h4>模板一 · 受力分析与平衡</h4>
+    <ol class="tpl-steps">
+      <li>取隔离体、解除约束画受力图。</li>
+      <li>建立坐标系，标注各力与几何尺寸。</li>
+      <li>列 ΣFx、ΣFy、ΣM 平衡方程。</li>
+      <li>解方程并由正负判定实际方向。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板二 · 强度校核</h4>
+    <ol class="tpl-steps">
+      <li>用截面法求危险截面内力。</li>
+      <li>计算危险点应力（σ=N/A、M/W 等）。</li>
+      <li>确定许用应力 [σ]。</li>
+      <li>比较最大应力与许用应力下结论。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板三 · 压杆稳定校核</h4>
+    <ol class="tpl-steps">
+      <li>计算长度系数 μ 与长细比 λ=μl/i。</li>
+      <li>判断 λ 是否满足欧拉公式条件。</li>
+      <li>用欧拉或经验公式求临界应力。</li>
+      <li>比较工作压力与临界压力（含安全系数）。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="tab-pane" id="t4">
+  <table class="formula-tbl">
+    <thead><tr><th>公式</th><th>含义</th><th>条件</th></tr></thead>
+    <tbody>
+      <tr><td class="f-eq">σ = N/A</td><td>轴向正应力</td><td class="f-cond">轴向拉压</td></tr>
+      <tr><td class="f-eq">Δl = NL/(EA)</td><td>胡克定律变形</td><td class="f-cond">弹性范围</td></tr>
+      <tr><td class="f-eq">τ_max = T/W_t</td><td>扭转最大切应力</td><td class="f-cond">圆轴</td></tr>
+      <tr><td class="f-eq">σ_max = M/W_z</td><td>弯曲最大正应力</td><td class="f-cond">纯弯曲</td></tr>
+      <tr><td class="f-eq">σ_r3 = σ1−σ3</td><td>第三强度理论</td><td class="f-cond">塑性材料</td></tr>
+      <tr><td class="f-eq">F_cr = π²EI/(μl)²</td><td>欧拉临界压力</td><td class="f-cond">细长压杆</td></tr>
+    </tbody>
+  </table>
+</div>
+  </div>
+</div>
+
+<!-- 章节学习 -->
+<div class="view" id="view-study">
+<main>
+<!-- ===== 章节学习：工程力学（扩充版） ===== -->
+<section class="chapter acc" id="ch1">
+  <div class="ch-head acc-head"><span class="ch-num">第一章</span><span class="ch-name">静力学基础与受力分析</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.1 静力学基本概念与公理</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>刚体、力与力系的概念</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">刚体是在力作用下不发生变形的理想化物体；力是物体间相互的机械作用，其效应取决于大小、方向和作用点（三要素），力是矢量。力系是作用于物体上若干力的总称，使物体平衡的力系称平衡力系。</p>
+            <ul class="key-list"><li>静力学研究物体在力系作用下的平衡</li><li>力的效应分运动效应与变形效应</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>静力学公理</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">主要公理：二力平衡公理（等值反向共线）、加减平衡力系公理、力的平行四边形法则、作用与反作用定律、刚化原理。二力构件（二力杆）只在两点受力且平衡，两力必沿两点连线。</p>
+            <div class="plain"><span class="p-t">大白话</span>二力杆是受力分析的“老朋友”：不管形状如何，只要只在两点受力平衡，力的方向就沿这两点连线。</div>
+            <ul class="key-list"><li>作用反作用分别作用在两个物体上，不能互相抵消</li><li>平行四边形法则用于力的合成</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>力在坐标轴上的投影与解析法</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">力 F 与 x 轴夹角 α 时，投影 Fx=F cosα、Fy=F sinα；已知两正交投影可求合力大小 F=√(Fx²+Fy²) 和方向 tanα=Fy/Fx。解析法把矢量运算转化为投影代数运算，是合成与平衡计算的基础。</p>
+            <ul class="key-list"><li>投影是代数量，注意正负</li><li>合力投影定理：合力投影等于各分力投影代数和</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.2 约束与受力图</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>常见约束及其约束力</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">柔索约束约束力沿索且背离物体（只能受拉）；光滑面约束约束力沿接触面公法线指向物体；光滑铰链（固定铰）约束力过铰心、方向未定，常用两个正交分力；辊轴（活动铰）约束力垂直支承面；固定端约束既限制移动又限制转动，含两个约束力和一个约束力偶。</p>
+            <table class="cmp"><tr><th>约束</th><th>约束力特点</th></tr><tr><td>柔索</td><td>沿索、受拉、背离物体</td></tr><tr><td>光滑面</td><td>沿公法线、指向物体</td></tr><tr><td>固定铰</td><td>过铰心，用两正交分力</td></tr><tr><td>辊轴</td><td>垂直支承面</td></tr><tr><td>固定端</td><td>两力 + 一力偶</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>受力图的绘制</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">取研究对象并解除约束，先画主动力，再根据约束类型逐一画出约束力，只画研究对象所受的外力、不画其对别的物体的力，二力杆与作用反作用关系要正确表达。</p>
+            <ul class="key-list"><li>隔离体上只画外力</li><li>约束力与约束类型一一对应</li><li>作用力方向一旦假定，列方程后由正负判定</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch2">
+  <div class="ch-head acc-head"><span class="ch-num">第二章</span><span class="ch-name">平面力系</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.1 汇交力系、力矩与力偶</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>平面汇交力系的合成与平衡</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">汇交力系可合成为一个合力，解析法将各力投影到坐标轴：平衡的充要条件是 ΣFx=0、ΣFy=0（两个独立平衡方程）。</p>
+            <ul class="key-list"><li>合力投影等于各分力投影代数和</li><li>汇交力系平衡只有两个独立方程</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>力矩与力偶</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">力对点之矩 M_O(F)=±Fd，是力使物体绕点转动效应的度量；力偶由两个等值反向不共线平行力组成，力偶无合力、只能与力偶平衡，力偶矩是自由矢量，力偶可在其作用面内任意移转。</p>
+            <div class="plain"><span class="p-t">大白话</span>力偶很“倔强”：它不能被一个力平衡，只能被另一个力偶平衡；力偶矩只看大小和转向。</div>
+            <ul class="key-list"><li>合力之矩定理：合力对某点之矩等于各分力对该点之矩代数和</li><li>力偶对任意点之矩恒等于力偶矩</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.2 平面一般力系</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>力的平移定理与力系简化</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">力的平移定理：作用在刚体上的力可平移到任一点，但须同时附加一个力偶，附加力偶矩等于原力对新作用点之矩。平面一般力系向一点简化得到一个主矢和一个主矩，主矢与简化点无关、主矩一般与简化点有关。</p>
+            <ul class="key-list"><li>主矢 = 各力矢量和</li><li>主矩 = 各力对简化点之矩代数和</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>平衡方程与静定、超静定</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">平面一般力系平衡方程基本形式为 ΣFx=0、ΣFy=0、ΣM_O=0，另有二矩式、三矩式（需满足相应条件）。未知量数目等于独立平衡方程数为静定问题，多于则为超静定问题。</p>
+            <ul class="key-list"><li>一矩式最常用</li><li>二矩式两矩心连线不能垂直于投影轴</li><li>三矩式三矩心不能共线</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch3">
+  <div class="ch-head acc-head"><span class="ch-num">第三章</span><span class="ch-name">空间力系、重心与摩擦</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.1 空间力系与重心</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>空间力系的平衡</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">空间一般力系有六个独立平衡方程：ΣFx、ΣFy、ΣFz=0 和 ΣMx、ΣMy、ΣMz=0；空间力对轴之矩等于力在垂直于该轴平面上的投影对轴与平面交点之矩。</p>
+            <ul class="key-list"><li>空间汇交力系只有三个投影平衡方程</li><li>平行于轴的力对该轴之矩为零</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>重心与形心</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">重心是物体重力合力的作用点；均质物体的重心与其几何形心重合。可用对称法、分割法（组合法）或负面积法求形心坐标。</p>
+            <ul class="key-list"><li>均质等厚薄板重心即平面图形形心</li><li>挖去部分用负面积处理</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.2 滑动摩擦</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>滑动摩擦力与摩擦角</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">静摩擦力随主动力变化，最大值 F_max=f_s N（f_s 为静摩擦因数）；临界平衡时全反力与法线夹角称摩擦角 φ_m，tanφ_m=f_s。动摩擦力 F=f_d N，一般 f_d 略小于 f_s。</p>
+            <ul class="key-list"><li>静摩擦力 0≤F≤f_s N，由平衡方程确定</li><li>摩擦角是临界状态的几何表达</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>自锁现象</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">当主动力合力作用线位于摩擦角（锥）之内时，无论该力多大，物体都保持静止，称自锁。螺纹、楔块、斜面夹紧等都利用了自锁条件。</p>
+            <div class="plain"><span class="p-t">大白话</span>自锁就是“力再大也推不动”：判断关键看主动力方向与法线夹角是否小于摩擦角。</div>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>考虑滑动摩擦的平衡问题</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">解摩擦平衡问题仍用平衡方程，但需补充摩擦定律 F≤f_s N；临界状态取 F=f_s N。由于摩擦力有范围，常得到平衡范围（如保持静止的力或倾角区间），应分别分析即将滑动的两个临界方向。</p>
+            <ul class="key-list"><li>摩擦力方向与相对滑动趋势相反</li><li>一般求平衡范围而非单一值</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch4">
+  <div class="ch-head acc-head"><span class="ch-num">第四章</span><span class="ch-name">轴向拉伸与压缩</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.1 内力、截面法与应力</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>截面法与轴力图</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">截面法分截开、代替、平衡三步求内力；轴向拉压横截面上的内力称轴力 N，拉力为正、压力为负，用轴力图表示轴力沿杆长变化。</p>
+            <ul class="key-list"><li>截开后用内力代替弃去部分作用</li><li>轴力沿杆轴方向</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>横截面上的正应力</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">轴向拉压横截面上正应力均匀分布：σ=N/A，单位帕斯卡（Pa）。拉应力为正、压应力为负；应力集中指截面突变处局部应力显著增大。</p>
+            <ul class="key-list"><li>σ = N/A</li><li>圣维南原理：远离端部加载方式影响可忽略</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.2 变形、材料性能与强度条件</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>胡克定律、应变与泊松比</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">纵向线应变 ε=Δl/l；在弹性范围内胡克定律 σ=Eε，或 Δl=NL/(EA)，E 为弹性模量，EA 称抗拉（压）刚度。横向应变 ε′=−νε，ν 为泊松比（横向变形系数）。</p>
+            <ul class="key-list"><li>Δl = NL/(EA)</li><li>泊松比 ν=|横向应变/纵向应变|</li></ul>
+            <table class="cmp"><tr><th>量</th><th>符号</th><th>含义</th></tr><tr><td>弹性模量</td><td>E</td><td>材料抵抗弹性变形能力</td></tr><tr><td>泊松比</td><td>ν</td><td>横向与纵向应变之比</td></tr><tr><td>抗拉刚度</td><td>EA</td><td>构件抵抗拉压变形能力</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>材料拉压力学性能</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">低碳钢拉伸经历弹性、屈服、强化、颈缩四个阶段，特征应力有比例极限、弹性极限、屈服极限 σ_s、强度极限 σ_b；塑性指标用伸长率和断面收缩率衡量。脆性材料无明显屈服、抗压远优于抗拉。</p>
+            <ul class="key-list"><li>屈服时出现屈服平台、滑移线</li><li>铸铁等脆性材料宜用于受压构件</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>强度条件与许用应力</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">许用应力 [σ]=σ_u/n（σ_u 为极限应力，n 为安全系数）；强度条件 σ_max=N_max/A≤[σ]，可用于强度校核、设计截面和确定许可载荷三类问题。</p>
+            <ul class="key-list"><li>三类应用：校核、求 A、求许可 N</li><li>安全系数考虑材料、载荷和计算不确定性</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch5">
+  <div class="ch-head acc-head"><span class="ch-num">第五章</span><span class="ch-name">剪切、挤压与圆轴扭转</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.1 剪切与挤压</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>剪切与挤压强度</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">剪切面切应力 τ=Q/A（实用计算），剪切强度条件 τ≤[τ]；挤压应力 σ_bs=F_bs/A_bs，挤压面取接触面投影面积，强度条件 σ_bs≤[σ_bs]。铆钉、螺栓、销等连接件需同时校核剪切与挤压。</p>
+            <ul class="key-list"><li>单剪切面、双剪切面要分清</li><li>挤压面积按圆柱面投影（直径×板厚）</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.2 圆轴扭转</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>扭矩与扭矩图</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">用截面法求横截面上的内力偶矩即扭矩 T，按右手定则规定正负，用扭矩图表示其沿轴变化。</p>
+            <ul class="key-list"><li>扭矩符号用右手螺旋、四指转向</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>圆轴扭转切应力与强度刚度</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">圆轴扭转横截面上切应力沿半径线性分布、边缘最大：τ_max=T R/I_p= T/W_t，其中极惯性矩 I_p、抗扭截面系数 W_t=I_p/R；实心圆 I_p=πd^4/32，空心圆 I_p=π(D^4−d^4)/32。单位长度扭转角 θ=T/(G I_p)，强度条件 τ_max≤[τ]、刚度条件 θ≤[θ]。</p>
+            <ul class="key-list"><li>切应力方向垂直于半径</li><li>G I_p 为抗扭刚度</li><li>空心轴材料分布更合理、省料</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>扭转角计算与提高抗扭能力</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">相距 l 两截面相对扭转角 φ=Tl/(G I_p)（弧度），工程上常用度/米表示。提高抗扭能力可增大 I_p（空心化）、提高 G 或减小 T、缩短跨度；等强度设计使各段应力接近许用值。</p>
+            <ul class="key-list"><li>φ = Tl/(G I_p)</li><li>刚度条件 φ/l ≤ [θ]</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch6">
+  <div class="ch-head acc-head"><span class="ch-num">第六章</span><span class="ch-name">梁的弯曲</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.1 弯曲内力</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>剪力与弯矩及其图</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">梁横截面上内力有剪力 F_s 和弯矩 M；用截面法求，规定使隔离体有顺时针转动趋势的剪力为正、使梁下部受拉的弯矩为正。剪力图、弯矩图表示内力沿梁轴变化。</p>
+            <ul class="key-list"><li>集中力处剪力图突变、突变值等于集中力</li><li>集中力偶处弯矩图突变</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>荷载、剪力、弯矩的微分关系</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">在均布荷载 q 作用下有 dF_s/dx=q、dM/dx=F_s、d²M/dx²=q，利用这些关系可快速校核和绘制剪力图、弯矩图；无荷载段剪力为常数、弯矩为直线。</p>
+            <div class="plain"><span class="p-t">大白话</span>记住“q—剪力—弯矩”的导数链，画图时哪里斜、哪里平、哪里突变一目了然。</div>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.2 弯曲应力与变形</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>弯曲正应力与强度条件</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">纯弯曲正应力 σ=M y/I_z，中性轴处为零、上下边缘最大：σ_max=M_max/W_z，抗弯截面系数 W_z=I_z/y_max；矩形 I_z=bh³/12、W_z=bh²/6，圆形 I_z=πd^4/64。强度条件 σ_max≤[σ]。</p>
+            <ul class="key-list"><li>中性轴通过截面形心</li><li>抗弯截面系数越大越抗弯</li><li>工字梁材料远离中性轴、抗弯高效</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>弯曲切应力与梁的变形</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">横力弯曲切应力沿截面高度分布，矩形截面中性轴处最大 τ_max≈3F_s/(2A)；梁的变形用挠度和转角衡量，可用积分法、叠加法求，刚度条件为最大挠度不超过许可值。</p>
+            <ul class="key-list"><li>细长梁通常正应力控制设计</li><li>挠曲线近似微分方程 EI w″=M</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>提高梁抗弯能力的措施</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">从 σ_max=M/W≤[σ] 出发：合理布置支座与荷载以降低最大弯矩；选用 W 大而材料省的截面（工字钢、箱形）；采用变截面/等强度梁；改善材料与约束。</p>
+            <ul class="key-list"><li>降低 M_max 与增大 W 并重</li><li>材料尽量远离中性轴</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch7">
+  <div class="ch-head acc-head"><span class="ch-num">第七章</span><span class="ch-name">应力状态、强度理论与压杆稳定</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.1 应力状态与强度理论</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>平面应力状态与主应力</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">一点的应力状态用单元体表示；平面应力状态可求主应力和主方向，主应力是切应力为零的截面上的正应力，按代数值排序 σ1≥σ2≥σ3。最大切应力 τ_max=(σ1−σ3)/2。</p>
+            <ul class="key-list"><li>主平面上切应力为零</li><li>主应力三个，按代数值排序</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>常用强度理论</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">四个强度理论的相当应力：第一（最大拉应力）σ_r1=σ1；第二（最大拉应变）σ_r2=σ1−ν(σ2+σ3)；第三（最大切应力）σ_r3=σ1−σ3；第四（形状改变比能）σ_r4=√[½((σ1−σ2)²+(σ2−σ3)²+(σ3−σ1)²)]，强度条件为相当应力≤[σ]。脆性材料常用一、二，塑性材料常用三、四。</p>
+            <table class="cmp"><tr><th>理论</th><th>相当应力</th><th>适用</th></tr><tr><td>第一</td><td>σ1</td><td>脆性断裂</td></tr><tr><td>第三</td><td>σ1−σ3</td><td>塑性、偏安全</td></tr><tr><td>第四</td><td>形状改变比能式</td><td>塑性、较经济</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.2 组合变形与压杆稳定</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>组合变形</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">拉伸（压缩）与弯曲组合时，横截面上正应力由轴力和弯矩分别产生再叠加：σ=N/A ± M/W；危险点在截面边缘，按相应强度理论校核。</p>
+            <ul class="key-list"><li>小变形、线弹性下可用叠加法</li><li>注意拉压应力与弯曲应力的正负叠加</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>压杆稳定与欧拉公式</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">细长压杆临界压力由欧拉公式 F_cr=π²EI/(μl)²，临界应力 σ_cr=π²E/λ²，λ=μl/i 为长细比（柔度），μ 为长度系数（两端铰支 μ=1、一端固定一端自由 μ=2、两端固定 μ=0.5）。欧拉公式只在 λ≥λ_p 时适用，中长杆用经验公式。</p>
+            <div class="plain"><span class="p-t">大白话</span>压杆不是被压坏而是“突然弯倒”失稳；约束越强、长度系数越小、截面惯性矩越大，越不容易失稳。</div>
+            <ul class="key-list"><li>提高稳定性：减小 μl、增大 I、选合理截面</li><li>失稳往往先于强度破坏发生</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>提高压杆稳定性的措施</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">由临界应力公式可知：减小计算长度 μl（增加中间支承、加强端部约束）、选择惯性矩大的截面并使两主轴方向等稳定、合理选用材料。对细长杆，材料 E 提高有限，主要靠几何与约束措施。</p>
+            <ul class="key-list"><li>两端约束越强 μ 越小</li><li>使两方向长细比接近，避免薄弱方向先失稳</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+</main>
+</div>
+
+<script>
+var COURSE={"key": "mechanics", "name": "工程力学", "brand": "工力", "intro": "以工程力学（静力学 + 材料力学）课程为蓝本，覆盖静力学基础与受力分析、平面与空间力系、摩擦与重心、轴向拉压、剪切扭转、梁的弯曲、应力状态与强度理论及压杆稳定。按“会受力分析 → 会列平衡方程 → 会求内力应力 → 会强度刚度校核”的路径，把力学原理转化为工程计算与应考能力。", "theme": {"--primary": "#1d4ed8", "--primary-d": "#1e3a8a", "--cyan": "#0ea5e9", "--cyan-l": "#7dd3fc"}, "examCount": 20, "examMinutes": 40, "chapters": [{"id": 1, "name": "静力学基础与受力分析"}, {"id": 2, "name": "平面力系"}, {"id": 3, "name": "空间力系、重心与摩擦"}, {"id": 4, "name": "轴向拉伸与压缩"}, {"id": 5, "name": "剪切、挤压与圆轴扭转"}, {"id": 6, "name": "梁的弯曲"}, {"id": 7, "name": "应力状态、强度理论与压杆稳定"}], "plan": [{"day": "第 1 天 · 静力学基础", "tasks": ["掌握力的三要素与公理", "分清常见约束及约束力", "会画受力图", "完成第 1 章自测"]}, {"day": "第 2 天 · 平面力系", "tasks": ["掌握力矩与力偶", "理解力的平移与简化", "会列平衡方程", "完成第 2 章练习"]}, {"day": "第 3 天 · 空间力系与摩擦", "tasks": ["了解空间平衡方程", "会求重心形心", "理解摩擦角与自锁", "完成第 3 章练习"]}, {"day": "第 4 天 · 轴向拉压", "tasks": ["会用截面法求轴力", "掌握胡克定律与应力", "理解强度条件", "完成第 4 章练习"]}, {"day": "第 5 天 · 剪切扭转", "tasks": ["掌握剪切挤压强度", "会画扭矩图", "掌握扭转切应力", "完成第 5 章练习"]}, {"day": "第 6 天 · 梁的弯曲", "tasks": ["会画剪力弯矩图", "掌握弯曲正应力", "了解挠度刚度", "完成第 6 章练习"]}, {"day": "第 7 天 · 强度理论与稳定冲刺", "tasks": ["理解主应力与强度理论", "掌握欧拉压杆公式", "完成模拟考试并回顾错题"]}]};
+
+var BANK_FULL = [{"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "力的三要素", "q": "力对物体的作用效应取决于大小、方向和？", "opts": ["作用点", "颜色", "时间", "温度"], "a": 0, "exp": "力的三要素。", "id": 1}, {"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "刚体", "q": "静力学中把受力后不变形的物体理想化为？", "opts": ["刚体", "弹性体", "流体", "塑性体"], "a": 0, "exp": "刚体概念。", "id": 2}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二力杆", "q": "二力构件所受两力的作用线必？", "opts": ["沿两点连线", "相互平行即可", "垂直于连线", "任意方向"], "a": 0, "exp": "二力杆力沿连线。", "id": 3}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "作用反作用", "q": "作用与反作用力的作用对象是？", "opts": ["两个不同物体", "同一物体", "三个物体", "与物体无关"], "a": 0, "exp": "分别作用在两物体。", "id": 4}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "柔索", "q": "柔索约束的约束力方向是？", "opts": ["沿索且只能受拉", "沿索受压", "垂直于索", "任意"], "a": 0, "exp": "柔索只能受拉。", "id": 5}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "光滑面", "q": "光滑接触面约束力的方向沿？", "opts": ["接触面公法线", "接触面切线", "平行支承面", "随机"], "a": 0, "exp": "沿公法线。", "id": 6}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "固定铰", "q": "光滑固定铰链约束力通常用几个正交分力表示？", "opts": ["两个", "一个", "三个", "零个"], "a": 0, "exp": "固定铰用两正交分力。", "id": 7}, {"ch": 1, "type": "single", "lv": 3, "hot": 1, "kp": "固定端", "q": "固定端约束的约束力包括？", "opts": ["两个力和一个力偶", "仅一个力", "仅一个力偶", "零约束"], "a": 0, "exp": "固定端限制移动转动。", "id": 8}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "辊轴", "q": "活动铰支座（辊轴）约束力方向？", "opts": ["垂直于支承面", "平行支承面", "沿水平", "任意"], "a": 0, "exp": "辊轴垂直支承面。", "id": 9}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "受力图中只画研究对象所受的外力。", "opts": ["正确", "错误"], "a": 0, "exp": "只画外力。", "id": 10}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "二力平衡的两个力作用在同一物体上。", "opts": ["正确", "错误"], "a": 0, "exp": "平衡力同物体。", "id": 11}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "约束力的方向与约束类型无关。", "opts": ["正确", "错误"], "a": 1, "exp": "约束力由约束类型决定。", "id": 12}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "汇交平衡", "q": "平面汇交力系平衡有几个独立方程？", "opts": ["两个", "一个", "三个", "四个"], "a": 0, "exp": "ΣFx、ΣFy。", "id": 13}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "力矩", "q": "力对点之矩的大小等于力乘以？", "opts": ["力臂 d", "质量", "面积", "时间"], "a": 0, "exp": "M=Fd。", "id": 14}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "力偶", "q": "力偶可以与什么平衡？", "opts": ["另一个力偶", "一个力", "零力", "任意力系"], "a": 0, "exp": "力偶只能与力偶平衡。", "id": 15}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "力偶", "q": "力偶对作用面内任一点之矩恒等于？", "opts": ["力偶矩", "零", "合力", "约束力"], "a": 0, "exp": "力偶矩为自由矢量。", "id": 16}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "平移定理", "q": "力平移到另一点须附加一个？", "opts": ["力偶", "质点", "零力", "弹簧"], "a": 0, "exp": "附加力偶矩。", "id": 17}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "主矢主矩", "q": "力系向一点简化得到主矢和？", "opts": ["主矩", "重心", "剪力", "扭矩"], "a": 0, "exp": "简化得主矢主矩。", "id": 18}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "平衡方程", "q": "平面一般力系平衡的基本形式含几个方程？", "opts": ["三个", "两个", "一个", "六个"], "a": 0, "exp": "两投影一力矩。", "id": 19}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "静定", "q": "未知量数多于独立平衡方程数的问题称？", "opts": ["超静定", "静定", "平衡", "失稳"], "a": 0, "exp": "超静定。", "id": 20}, {"ch": 2, "type": "single", "lv": 3, "hot": 0, "kp": "三矩式", "q": "平面一般力系三矩式要求三个矩心？", "opts": ["不共线", "共线", "重合", "任意"], "a": 0, "exp": "三矩心不共线。", "id": 21}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "主矢与简化点的选择无关。", "opts": ["正确", "错误"], "a": 0, "exp": "主矢是各力矢量和。", "id": 22}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "力偶可以合成为一个合力。", "opts": ["正确", "错误"], "a": 1, "exp": "力偶无合力。", "id": 23}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "空间平衡", "q": "空间一般力系有几个独立平衡方程？", "opts": ["六个", "三个", "两个", "四个"], "a": 0, "exp": "三力三矩。", "id": 24}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "重心", "q": "均质物体的重心与什么重合？", "opts": ["几何形心", "端点", "任意点", "支承点"], "a": 0, "exp": "均质重心即形心。", "id": 25}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "形心", "q": "处理带孔洞图形形心可用？", "opts": ["负面积法", "正面积相加即可", "忽略孔洞", "随机法"], "a": 0, "exp": "挖去用负面积。", "id": 26}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "静摩擦", "q": "最大静摩擦力 F_max 等于？", "opts": ["f_s N", "N", "f_s/N", "N/f_s"], "a": 0, "exp": "F_max=f_s N。", "id": 27}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦角", "q": "摩擦角正切 tanφ_m 等于？", "opts": ["静摩擦因数 f_s", "动摩擦因数", "弹性模量", "泊松比"], "a": 0, "exp": "tanφ_m=f_s。", "id": 28}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "自锁", "q": "主动力合力作用线在摩擦角之内时发生？", "opts": ["自锁", "滑动", "翻转", "断裂"], "a": 0, "exp": "摩擦角内自锁。", "id": 29}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "动摩擦因数一般略小于静摩擦因数。", "opts": ["正确", "错误"], "a": 0, "exp": "f_d 略小。", "id": 30}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "无论什么力，只要在摩擦角内物体都能保持静止。", "opts": ["正确", "错误"], "a": 0, "exp": "自锁条件。", "id": 31}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "截面法", "q": "截面法的步骤是截开、代替和？", "opts": ["平衡", "拉伸", "扭转", "弯曲"], "a": 0, "exp": "三步。", "id": 32}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "轴力", "q": "轴向拉压横截面上的内力称？", "opts": ["轴力", "剪力", "扭矩", "弯矩"], "a": 0, "exp": "轴力 N。", "id": 33}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "轴力符号", "q": "轴力符号规定拉力为？", "opts": ["正", "负", "零", "任意"], "a": 0, "exp": "拉正压负。", "id": 34}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴向拉压横截面上正应力公式 σ=？", "opts": ["N/A", "N·A", "A/N", "N+A"], "a": 0, "exp": "σ=N/A。", "id": 35}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "胡克定律", "q": "弹性范围内 σ 与 ε 的关系是 σ=？", "opts": ["Eε", "ε/E", "E+ε", "E−ε"], "a": 0, "exp": "σ=Eε。", "id": 36}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "变形", "q": "轴向变形 Δl=？", "opts": ["NL/(EA)", "NEA", "NL·EA", "EA/(NL)"], "a": 0, "exp": "Δl=NL/(EA)。", "id": 37}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "泊松比", "q": "横向应变与纵向应变之比的绝对值是？", "opts": ["泊松比 ν", "弹性模量 E", "剪切模量 G", "屈服强度"], "a": 0, "exp": "泊松比。", "id": 38}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "低碳钢", "q": "低碳钢拉伸屈服阶段的特征应力是？", "opts": ["屈服极限 σ_s", "比例极限", "弹性极限", "零"], "a": 0, "exp": "屈服极限。", "id": 39}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "脆性材料", "q": "脆性材料的力学特点是？", "opts": ["抗压远优于抗拉", "抗拉优于抗压", "拉压相同", "无强度"], "a": 0, "exp": "脆性宜受压。", "id": 40}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "许用应力", "q": "许用应力 [σ]=极限应力除以？", "opts": ["安全系数 n", "弹性模量", "面积", "长度"], "a": 0, "exp": "[σ]=σ_u/n。", "id": 41}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "应力集中发生在截面急剧变化处。", "opts": ["正确", "错误"], "a": 0, "exp": "截面突变应力集中。", "id": 42}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "EA 称为构件的抗拉（压）刚度。", "opts": ["正确", "错误"], "a": 0, "exp": "EA 刚度。", "id": 43}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "剪切", "q": "剪切面切应力 τ=？", "opts": ["Q/A", "Q·A", "A/Q", "Q+A"], "a": 0, "exp": "τ=Q/A。", "id": 44}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "挤压", "q": "圆柱面挤压的计算面积取？", "opts": ["接触面投影面积", "圆柱全面积", "半圆面积", "零"], "a": 0, "exp": "投影面积 d×t。", "id": 45}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "扭矩", "q": "圆轴扭转横截面上的内力偶矩称？", "opts": ["扭矩 T", "轴力", "剪力", "弯矩"], "a": 0, "exp": "扭矩。", "id": 46}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "圆轴扭转切应力沿半径如何分布？", "opts": ["线性、边缘最大", "均匀分布", "中心最大", "恒定"], "a": 0, "exp": "线性分布。", "id": 47}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "抗扭截面", "q": "实心圆轴极惯性矩 I_p=？", "opts": ["πd⁴/32", "πd²/4", "πd³/16", "πd⁴/64"], "a": 0, "exp": "I_p=πd⁴/32。", "id": 48}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "抗扭刚度", "q": "圆轴的抗扭刚度是？", "opts": ["G I_p", "E I", "E A", "G A"], "a": 0, "exp": "G I_p。", "id": 49}, {"ch": 5, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "空心圆轴比同截面积实心轴抗扭更合理。", "opts": ["正确", "错误"], "a": 0, "exp": "材料远离中心。", "id": 50}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "梁的内力", "q": "梁横截面上的内力一般有剪力和？", "opts": ["弯矩", "轴力", "扭矩", "拉力"], "a": 0, "exp": "剪力弯矩。", "id": 51}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "弯矩符号", "q": "规定使梁哪侧受拉的弯矩为正？", "opts": ["下部", "上部", "左侧", "右侧"], "a": 0, "exp": "下部受拉为正。", "id": 52}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "集中力", "q": "集中力作用处剪力图发生？", "opts": ["突变", "平滑连续", "无变化", "归零"], "a": 0, "exp": "剪力突变。", "id": 53}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "微分关系", "q": "均布荷载下 dF_s/dx=？", "opts": ["q", "零", "一", "M"], "a": 0, "exp": "dF_s/dx=q。", "id": 54}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯曲正应力 σ=M y/？", "opts": ["I_z", "A", "l", "G"], "a": 0, "exp": "σ=My/I_z。", "id": 55}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "抗弯截面", "q": "矩形截面抗弯截面系数 W_z=？", "opts": ["bh²/6", "bh³/12", "bh/2", "b²h"], "a": 0, "exp": "W=bh²/6。", "id": 56}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "中性轴", "q": "弯曲时正应力为零的位置是？", "opts": ["中性轴", "上边缘", "下边缘", "端点"], "a": 0, "exp": "中性轴。", "id": 57}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "无荷载梁段剪力为常数、弯矩图为直线。", "opts": ["正确", "错误"], "a": 0, "exp": "由微分关系。", "id": 58}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "主应力", "q": "主平面上的切应力为？", "opts": ["零", "最大", "常数", "负值"], "a": 0, "exp": "主平面切应力为零。", "id": 59}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "最大切应力", "q": "三向应力状态最大切应力 τ_max=？", "opts": ["(σ1−σ3)/2", "σ1+σ3", "σ1", "σ3"], "a": 0, "exp": "(σ1−σ3)/2。", "id": 60}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "第三强度理论", "q": "第三强度理论相当应力 σ_r3=？", "opts": ["σ1−σ3", "σ1", "σ1+σ3", "σ3/2"], "a": 0, "exp": "σ1−σ3。", "id": 61}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "强度理论适用", "q": "塑性材料一般采用第几强度理论？", "opts": ["第三、第四", "第一", "第二", "不用"], "a": 0, "exp": "塑性用三四。", "id": 62}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "欧拉公式", "q": "细长压杆临界力 F_cr=？", "opts": ["π²EI/(μl)²", "EI/l²", "πEI", "μl/EI"], "a": 0, "exp": "欧拉公式。", "id": 63}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "长度系数", "q": "两端铰支压杆长度系数 μ=？", "opts": ["1", "2", "0.5", "0.7"], "a": 0, "exp": "铰支 μ=1。", "id": 64}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "长度系数", "q": "一端固定一端自由压杆 μ=？", "opts": ["2", "1", "0.5", "0.7"], "a": 0, "exp": "μ=2。", "id": 65}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "压杆失稳通常先于强度破坏发生。", "opts": ["正确", "错误"], "a": 0, "exp": "失稳突发性。", "id": 66}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=10000、横截面面积 A=50，正应力 σ 为？", "opts": ["260", "200", "160", "230"], "a": 1, "exp": "σ=N/A=200。", "id": 67}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=10000、横截面面积 A=100，正应力 σ 为？", "opts": ["130", "115", "100", "80"], "a": 2, "exp": "σ=N/A=100。", "id": 68}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=10000、横截面面积 A=200，正应力 σ 为？", "opts": ["65", "50", "40", "57.50"], "a": 1, "exp": "σ=N/A=50。", "id": 69}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=10000、横截面面积 A=400，正应力 σ 为？", "opts": ["32.50", "25", "28.75", "20"], "a": 1, "exp": "σ=N/A=25。", "id": 70}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=20000、横截面面积 A=50，正应力 σ 为？", "opts": ["520", "320", "400", "460"], "a": 2, "exp": "σ=N/A=400。", "id": 71}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=20000、横截面面积 A=100，正应力 σ 为？", "opts": ["230", "260", "200", "160"], "a": 2, "exp": "σ=N/A=200。", "id": 72}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=20000、横截面面积 A=200，正应力 σ 为？", "opts": ["100", "115", "130", "80"], "a": 0, "exp": "σ=N/A=100。", "id": 73}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=20000、横截面面积 A=400，正应力 σ 为？", "opts": ["57.50", "40", "65", "50"], "a": 3, "exp": "σ=N/A=50。", "id": 74}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=30000、横截面面积 A=50，正应力 σ 为？", "opts": ["480", "690", "600", "780"], "a": 2, "exp": "σ=N/A=600。", "id": 75}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=30000、横截面面积 A=100，正应力 σ 为？", "opts": ["390", "345", "300", "240"], "a": 2, "exp": "σ=N/A=300。", "id": 76}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=30000、横截面面积 A=200，正应力 σ 为？", "opts": ["150", "195", "172.50", "120"], "a": 0, "exp": "σ=N/A=150。", "id": 77}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=30000、横截面面积 A=400，正应力 σ 为？", "opts": ["60", "86.25", "97.50", "75"], "a": 3, "exp": "σ=N/A=75。", "id": 78}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=40000、横截面面积 A=50，正应力 σ 为？", "opts": ["640", "1040", "800", "920"], "a": 2, "exp": "σ=N/A=800。", "id": 79}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=40000、横截面面积 A=100，正应力 σ 为？", "opts": ["320", "460", "400", "520"], "a": 2, "exp": "σ=N/A=400。", "id": 80}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=40000、横截面面积 A=200，正应力 σ 为？", "opts": ["260", "200", "160", "230"], "a": 1, "exp": "σ=N/A=200。", "id": 81}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=40000、横截面面积 A=400，正应力 σ 为？", "opts": ["80", "100", "130", "115"], "a": 1, "exp": "σ=N/A=100。", "id": 82}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=50000、横截面面积 A=50，正应力 σ 为？", "opts": ["800", "1000", "1150", "1300"], "a": 1, "exp": "σ=N/A=1000。", "id": 83}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=50000、横截面面积 A=100，正应力 σ 为？", "opts": ["500", "650", "575", "400"], "a": 0, "exp": "σ=N/A=500。", "id": 84}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=50000、横截面面积 A=200，正应力 σ 为？", "opts": ["200", "250", "287.50", "325"], "a": 1, "exp": "σ=N/A=250。", "id": 85}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=50000、横截面面积 A=400，正应力 σ 为？", "opts": ["100", "143.75", "125", "162.50"], "a": 2, "exp": "σ=N/A=125。", "id": 86}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=60000、横截面面积 A=50，正应力 σ 为？", "opts": ["1380", "1560", "960", "1200"], "a": 3, "exp": "σ=N/A=1200。", "id": 87}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=60000、横截面面积 A=100，正应力 σ 为？", "opts": ["780", "600", "480", "690"], "a": 1, "exp": "σ=N/A=600。", "id": 88}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=60000、横截面面积 A=200，正应力 σ 为？", "opts": ["300", "240", "390", "345"], "a": 0, "exp": "σ=N/A=300。", "id": 89}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "正应力", "q": "轴力 N=60000、横截面面积 A=400，正应力 σ 为？", "opts": ["195", "120", "172.50", "150"], "a": 3, "exp": "σ=N/A=150。", "id": 90}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=10000、L=1000、E=200000、A=100，轴向变形 Δl 为？", "opts": ["0.60", "0.35", "0.75", "0.50"], "a": 3, "exp": "Δl=NL/(EA)=0.50。", "id": 91}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=10000、L=1000、E=200000、A=200，轴向变形 Δl 为？", "opts": ["0.30", "0.17", "0.38", "0.25"], "a": 3, "exp": "Δl=NL/(EA)=0.25。", "id": 92}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=10000、L=1000、E=200000、A=400，轴向变形 Δl 为？", "opts": ["0.19", "0.12", "0.09", "0.15"], "a": 1, "exp": "Δl=NL/(EA)=0.12。", "id": 93}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=10000、L=2000、E=200000、A=100，轴向变形 Δl 为？", "opts": ["1.20", "1.50", "0.70", "1"], "a": 3, "exp": "Δl=NL/(EA)=1。", "id": 94}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=10000、L=2000、E=200000、A=200，轴向变形 Δl 为？", "opts": ["0.35", "0.75", "0.60", "0.50"], "a": 3, "exp": "Δl=NL/(EA)=0.50。", "id": 95}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=10000、L=2000、E=200000、A=400，轴向变形 Δl 为？", "opts": ["0.30", "0.38", "0.25", "0.17"], "a": 2, "exp": "Δl=NL/(EA)=0.25。", "id": 96}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=20000、L=1000、E=200000、A=100，轴向变形 Δl 为？", "opts": ["1.50", "1.20", "0.70", "1"], "a": 3, "exp": "Δl=NL/(EA)=1。", "id": 97}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=20000、L=1000、E=200000、A=200，轴向变形 Δl 为？", "opts": ["0.35", "0.60", "0.75", "0.50"], "a": 3, "exp": "Δl=NL/(EA)=0.50。", "id": 98}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=20000、L=1000、E=200000、A=400，轴向变形 Δl 为？", "opts": ["0.17", "0.38", "0.25", "0.30"], "a": 2, "exp": "Δl=NL/(EA)=0.25。", "id": 99}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=20000、L=2000、E=200000、A=100，轴向变形 Δl 为？", "opts": ["3", "2.40", "2", "1.40"], "a": 2, "exp": "Δl=NL/(EA)=2。", "id": 100}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=20000、L=2000、E=200000、A=200，轴向变形 Δl 为？", "opts": ["0.70", "1.20", "1.50", "1"], "a": 3, "exp": "Δl=NL/(EA)=1。", "id": 101}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=20000、L=2000、E=200000、A=400，轴向变形 Δl 为？", "opts": ["0.50", "0.35", "0.60", "0.75"], "a": 0, "exp": "Δl=NL/(EA)=0.50。", "id": 102}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=30000、L=1000、E=200000、A=100，轴向变形 Δl 为？", "opts": ["1.50", "1.05", "1.80", "2.25"], "a": 0, "exp": "Δl=NL/(EA)=1.50。", "id": 103}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=30000、L=1000、E=200000、A=200，轴向变形 Δl 为？", "opts": ["1.12", "0.90", "0.52", "0.75"], "a": 3, "exp": "Δl=NL/(EA)=0.75。", "id": 104}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=30000、L=1000、E=200000、A=400，轴向变形 Δl 为？", "opts": ["0.38", "0.26", "0.56", "0.45"], "a": 0, "exp": "Δl=NL/(EA)=0.38。", "id": 105}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=30000、L=2000、E=200000、A=100，轴向变形 Δl 为？", "opts": ["4.50", "3", "2.10", "3.60"], "a": 1, "exp": "Δl=NL/(EA)=3。", "id": 106}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=30000、L=2000、E=200000、A=200，轴向变形 Δl 为？", "opts": ["2.25", "1.05", "1.80", "1.50"], "a": 3, "exp": "Δl=NL/(EA)=1.50。", "id": 107}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "胡克变形", "q": "N=30000、L=2000、E=200000、A=400，轴向变形 Δl 为？", "opts": ["0.52", "0.90", "1.12", "0.75"], "a": 3, "exp": "Δl=NL/(EA)=0.75。", "id": 108}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=1000、实心圆轴直径 d=20，最大切应力 τ 为？", "opts": ["0.83", "0.73", "0.64", "0.51"], "a": 2, "exp": "W_t=πd³/16，τ=T/W_t=0.64。", "id": 109}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=1000、实心圆轴直径 d=30，最大切应力 τ 为？", "opts": ["0.15", "0.25", "0.22", "0.19"], "a": 3, "exp": "W_t=πd³/16，τ=T/W_t=0.19。", "id": 110}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=1000、实心圆轴直径 d=40，最大切应力 τ 为？", "opts": ["0.09", "0.10", "0.06", "0.08"], "a": 3, "exp": "W_t=πd³/16，τ=T/W_t=0.08。", "id": 111}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=1000、实心圆轴直径 d=50，最大切应力 τ 为？", "opts": ["0.05", "0.03", "0.04"], "a": 2, "exp": "W_t=πd³/16，τ=T/W_t=0.04。", "id": 112}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=2000、实心圆轴直径 d=20，最大切应力 τ 为？", "opts": ["1.27", "1.66", "1.02", "1.46"], "a": 0, "exp": "W_t=πd³/16，τ=T/W_t=1.27。", "id": 113}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=2000、实心圆轴直径 d=30，最大切应力 τ 为？", "opts": ["0.43", "0.30", "0.38", "0.49"], "a": 2, "exp": "W_t=πd³/16，τ=T/W_t=0.38。", "id": 114}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=2000、实心圆轴直径 d=40，最大切应力 τ 为？", "opts": ["0.21", "0.16", "0.13", "0.18"], "a": 1, "exp": "W_t=πd³/16，τ=T/W_t=0.16。", "id": 115}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=2000、实心圆轴直径 d=50，最大切应力 τ 为？", "opts": ["0.11", "0.08", "0.07", "0.09"], "a": 1, "exp": "W_t=πd³/16，τ=T/W_t=0.08。", "id": 116}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=5000、实心圆轴直径 d=20，最大切应力 τ 为？", "opts": ["3.18", "4.14", "2.55", "3.66"], "a": 0, "exp": "W_t=πd³/16，τ=T/W_t=3.18。", "id": 117}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=5000、实心圆轴直径 d=30，最大切应力 τ 为？", "opts": ["0.94", "0.75", "1.08", "1.23"], "a": 0, "exp": "W_t=πd³/16，τ=T/W_t=0.94。", "id": 118}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=5000、实心圆轴直径 d=40，最大切应力 τ 为？", "opts": ["0.40", "0.52", "0.32", "0.46"], "a": 0, "exp": "W_t=πd³/16，τ=T/W_t=0.40。", "id": 119}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=5000、实心圆轴直径 d=50，最大切应力 τ 为？", "opts": ["0.23", "0.26", "0.16", "0.20"], "a": 3, "exp": "W_t=πd³/16，τ=T/W_t=0.20。", "id": 120}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=8000、实心圆轴直径 d=20，最大切应力 τ 为？", "opts": ["5.86", "6.62", "5.09", "4.07"], "a": 2, "exp": "W_t=πd³/16，τ=T/W_t=5.09。", "id": 121}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=8000、实心圆轴直径 d=30，最大切应力 τ 为？", "opts": ["1.21", "1.74", "1.96", "1.51"], "a": 3, "exp": "W_t=πd³/16，τ=T/W_t=1.51。", "id": 122}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=8000、实心圆轴直径 d=40，最大切应力 τ 为？", "opts": ["0.51", "0.83", "0.73", "0.64"], "a": 3, "exp": "W_t=πd³/16，τ=T/W_t=0.64。", "id": 123}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "扭转切应力", "q": "扭矩 T=8000、实心圆轴直径 d=50，最大切应力 τ 为？", "opts": ["0.37", "0.33", "0.42", "0.26"], "a": 1, "exp": "W_t=πd³/16，τ=T/W_t=0.33。", "id": 124}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=1000、矩形截面 b=10、h=20，最大正应力 σ 为？", "opts": ["1.95", "1.20", "1.50", "1.72"], "a": 2, "exp": "W=bh²/6，σ=M/W=1.50。", "id": 125}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=1000、矩形截面 b=10、h=30，最大正应力 σ 为？", "opts": ["0.87", "0.53", "0.77", "0.67"], "a": 3, "exp": "W=bh²/6，σ=M/W=0.67。", "id": 126}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=1000、矩形截面 b=10、h=40，最大正应力 σ 为？", "opts": ["0.49", "0.43", "0.30", "0.38"], "a": 3, "exp": "W=bh²/6，σ=M/W=0.38。", "id": 127}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=1000、矩形截面 b=20、h=20，最大正应力 σ 为？", "opts": ["0.86", "0.60", "0.98", "0.75"], "a": 3, "exp": "W=bh²/6，σ=M/W=0.75。", "id": 128}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=1000、矩形截面 b=20、h=30，最大正应力 σ 为？", "opts": ["0.33", "0.38", "0.43", "0.27"], "a": 0, "exp": "W=bh²/6，σ=M/W=0.33。", "id": 129}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=1000、矩形截面 b=20、h=40，最大正应力 σ 为？", "opts": ["0.22", "0.24", "0.15", "0.19"], "a": 3, "exp": "W=bh²/6，σ=M/W=0.19。", "id": 130}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=2000、矩形截面 b=10、h=20，最大正应力 σ 为？", "opts": ["3.45", "2.40", "3.90", "3"], "a": 3, "exp": "W=bh²/6，σ=M/W=3。", "id": 131}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=2000、矩形截面 b=10、h=30，最大正应力 σ 为？", "opts": ["1.53", "1.73", "1.33", "1.07"], "a": 2, "exp": "W=bh²/6，σ=M/W=1.33。", "id": 132}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=2000、矩形截面 b=10、h=40，最大正应力 σ 为？", "opts": ["0.60", "0.75", "0.98", "0.86"], "a": 1, "exp": "W=bh²/6，σ=M/W=0.75。", "id": 133}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=2000、矩形截面 b=20、h=20，最大正应力 σ 为？", "opts": ["1.20", "1.72", "1.95", "1.50"], "a": 3, "exp": "W=bh²/6，σ=M/W=1.50。", "id": 134}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=2000、矩形截面 b=20、h=30，最大正应力 σ 为？", "opts": ["0.53", "0.67", "0.77", "0.87"], "a": 1, "exp": "W=bh²/6，σ=M/W=0.67。", "id": 135}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=2000、矩形截面 b=20、h=40，最大正应力 σ 为？", "opts": ["0.38", "0.49", "0.43", "0.30"], "a": 0, "exp": "W=bh²/6，σ=M/W=0.38。", "id": 136}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=5000、矩形截面 b=10、h=20，最大正应力 σ 为？", "opts": ["7.50", "9.75", "8.62", "6"], "a": 0, "exp": "W=bh²/6，σ=M/W=7.50。", "id": 137}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=5000、矩形截面 b=10、h=30，最大正应力 σ 为？", "opts": ["4.33", "3.33", "2.67", "3.83"], "a": 1, "exp": "W=bh²/6，σ=M/W=3.33。", "id": 138}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=5000、矩形截面 b=10、h=40，最大正应力 σ 为？", "opts": ["1.88", "2.16", "2.44", "1.50"], "a": 0, "exp": "W=bh²/6，σ=M/W=1.88。", "id": 139}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=5000、矩形截面 b=20、h=20，最大正应力 σ 为？", "opts": ["3", "3.75", "4.31", "4.88"], "a": 1, "exp": "W=bh²/6，σ=M/W=3.75。", "id": 140}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=5000、矩形截面 b=20、h=30，最大正应力 σ 为？", "opts": ["1.33", "1.67", "1.92", "2.17"], "a": 1, "exp": "W=bh²/6，σ=M/W=1.67。", "id": 141}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=5000、矩形截面 b=20、h=40，最大正应力 σ 为？", "opts": ["0.94", "1.22", "1.08", "0.75"], "a": 0, "exp": "W=bh²/6，σ=M/W=0.94。", "id": 142}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=8000、矩形截面 b=10、h=20，最大正应力 σ 为？", "opts": ["12", "15.60", "9.60", "13.80"], "a": 0, "exp": "W=bh²/6，σ=M/W=12。", "id": 143}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=8000、矩形截面 b=10、h=30，最大正应力 σ 为？", "opts": ["5.33", "6.93", "6.13", "4.27"], "a": 0, "exp": "W=bh²/6，σ=M/W=5.33。", "id": 144}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=8000、矩形截面 b=10、h=40，最大正应力 σ 为？", "opts": ["3", "3.45", "3.90", "2.40"], "a": 0, "exp": "W=bh²/6，σ=M/W=3。", "id": 145}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=8000、矩形截面 b=20、h=20，最大正应力 σ 为？", "opts": ["6.90", "7.80", "6", "4.80"], "a": 2, "exp": "W=bh²/6，σ=M/W=6。", "id": 146}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=8000、矩形截面 b=20、h=30，最大正应力 σ 为？", "opts": ["2.67", "3.07", "3.47", "2.13"], "a": 0, "exp": "W=bh²/6，σ=M/W=2.67。", "id": 147}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "弯曲正应力", "q": "弯矩 M=8000、矩形截面 b=20、h=40，最大正应力 σ 为？", "opts": ["1.50", "1.95", "1.20", "1.72"], "a": 0, "exp": "W=bh²/6，σ=M/W=1.50。", "id": 148}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=10000、μ=0.5、l=1000，压杆临界力 F_cr 为？", "opts": ["114487.41", "78956.84", "94748.20", "59217.63"], "a": 1, "exp": "F_cr=π²EI/(μl)²=78956.84。", "id": 149}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=10000、μ=0.5、l=2000，压杆临界力 F_cr 为？", "opts": ["14804.41", "19739.21", "23687.05", "28621.85"], "a": 1, "exp": "F_cr=π²EI/(μl)²=19739.21。", "id": 150}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=10000、μ=1、l=1000，压杆临界力 F_cr 为？", "opts": ["28621.85", "19739.21", "14804.41", "23687.05"], "a": 1, "exp": "F_cr=π²EI/(μl)²=19739.21。", "id": 151}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=10000、μ=1、l=2000，压杆临界力 F_cr 为？", "opts": ["7155.46", "5921.76", "3701.10", "4934.80"], "a": 3, "exp": "F_cr=π²EI/(μl)²=4934.80。", "id": 152}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=10000、μ=2、l=1000，压杆临界力 F_cr 为？", "opts": ["4934.80", "3701.10", "5921.76", "7155.46"], "a": 0, "exp": "F_cr=π²EI/(μl)²=4934.80。", "id": 153}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=10000、μ=2、l=2000，压杆临界力 F_cr 为？", "opts": ["1480.44", "925.28", "1233.70", "1788.87"], "a": 2, "exp": "F_cr=π²EI/(μl)²=1233.70。", "id": 154}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=30000、μ=0.5、l=1000，压杆临界力 F_cr 为？", "opts": ["236870.51", "343462.23", "177652.88", "284244.61"], "a": 0, "exp": "F_cr=π²EI/(μl)²=236870.51。", "id": 155}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=30000、μ=0.5、l=2000，压杆临界力 F_cr 为？", "opts": ["71061.15", "44413.22", "59217.63", "85865.56"], "a": 2, "exp": "F_cr=π²EI/(μl)²=59217.63。", "id": 156}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=30000、μ=1、l=1000，压杆临界力 F_cr 为？", "opts": ["59217.63", "44413.22", "71061.15", "85865.56"], "a": 0, "exp": "F_cr=π²EI/(μl)²=59217.63。", "id": 157}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=30000、μ=1、l=2000，压杆临界力 F_cr 为？", "opts": ["21466.39", "11103.30", "14804.41", "17765.29"], "a": 2, "exp": "F_cr=π²EI/(μl)²=14804.41。", "id": 158}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=30000、μ=2、l=1000，压杆临界力 F_cr 为？", "opts": ["14804.41", "21466.39", "11103.30", "17765.29"], "a": 0, "exp": "F_cr=π²EI/(μl)²=14804.41。", "id": 159}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=30000、μ=2、l=2000，压杆临界力 F_cr 为？", "opts": ["2775.83", "5366.60", "4441.32", "3701.10"], "a": 3, "exp": "F_cr=π²EI/(μl)²=3701.10。", "id": 160}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=50000、μ=0.5、l=1000，压杆临界力 F_cr 为？", "opts": ["394784.18", "473741.01", "296088.13", "572437.06"], "a": 0, "exp": "F_cr=π²EI/(μl)²=394784.18。", "id": 161}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=50000、μ=0.5、l=2000，压杆临界力 F_cr 为？", "opts": ["74022.03", "98696.04", "143109.26", "118435.25"], "a": 1, "exp": "F_cr=π²EI/(μl)²=98696.04。", "id": 162}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=50000、μ=1、l=1000，压杆临界力 F_cr 为？", "opts": ["143109.26", "98696.04", "74022.03", "118435.25"], "a": 1, "exp": "F_cr=π²EI/(μl)²=98696.04。", "id": 163}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=50000、μ=1、l=2000，压杆临界力 F_cr 为？", "opts": ["29608.81", "35777.32", "18505.51", "24674.01"], "a": 3, "exp": "F_cr=π²EI/(μl)²=24674.01。", "id": 164}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=50000、μ=2、l=1000，压杆临界力 F_cr 为？", "opts": ["29608.81", "35777.32", "24674.01", "18505.51"], "a": 2, "exp": "F_cr=π²EI/(μl)²=24674.01。", "id": 165}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "临界压力", "q": "E=200000、I=50000、μ=2、l=2000，压杆临界力 F_cr 为？", "opts": ["6168.50", "8944.33", "4626.38", "7402.20"], "a": 0, "exp": "F_cr=π²EI/(μl)²=6168.50。", "id": 166}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=100、静摩擦因数 f_s=0.2，最大静摩擦力为？", "opts": ["26", "16", "23", "20"], "a": 3, "exp": "F_max=f_s N=20。", "id": 167}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=100、静摩擦因数 f_s=0.3，最大静摩擦力为？", "opts": ["34.50", "39", "30", "24"], "a": 2, "exp": "F_max=f_s N=30。", "id": 168}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=100、静摩擦因数 f_s=0.5，最大静摩擦力为？", "opts": ["40", "50", "57.50", "65"], "a": 1, "exp": "F_max=f_s N=50。", "id": 169}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=500、静摩擦因数 f_s=0.2，最大静摩擦力为？", "opts": ["80", "100", "115", "130"], "a": 1, "exp": "F_max=f_s N=100。", "id": 170}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=500、静摩擦因数 f_s=0.3，最大静摩擦力为？", "opts": ["120", "172.50", "150", "195"], "a": 2, "exp": "F_max=f_s N=150。", "id": 171}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=500、静摩擦因数 f_s=0.5，最大静摩擦力为？", "opts": ["287.50", "325", "200", "250"], "a": 3, "exp": "F_max=f_s N=250。", "id": 172}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=1000、静摩擦因数 f_s=0.2，最大静摩擦力为？", "opts": ["160", "230", "200", "260"], "a": 2, "exp": "F_max=f_s N=200。", "id": 173}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=1000、静摩擦因数 f_s=0.3，最大静摩擦力为？", "opts": ["345", "240", "390", "300"], "a": 3, "exp": "F_max=f_s N=300。", "id": 174}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=1000、静摩擦因数 f_s=0.5，最大静摩擦力为？", "opts": ["500", "575", "400", "650"], "a": 0, "exp": "F_max=f_s N=500。", "id": 175}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=2000、静摩擦因数 f_s=0.2，最大静摩擦力为？", "opts": ["320", "400", "460", "520"], "a": 1, "exp": "F_max=f_s N=400。", "id": 176}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=2000、静摩擦因数 f_s=0.3，最大静摩擦力为？", "opts": ["600", "780", "690", "480"], "a": 0, "exp": "F_max=f_s N=600。", "id": 177}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "摩擦力", "q": "法向力 N=2000、静摩擦因数 f_s=0.5，最大静摩擦力为？", "opts": ["1300", "1000", "1150", "800"], "a": 1, "exp": "F_max=f_s N=1000。", "id": 178}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=160、面积 A=100，许可轴力为？", "opts": ["20800", "18400", "16000", "12800"], "a": 2, "exp": "N=[σ]A=16000。", "id": 179}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=160、面积 A=200，许可轴力为？", "opts": ["32000", "41600", "25600", "36800"], "a": 0, "exp": "N=[σ]A=32000。", "id": 180}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=160、面积 A=400，许可轴力为？", "opts": ["51200", "83200", "73600", "64000"], "a": 3, "exp": "N=[σ]A=64000。", "id": 181}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=160、面积 A=800，许可轴力为？", "opts": ["128000", "147200", "166400", "102400"], "a": 0, "exp": "N=[σ]A=128000。", "id": 182}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=200、面积 A=100，许可轴力为？", "opts": ["16000", "23000", "20000", "26000"], "a": 2, "exp": "N=[σ]A=20000。", "id": 183}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=200、面积 A=200，许可轴力为？", "opts": ["40000", "46000", "32000", "52000"], "a": 0, "exp": "N=[σ]A=40000。", "id": 184}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=200、面积 A=400，许可轴力为？", "opts": ["80000", "64000", "92000", "104000"], "a": 0, "exp": "N=[σ]A=80000。", "id": 185}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=200、面积 A=800，许可轴力为？", "opts": ["184000", "208000", "128000", "160000"], "a": 3, "exp": "N=[σ]A=160000。", "id": 186}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=235、面积 A=100，许可轴力为？", "opts": ["30550", "18800", "27025", "23500"], "a": 3, "exp": "N=[σ]A=23500。", "id": 187}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=235、面积 A=200，许可轴力为？", "opts": ["47000", "54050", "61100", "37600"], "a": 0, "exp": "N=[σ]A=47000。", "id": 188}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=235、面积 A=400，许可轴力为？", "opts": ["94000", "122200", "75200", "108100"], "a": 0, "exp": "N=[σ]A=94000。", "id": 189}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "许可载荷", "q": "许用应力 [σ]=235、面积 A=800，许可轴力为？", "opts": ["188000", "150400", "244400", "216200"], "a": 0, "exp": "N=[σ]A=188000。", "id": 190}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=2000、许用应力 [σ]=160，所需抗弯截面系数 W 为？", "opts": ["16.88", "14.37", "12.50", "10.62"], "a": 2, "exp": "W=M/[σ]=12.50。", "id": 191}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=2000、许用应力 [σ]=200，所需抗弯截面系数 W 为？", "opts": ["8.50", "13.50", "11.50", "10"], "a": 3, "exp": "W=M/[σ]=10。", "id": 192}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=4000、许用应力 [σ]=160，所需抗弯截面系数 W 为？", "opts": ["28.75", "33.75", "21.25", "25"], "a": 3, "exp": "W=M/[σ]=25。", "id": 193}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=4000、许用应力 [σ]=200，所需抗弯截面系数 W 为？", "opts": ["20", "27", "23", "17"], "a": 0, "exp": "W=M/[σ]=20。", "id": 194}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=6000、许用应力 [σ]=160，所需抗弯截面系数 W 为？", "opts": ["37.50", "50.62", "43.12", "31.88"], "a": 0, "exp": "W=M/[σ]=37.50。", "id": 195}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=6000、许用应力 [σ]=200，所需抗弯截面系数 W 为？", "opts": ["30", "34.50", "40.50", "25.50"], "a": 0, "exp": "W=M/[σ]=30。", "id": 196}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=8000、许用应力 [σ]=160，所需抗弯截面系数 W 为？", "opts": ["57.50", "67.50", "50", "42.50"], "a": 2, "exp": "W=M/[σ]=50。", "id": 197}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=8000、许用应力 [σ]=200，所需抗弯截面系数 W 为？", "opts": ["40", "34", "46", "54"], "a": 0, "exp": "W=M/[σ]=40。", "id": 198}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=10000、许用应力 [σ]=160，所需抗弯截面系数 W 为？", "opts": ["62.50", "71.88", "84.38", "53.12"], "a": 0, "exp": "W=M/[σ]=62.50。", "id": 199}, {"ch": 6, "type": "single", "lv": 3, "hot": 0, "kp": "截面设计", "q": "弯矩 M=10000、许用应力 [σ]=200，所需抗弯截面系数 W 为？", "opts": ["42.50", "57.50", "50", "67.50"], "a": 2, "exp": "W=M/[σ]=50。", "id": 200}];
+
+/* ============ 通用复习系统引擎（数据驱动，COURSE + BANK_FULL） ============ */
+(function(){
+"use strict";
+/* 应用课程主题色（覆盖 CSS 变量） */
+if(COURSE.theme){var _r=document.documentElement;Object.keys(COURSE.theme).forEach(function(k){_r.style.setProperty(k,COURSE.theme[k]);});}
+var BANK = BANK_FULL;
+var CH_META = COURSE.chapters;
+var CH_N = CH_META.length;
+var P = "sys_" + COURSE.key + "_";
+var KEYS={done:P+"done",wrong:P+"wrong",stat:P+"stat",plan:P+"plan",examdate:P+"examdate"};
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function $(s,ctx){return (ctx||document).querySelector(s);}
+function $$(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s));}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function stars(n){var s="";for(var i=0;i<3;i++){s+= i<n ? "★" : "☆";}return s;}
+function chName(id){var m=CH_META.filter(function(x){return x.id===id;})[0];return m?m.name:"";}
+function pad(n){return n<10?"0"+n:""+n;}
+
+/* 折叠（事件委托） */
+document.addEventListener("click",function(e){
+ var head=e.target.closest(".acc-head");
+ if(!head)return;
+ var acc=head.parentElement;
+ if(acc&&acc.classList.contains("acc"))acc.classList.toggle("open");
+});
+/* 单图动态/静态 */
+var figBtns=$$(".fig-switch");
+figBtns.forEach(function(btn){
+ btn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var fig=btn.closest(".figure");if(!fig)return;
+  var f=fig.classList.toggle("frozen");
+  btn.textContent=f?"切换动态":"切换静态";
+ });
+});
+/* 章节完成按钮 */
+function isDone(id){return load(KEYS.done,[]).indexOf(id)>=0;}
+function toggleDone(id){var d=load(KEYS.done,[]);var i=d.indexOf(id);if(i>=0)d.splice(i,1);else d.push(id);save(KEYS.done,d);}
+$$("main .chapter").forEach(function(ch){
+ var id=Number(ch.id.replace("ch",""));
+ var inner=$(".ch-body .inner",ch);if(!inner)return;
+ var box=document.createElement("div");box.style.cssText="margin-top:18px;text-align:right";
+ var btn=document.createElement("button");btn.type="button";btn.className="mini-btn";
+ function paint(){btn.textContent=isDone(id)?"✓ 已掌握（取消标记）":"标记本章已掌握";}
+ btn.addEventListener("click",function(){toggleDone(id);paint();if(route()==="home")renderHome();});
+ box.appendChild(btn);inner.appendChild(box);paint();
+});
+
+/* 路由 */
+function route(){return location.hash.replace("#/","")||"home";}
+function showView(name){
+ $$(".view").forEach(function(v){v.classList.remove("active");});
+ var el=$("#view-"+name);if(el)el.classList.add("active");
+ $$("#navLinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-route")===name);});
+ window.scrollTo(0,0);
+ if(name==="home")renderHome();
+ if(name==="quiz")initQuiz();
+ if(name==="wrong")renderWrong();
+ if(name==="plan")renderPlan();
+ if(name==="exam")resetExam();
+}
+window.addEventListener("hashchange",function(){showView(route());});
+
+/* 首页 */
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+function renderHome(){
+ var done=load(KEYS.done,[]),wrong=load(KEYS.wrong,[]),stat=load(KEYS.stat,{total:0,correct:0});
+ $("#homeChDone").textContent=done.length+"/"+CH_N;
+ $("#homeBank").textContent=BANK.length;
+ $("#homeRate").textContent=stat.total?Math.round(stat.correct/stat.total*100)+"%":"--";
+ $("#homeWrong").textContent=wrong.length;
+ var pct=Math.round(done.length/CH_N*100);
+ $("#homePct").textContent=pct+"%";$("#homeBar").style.width=pct+"%";
+ var dstr=load(KEYS.examdate,null);
+ if(dstr)$("#examDateInput").value=dstr;
+ $("#cdNum").textContent=dstr?daysBetween(todayStr(),dstr):"--";
+ var chips=$("#homeChips");chips.innerHTML="";
+ CH_META.forEach(function(m){
+  var a=document.createElement("a");
+  a.className="chip-card"+(isDone(m.id)?" done":"");a.href="#/study";
+  a.innerHTML='<div class="cc-no">第'+m.id+"章"+'</div><div class="cc-name">'+esc(m.name)+'</div><div class="cc-meta">题库 '+BANK.filter(function(q){return q.ch===m.id;}).length+' 题</div>';
+  chips.appendChild(a);
+ });
+}
+$("#saveExamDate").addEventListener("click",function(){var v=$("#examDateInput").value;if(v){save(KEYS.examdate,v);renderHome();}});
+
+/* 在线测试 */
+var quizState={list:[],picked:{}};
+function initQuiz(){
+ var sel=$("#fCh");
+ if(sel.options.length===1){CH_META.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent="第"+m.id+"章";sel.appendChild(o);});}
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="none";
+ $("#quizMount").innerHTML='<div class="empty-state"><div class="es-icon">📝</div>选择章节与难度后点击“开始练习”</div>';
+ $("#quizSummary").textContent="共 "+BANK.length+" 题可选";
+}
+function filterBank(){
+ var c=Number($("#fCh").value),t=$("#fType").value,l=Number($("#fLevel").value);
+ if(t==="0")t="";
+ return BANK.filter(function(q){return (!c||q.ch===c)&&(!t||q.type===t)&&(!l||q.lv===l);});
+}
+$("#quizStart").addEventListener("click",function(){
+ var list=filterBank();
+ if(!list.length){$("#quizMount").innerHTML='<div class="empty-state">该条件下暂无题目</div>';return;}
+ quizState={list:list.slice(),picked:{}};
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="inline-block";
+ renderQuizList();
+});
+$("#quizRetry").addEventListener("click",function(){quizState.picked={};$("#quizBanner").classList.remove("show");renderQuizList();});
+function renderQuizList(){
+ var mount=$("#quizMount");mount.innerHTML="";var an=0;
+ quizState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"practice"));if(quizState.picked[q.id]!=null)an++;});
+ $("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";
+}
+function buildQCard(q,idx,mode){
+ var card=document.createElement("div");card.className="q-card";card.setAttribute("data-qid",q.id);
+ var tn=q.type==="judge"?"判断题":"选择题";
+ var head='<div class="q-head"><span class="q-index">'+(idx+1)+'.</span><div class="q-text">'+esc(q.q)+'</div>'+
+  '<div class="q-badges"><span class="tag know">第'+q.ch+"章</span><span class=\"stars\">"+stars(q.lv)+'</span><span class="tag '+(q.hot?"hot":"know")+'">'+(q.hot?"高频":"")+tn+'</span></div></div>';
+ var opts='<div class="opt-list">';
+ q.opts.forEach(function(op,oi){opts+='<div class="opt" data-oi="'+oi+'"><span class="opt-key">'+(q.type==="judge"?(oi===0?"√":"×"):String.fromCharCode(65+oi))+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ card.innerHTML=head+opts;
+ $$(".opt",card).forEach(function(opt){opt.addEventListener("click",function(){
+  if(mode==="practice")answerPractice(q,card,Number(opt.getAttribute("data-oi")));
+  else pickExam(q,card,Number(opt.getAttribute("data-oi")));});});
+ if(quizState.picked[q.id]!=null&&mode==="exam")$$(".opt",card)[quizState.picked[q.id]].classList.add("selected");
+ return card;
+}
+function answerPractice(q,card,oi){
+ if(quizState.picked[q.id]!=null)return;
+ quizState.picked[q.id]=oi;
+ var opts=$$(".opt",card),correct=oi===q.a;
+ opts.forEach(function(o,i){o.classList.add("disabled");if(i===q.a)o.classList.add("correct");});
+ if(!correct)opts[oi].classList.add("wrong");
+ $(".q-exp",card).classList.add("show");
+ var st=load(KEYS.stat,{total:0,correct:0});st.total++;if(correct)st.correct++;save(KEYS.stat,st);
+ if(!correct)addWrong(q.id,oi);else removeWrong(q.id);
+ renderQuizSummary();
+ if(allAnswered())showQuizBanner();
+}
+function renderQuizSummary(){var an=quizState.list.filter(function(q){return quizState.picked[q.id]!=null;}).length;$("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";}
+function allAnswered(){return quizState.list.every(function(q){return quizState.picked[q.id]!=null;});}
+function showQuizBanner(){
+ var c=quizState.list.filter(function(q){return quizState.picked[q.id]===q.a;}).length,t=quizState.list.length,sc=Math.round(c/t*100);
+ var b=$("#quizBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#rbScore").textContent=sc+" 分";$("#rbText").textContent="答对 "+c+" / "+t+" 题，错题已自动收录";
+}
+
+/* 错题 */
+function addWrong(id,picked){var w=load(KEYS.wrong,[]);var ex=w.filter(function(x){return x.id===id;})[0];if(ex)ex.picked=picked;else w.push({id:id,picked:picked});save(KEYS.wrong,w);}
+function removeWrong(id){save(KEYS.wrong,load(KEYS.wrong,[]).filter(function(x){return x.id!==id;}));}
+function renderWrong(){
+ var w=load(KEYS.wrong,[]),mount=$("#wrongMount");mount.innerHTML="";
+ $("#wrongSummary").textContent=w.length?"共 "+w.length+" 道错题":"暂无错题";
+ if(!w.length){mount.innerHTML='<div class="empty-state"><div class="es-icon">🎉</div>还没有错题，去在线测试练一练</div>';return;}
+ w.forEach(function(item){
+  var q=BANK.filter(function(x){return x.id===item.id;})[0];if(!q)return;
+  var d=document.createElement("div");d.className="wrong-item";
+  var opts='<div class="opt-list">';
+  q.opts.forEach(function(op,oi){var cls="opt disabled";if(oi===q.a)cls+=" correct";if(oi===item.picked&&oi!==q.a)cls+=" wrong";opts+='<div class="'+cls+'"><span class="opt-key">'+String.fromCharCode(65+oi)+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp show"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ d.innerHTML='<div class="wi-meta">第'+q.ch+"章 · "+esc(chName(q.ch))+" · "+stars(q.lv)+'</div><div class="q-text" style="margin-bottom:6px">'+esc(q.q)+'</div>'+opts+'<div class="q-actions"><button class="mini-btn" data-rm="'+q.id+'" type="button">移除该题</button></div>';
+ mount.appendChild(d);
+ });
+ $$("[data-rm]",mount).forEach(function(b){b.addEventListener("click",function(){removeWrong(Number(b.getAttribute("data-rm")));renderWrong();});});
+}
+$("#wrongClear").addEventListener("click",function(){if(load(KEYS.wrong,[]).length){save(KEYS.wrong,[]);renderWrong();}});
+
+/* 模拟考试 */
+var examState={list:[],picked:{},timer:null,left:COURSE.examMinutes*60};
+function resetExam(){clearInterval(examState.timer);$("#examSetup").style.display="block";$("#examPanel").style.display="none";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");}
+$$(".exam-mode").forEach(function(m){m.addEventListener("click",function(){startExam(m.getAttribute("data-mode"));});});
+function pickPool(mode){
+ if(mode==="basic")return BANK.filter(function(q){return q.lv<=2;});
+ if(mode==="advanced")return BANK.filter(function(q){return q.lv>=2;});
+ return BANK.filter(function(q){return q.hot;});
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startExam(mode){
+ var pool=shuffle(pickPool(mode).slice());
+ if(pool.length<COURSE.examCount)pool=shuffle(BANK.slice());
+ examState={list:pool.slice(0,COURSE.examCount),picked:{},timer:null,left:COURSE.examMinutes*60};
+ $("#examSetup").style.display="none";$("#examPanel").style.display="block";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");
+ $("#examInfo").textContent={basic:"基础模拟卷",advanced:"进阶模拟卷",keynote:"考前押重点卷"}[mode]+" · 共 "+COURSE.examCount+" 题";
+ var mount=$("#examMount");mount.innerHTML="";
+ examState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"exam"));});
+ examState.timer=setInterval(tick,1000);updateTimerText();
+}
+function tick(){examState.left--;updateTimerText();if(examState.left<=0){clearInterval(examState.timer);submitExam();}}
+function updateTimerText(){$("#examTimer").textContent=pad(Math.floor(examState.left/60))+":"+pad(examState.left%60);}
+function pickExam(q,card,oi){examState.picked[q.id]=oi;$$(".opt",card).forEach(function(o,i){o.classList.toggle("selected",i===oi);});}
+$("#examSubmit").addEventListener("click",function(){clearInterval(examState.timer);submitExam();});
+function submitExam(){
+ var mount=$("#examMount"),c=0;
+ examState.list.forEach(function(q){
+  var card=$('.q-card[data-qid="'+q.id+'"]',mount),picked=examState.picked[q.id],opts=$$(".opt",card);
+  opts.forEach(function(o,i){o.classList.add("disabled");o.classList.remove("selected");if(i===q.a)o.classList.add("correct");});
+  if(picked===q.a)c++;else{if(picked!=null)opts[picked].classList.add("wrong");addWrong(q.id,picked);}
+  $(".q-exp",card).classList.add("show");
+ });
+ var sc=Math.round(c/COURSE.examCount*100);
+ var b=$("#examBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#examScore").textContent=sc+" 分";$("#examText").textContent="答对 "+c+" / "+COURSE.examCount+" 题，错题已收录";
+ $("#examBack").style.display="inline-block";
+}
+$("#examBack").addEventListener("click",resetExam);
+
+/* 学习计划 */
+function renderPlan(){
+ var done=load(KEYS.plan,{}),mount=$("#planMount");mount.innerHTML="";var total=0,fin=0;
+ COURSE.plan.forEach(function(d,di){
+  var box=document.createElement("div");box.className="plan-day";var html="<h4>"+esc(d.day)+"</h4>";
+  d.tasks.forEach(function(t,ti){total++;var key=di+"_"+ti,on=done[key];if(on)fin++;
+   html+='<label class="plan-task'+(on?" done":"")+'"><input type="checkbox" '+(on?"checked":"")+' data-k="'+key+'"><span>'+esc(t)+'</span></label>';});
+  box.innerHTML=html;mount.appendChild(box);
+ });
+ $$("input[type=checkbox]",mount).forEach(function(cb){cb.addEventListener("change",function(){
+  var d=load(KEYS.plan,{});if(cb.checked)d[cb.getAttribute("data-k")]=1;else delete d[cb.getAttribute("data-k")];
+  save(KEYS.plan,d);renderPlan();});});
+ var pct=total?Math.round(fin/total*100):0;
+ $("#planPct").textContent=pct+"%";$("#planBar").style.width=pct+"%";
+}
+
+/* 速记 tab */
+$$("#sprintTabs .tab-btn").forEach(function(b){b.addEventListener("click",function(){
+ $$("#sprintTabs .tab-btn").forEach(function(x){x.classList.remove("active");});
+ $$(".tab-pane").forEach(function(x){x.classList.remove("active");});
+ b.classList.add("active");$("#"+b.getAttribute("data-tab")).classList.add("active");});});
+
+showView(route());
+})();
+
+</script>
+</body>
+</html>

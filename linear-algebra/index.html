@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线性代数 · 期末复习系统</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7490'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a5f3fc' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+
+/* ============ 通用复习系统样式（6 门课复用，主题色由 COURSE 覆盖） ============ */
+:root{
+  --primary:#0e7490; --primary-d:#155e75; --cyan:#0891b2; --cyan-l:#22d3ee;
+  --pale:#ecfeff; --pale-2:#f0f9ff; --bg:#f4fbfd; --white:#fff;
+  --ink:#0f2a33; --ink-2:#335663; --line:#cfeaf2;
+  --t-must:#dc2626; --t-hot:#ea580c; --t-hard:#7c3aed; --t-easy:#059669; --t-know:#64748b;
+  --major:#f59e0b; --minor:#0891b2;
+  --nav-h:60px; --ok:#059669; --bad:#dc2626; --warn:#d97706;
+  --shadow:0 10px 30px rgba(14,116,144,.10); --shadow-s:0 4px 14px rgba(14,116,144,.08);
+  --font-title:"STZhongsong","华文中宋","SimSun",serif;
+  --font-body:"STFangsong","华文仿宋","FangSong",serif;
+  --font-kai:"KaiTi","楷体",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);padding-top:var(--nav-h);
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.10),transparent 42%),
+                   radial-gradient(circle at 88% 4%,rgba(14,116,144,.09),transparent 40%);
+  line-height:1.85;font-size:16px}
+::selection{background:rgba(34,211,238,.35)}
+button{font-family:inherit}
+
+/* ---- 导航 ---- */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:500;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:6px;
+  box-shadow:0 2px 12px rgba(14,116,144,.06)}
+.topnav .brand{font-family:var(--font-title);font-size:18px;color:var(--primary-d);letter-spacing:.06em;
+  display:flex;align-items:center;gap:9px;margin-right:14px;white-space:nowrap}
+.topnav .brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--primary),var(--cyan));
+  display:grid;place-items:center;color:#fff;font-size:14px}
+.topnav .nav-links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav .nav-links::-webkit-scrollbar{display:none}
+.topnav .nav-links a{font-family:var(--font-kai);font-size:15px;color:var(--ink-2);text-decoration:none;
+  padding:8px 14px;border-radius:10px;white-space:nowrap;transition:all .2s}
+.topnav .nav-links a:hover{background:var(--pale);color:var(--primary)}
+.topnav .nav-links a.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff}
+
+/* ---- 视图 ---- */
+.view{display:none;animation:viewIn .35s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+
+/* ---- 通用折叠 ---- */
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1)}
+.acc-body>.inner{overflow:hidden;min-height:0}
+.acc.open>.acc-body{grid-template-rows:1fr}
+.chev{transition:transform .35s;flex:none}
+.acc.open>.acc-head .chev{transform:rotate(90deg)}
+
+/* ---- 章 ---- */
+.chapter{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:22px;box-shadow:var(--shadow);overflow:hidden}
+.ch-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;
+  background:linear-gradient(90deg,var(--primary),var(--cyan));color:#ecfeff}
+.ch-num{font-family:var(--font-title);font-size:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:10px;padding:4px 14px;letter-spacing:.08em}
+.ch-name{font-family:var(--font-title);font-size:20px;letter-spacing:.08em;flex:1}
+.ch-head .chev{stroke:#e6fbff}
+.ch-body .inner{padding:8px 18px 16px}
+
+/* ---- 小节 ---- */
+.section{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--pale-2)}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer}
+.sec-head .bar{width:5px;height:20px;border-radius:3px;background:var(--cyan)}
+.sec-head h3{font-family:var(--font-title);font-size:17px;color:var(--primary-d);flex:1;letter-spacing:.04em}
+.sec-head .chev{stroke:var(--cyan)}
+.sec-body .inner{padding:2px 16px 14px}
+
+/* ---- 知识点 ---- */
+.kp{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:12px}
+.kp-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.kp-head h4{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;color:var(--ink)}
+.kp-head .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kp-head .chev{stroke:var(--primary)}
+.kp-body .inner{padding:0 18px 18px}
+.define{font-size:15.5px;padding:10px 14px;background:var(--pale);border-left:4px solid var(--cyan);border-radius:0 8px 8px 0}
+.plain{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--major);border-radius:0 10px 10px 0;
+  padding:12px 16px;font-family:var(--font-kai);font-size:15.5px}
+.plain .p-t{font-family:var(--font-title);color:#b45309;display:block;margin-bottom:4px;letter-spacing:.1em}
+.key-list{margin-top:12px;padding-left:4px}
+.key-list li{list-style:none;position:relative;padding-left:20px;margin-top:7px;font-size:15px}
+.key-list li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:2px;background:var(--cyan-l);transform:rotate(45deg)}
+
+/* ---- 标签 ---- */
+.tag{display:inline-block;font-family:var(--font-kai);font-size:13px;padding:2px 11px;border-radius:12px;white-space:nowrap;border:1px solid transparent}
+.tag.must{color:var(--t-must);background:#fef2f2;border-color:#fecaca}
+.tag.hot{color:var(--t-hot);background:#fff7ed;border-color:#fed7aa}
+.tag.hard{color:var(--t-hard);background:#f5f3ff;border-color:#ddd6fe}
+.tag.easy{color:var(--t-easy);background:#ecfdf5;border-color:#a7f3d0}
+.tag.know{color:var(--t-know);background:#f8fafc;border-color:#e2e8f0}
+
+/* ---- 对比表 / 图解 ---- */
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmp th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;padding:10px 14px;text-align:left;font-family:var(--font-title)}
+.cmp td{padding:9px 14px;border-bottom:1px solid #e6f1f5}
+.cmp tr:last-child td{border-bottom:none}
+.figure{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:#fff;overflow:hidden}
+.fig-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--pale-2);border-bottom:1px solid var(--line)}
+.f-title{font-family:var(--font-title);font-size:15px;color:var(--primary-d);flex:1}
+.fig-switch{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:16px;padding:5px 14px;cursor:pointer;font-size:13px;font-family:var(--font-kai)}
+.fig-stage{padding:16px;display:grid;place-items:center}
+.fig-note{padding:8px 16px 14px;font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2)}
+
+/* ---- 首页 ---- */
+.home-hero{background:linear-gradient(150deg,#083344,#0e5066 60%,var(--primary));border-radius:22px;padding:42px 38px;color:#e6fbff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.home-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 70%)}
+.home-hero h2{font-family:var(--font-title);font-size:clamp(24px,4vw,34px);letter-spacing:.1em;position:relative;z-index:1}
+.home-hero p{font-family:var(--font-kai);margin-top:14px;color:#b9e6f2;max-width:660px;line-height:1.9;position:relative;z-index:1}
+.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--font-kai);font-size:15px;padding:11px 22px;border-radius:24px;transition:all .22s;text-decoration:none}
+.btn-primary{background:#22d3ee;color:#06303d;font-weight:bold}
+.btn-primary:hover{background:#67e8f9;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#e6fbff;border:1px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-line{background:#fff;color:var(--primary-d);border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.btn-line:hover{border-color:var(--cyan);color:var(--cyan)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-s)}
+.sc-label{font-family:var(--font-kai);color:var(--ink-2);font-size:14px}
+.sc-value{font-family:var(--font-title);font-size:30px;color:var(--primary-d);margin-top:6px}
+.sc-sub{font-size:13px;color:var(--t-know);margin-top:4px;font-family:var(--font-kai)}
+.section-title{font-family:var(--font-title);font-size:20px;color:var(--primary-d);margin:34px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:.05em}
+.section-title::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--primary),var(--cyan))}
+.progress-bar{height:10px;background:#e3f2f7;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--cyan-l));border-radius:6px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.chip-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:all .22s;box-shadow:var(--shadow-s);text-decoration:none;color:var(--ink);display:block}
+.chip-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 24px rgba(14,116,144,.14)}
+.cc-no{font-family:var(--font-title);color:var(--cyan);font-size:14px}
+.cc-name{font-family:var(--font-kai);font-size:16px;font-weight:bold;margin-top:5px}
+.cc-meta{font-size:12.5px;color:var(--t-know);margin-top:8px}
+.chip-card.done .cc-no::after{content:" ✓";color:var(--ok)}
+.countdown-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.countdown-num{font-family:var(--font-title);font-size:46px;color:var(--warn);line-height:1}
+.countdown-label{font-family:var(--font-kai);color:var(--ink-2)}
+.inline-input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;color:var(--ink)}
+
+/* ---- 测试 ---- */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filter-bar select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;cursor:pointer}
+.q-summary{font-family:var(--font-kai);color:var(--ink-2);font-size:14px;margin-left:auto}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.q-index{font-family:var(--font-title);color:var(--primary);font-weight:bold;flex:none}
+.q-text{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;min-width:200px;line-height:1.7}
+.q-badges{display:flex;gap:6px;flex-wrap:wrap}
+.stars{color:var(--major);letter-spacing:1px;font-size:13px}
+.opt-list{margin-top:16px;display:grid;gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:all .18s;font-family:var(--font-kai);font-size:15.5px;background:#fbfdfe}
+.opt:hover{border-color:var(--cyan);background:var(--pale)}
+.opt-key{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.opt.selected{border-color:var(--primary);background:var(--pale)}
+.opt.selected .opt-key{background:var(--primary);color:#fff;border-color:var(--primary)}
+.opt.correct{border-color:var(--ok);background:#ecfdf5}
+.opt.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.opt.wrong .opt-key{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.disabled{cursor:default;pointer-events:none}
+.q-exp{margin-top:14px;padding:14px 16px;border-radius:10px;background:#f0f9ff;border-left:4px var(--cyan) solid;font-family:var(--font-kai);font-size:14.5px;display:none;line-height:1.8}
+.q-exp.show{display:block}
+.qe-t{font-family:var(--font-title);color:var(--primary-d);display:block;margin-bottom:4px}
+.q-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:18px;padding:7px 16px;cursor:pointer;font-family:var(--font-kai);font-size:13.5px;transition:all .2s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.result-banner{border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;color:#fff;display:none}
+.result-banner.show{display:block}
+.rb-score{font-family:var(--font-title);font-size:44px}
+.result-banner.good{background:linear-gradient(150deg,#059669,#10b981)}
+.result-banner.mid{background:linear-gradient(150deg,#d97706,#f59e0b)}
+.result-banner.low{background:linear-gradient(150deg,#dc2626,#ef4444)}
+
+/* ---- 考试 ---- */
+.exam-setup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow-s)}
+.exam-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.exam-mode{border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;background:#fbfdfe}
+.exam-mode:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.exam-mode h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px}
+.exam-mode p{font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.7}
+.exam-bar{position:sticky;top:var(--nav-h);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.exam-timer{font-family:var(--font-title);font-size:22px;color:var(--bad);font-variant-numeric:tabular-nums}
+
+/* ---- 错题 ---- */
+.empty-state{text-align:center;padding:60px 20px;color:var(--t-know);font-family:var(--font-kai)}
+.es-icon{font-size:52px;margin-bottom:12px}
+.wrong-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.wi-meta{font-size:13px;color:var(--t-know);font-family:var(--font-kai);margin-bottom:8px}
+
+/* ---- 计划 ---- */
+.plan-day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.plan-day.done{background:#f6fef9}
+.plan-day h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px;display:flex;align-items:center;gap:10px}
+.plan-task{display:flex;gap:11px;align-items:flex-start;margin-top:11px;font-family:var(--font-kai);font-size:15px;cursor:pointer}
+.plan-task input{margin-top:5px;width:17px;height:17px;accent-color:var(--primary);flex:none}
+.plan-task.done{color:var(--t-know);text-decoration:line-through}
+
+/* ---- 速记 tab ---- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:9px 20px;cursor:pointer;font-family:var(--font-kai);font-size:15px;transition:all .2s}
+.tab-btn.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;border-color:transparent}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.err-block{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow-s)}
+.eb-head{background:linear-gradient(90deg,#7f1d1d,#dc2626);color:#fff;padding:14px 22px;font-family:var(--font-title);font-size:16.5px;display:flex;align-items:center;gap:10px}
+.eb-body{padding:18px 24px}
+.err-row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:14.5px}
+.err-row:last-child{border-bottom:none}
+.er-k{color:var(--primary-d);font-family:var(--font-title);font-size:14px}
+.err-row.bad .er-k{color:var(--bad)}.err-row.good .er-k{color:var(--ok)}
+.tpl-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.tpl-block h4{font-family:var(--font-title);color:var(--primary-d);font-size:18px;margin-bottom:12px}
+.tpl-steps{counter-reset:tpl}
+.tpl-steps li{list-style:none;position:relative;padding-left:38px;margin-top:11px;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.tpl-steps li::before{counter-increment:tpl;content:counter(tpl);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--pale);border:1px solid var(--cyan);color:var(--primary);display:grid;place-items:center;font-family:var(--font-title);font-size:13px}
+.formula-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-s);margin-bottom:18px}
+.formula-tbl th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;font-family:var(--font-title);padding:12px 16px;text-align:left;font-size:15px}
+.formula-tbl td{padding:13px 16px;border-bottom:1px solid #e6f1f5;font-family:var(--font-kai);font-size:14.5px;vertical-align:top}
+.formula-tbl tr:last-child td{border-bottom:none}
+.f-eq{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;color:var(--primary-d);white-space:nowrap}
+.f-cond{color:var(--warn);font-size:13.5px}
+.sprint-list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 24px;box-shadow:var(--shadow-s);margin-bottom:16px}
+.sprint-list li{list-style:none;padding:11px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.sprint-list li:last-child{border-bottom:none}
+.sprint-list li b{color:var(--primary-d)}
+
+/* ---- 响应式 ---- */
+@media (max-width:760px){
+  .wrap{padding:20px 14px 50px}
+  .home-hero{padding:30px 22px}
+  .q-card,.wrong-item,.tpl-block,.plan-day{padding:18px 16px}
+  .err-row{grid-template-columns:1fr;gap:4px}
+  .formula-tbl{display:block;overflow-x:auto}
+  .topnav{padding:0 12px}
+  .topnav .brand{margin-right:8px;font-size:16px}
+  .topnav .nav-links a{padding:7px 10px;font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span class="logo">线性代数</span>线性代数复习系统</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/study" data-route="study">章节学习</a>
+    <a href="#/quiz" data-route="quiz">在线测试</a>
+    <a href="#/exam" data-route="exam">模拟考试</a>
+    <a href="#/wrong" data-route="wrong">错题本</a>
+    <a href="#/sprint" data-route="sprint">速记专区</a>
+    <a href="#/plan" data-route="plan">学习计划</a>
+    <a href="../" style="color:#fff;background:linear-gradient(150deg,var(--primary),var(--cyan));margin-left:6px">课程中心</a>
+  </div>
+</nav>
+
+<!-- 首页 -->
+<div class="view" id="view-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <h2>线性代数 · 期末复习系统</h2>
+      <p>线性代数</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/study">开始复习 →</a>
+        <a class="btn btn-ghost" href="#/quiz">知识点自测</a>
+        <a class="btn btn-ghost" href="#/exam">模拟考试</a>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">章节进度</div><div class="sc-value" id="homeChDone">0</div><div class="sc-sub">已完成章节</div></div>
+      <div class="stat-card"><div class="sc-label">题库规模</div><div class="sc-value" id="homeBank">0</div><div class="sc-sub">在线测试题</div></div>
+      <div class="stat-card"><div class="sc-label">测试正确率</div><div class="sc-value" id="homeRate">--</div><div class="sc-sub">累计作答</div></div>
+      <div class="stat-card"><div class="sc-label">错题本</div><div class="sc-value" id="homeWrong">0</div><div class="sc-sub">待攻克错题</div></div>
+    </div>
+    <div class="section-title">整体复习进度</div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>章节内容掌握情况</span><span id="homePct">0%</span></div>
+      <div class="progress-bar"><i id="homeBar" style="width:0%"></i></div>
+    </div>
+    <div class="section-title">考前倒计时</div>
+    <div class="stat-card countdown-box">
+      <div class="countdown-num" id="cdNum">--</div>
+      <div class="countdown-label">天<br><span style="font-size:12.5px;color:var(--t-know)">距离考试</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" class="inline-input" id="examDateInput">
+        <button class="mini-btn" id="saveExamDate" type="button">保存考试日期</button>
+      </div>
+    </div>
+    <div class="section-title">知识体系 · 点击进入章节</div>
+    <div class="chip-grid" id="homeChips"></div>
+  </div>
+</div>
+
+<!-- 在线测试 -->
+<div class="view" id="view-quiz">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">知识点在线自测</div>
+    <div class="filter-bar">
+      <select id="fCh"><option value="0">全部章节</option></select>
+      <select id="fType"><option value="0">全部题型</option><option value="single">选择题</option><option value="judge">判断题</option></select>
+      <select id="fLevel"><option value="0">全部难度</option><option value="1">★ 基础题</option><option value="2">★★ 提高题</option><option value="3">★★★ 综合题</option></select>
+      <button class="mini-btn" id="quizStart" type="button">开始练习</button>
+      <span class="q-summary" id="quizSummary"></span>
+    </div>
+    <div class="result-banner" id="quizBanner"><div class="rb-score" id="rbScore"></div><div id="rbText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    <div id="quizMount"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn btn-line" id="quizRetry" type="button" style="display:none">再练一遍</button></div>
+  </div>
+</div>
+
+<!-- 模拟考试 -->
+<div class="view" id="view-exam">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">综合模拟考试</div>
+    <div class="exam-setup" id="examSetup">
+      <p style="font-family:var(--font-kai);color:var(--ink-2)">从题库随机抽题组卷，限时作答、交卷评分。以下试卷为基于课程重点的预测性练习，不代表真实考试真题。</p>
+      <div class="exam-modes">
+        <div class="exam-mode" data-mode="basic"><h4>基础模拟卷</h4><p>覆盖核心知识，以基础与提高题为主，用于查漏补缺。</p></div>
+        <div class="exam-mode" data-mode="advanced"><h4>进阶模拟卷</h4><p>提高与综合题占比更高，强化综合计算与分析。</p></div>
+        <div class="exam-mode" data-mode="keynote"><h4>考前押重点卷</h4><p>优先抽取高频考点题，围绕必考结论集中训练。</p></div>
+      </div>
+    </div>
+    <div id="examPanel" style="display:none">
+      <div class="exam-bar">
+        <div class="exam-timer" id="examTimer">00:00</div>
+        <div style="font-family:var(--font-kai);font-size:14px;color:var(--ink-2)" id="examInfo"></div>
+        <button class="btn btn-primary" id="examSubmit" type="button" style="margin-left:auto;padding:8px 18px">交卷</button>
+      </div>
+      <div id="examMount"></div>
+      <div class="result-banner" id="examBanner"><div class="rb-score" id="examScore"></div><div id="examText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="btn btn-line" id="examBack" type="button" style="display:none">返回选择试卷</button></div>
+  </div>
+</div>
+
+<!-- 错题本 -->
+<div class="view" id="view-wrong">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">我的错题本</div>
+    <div class="filter-bar">
+      <button class="mini-btn" id="wrongClear" type="button">清空错题本</button>
+      <span class="q-summary" id="wrongSummary"></span>
+    </div>
+    <div id="wrongMount"></div>
+  </div>
+</div>
+
+<!-- 学习计划 -->
+<div class="view" id="view-plan">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">7 天复习计划</div>
+    <div class="stat-card" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>每日任务完成情况</span><span id="planPct">0%</span></div>
+      <div class="progress-bar"><i id="planBar" style="width:0%"></i></div>
+    </div>
+    <div id="planMount"></div>
+  </div>
+</div>
+
+<!-- 速记专区 -->
+<div class="view" id="view-sprint">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">考前速记 · 高频易错 · 解题模板 · 公式大全</div>
+<div class="tabs" id="sprintTabs">
+  <button class="tab-btn active" data-tab="t1" type="button">考前速记</button>
+  <button class="tab-btn" data-tab="t2" type="button">高频易错</button>
+  <button class="tab-btn" data-tab="t3" type="button">解题模板</button>
+  <button class="tab-btn" data-tab="t4" type="button">公式大全</button>
+</div>
+
+<div class="tab-pane active" id="t1">
+  <ul class="sprint-list">
+    <li><b>行列式：</b>换行变号、提公因子、一行倍数加另一行不变。</li>
+    <li><b>展开：</b>A_ij=(−1)^(i+j)M_ij，先造零再展开。</li>
+    <li><b>克莱姆：</b>D≠0 时 x_j=D_j/D。</li>
+    <li><b>矩阵乘法：</b>前行乘后列，一般不可交换。</li>
+    <li><b>逆矩阵：</b>A⁻¹=A*/|A|，(AB)⁻¹=B⁻¹A⁻¹。</li>
+    <li><b>秩：</b>行阶梯非零行数；r(AB)≤min(r(A),r(B))。</li>
+    <li><b>解判定：</b>r(A)=r(增广) 有解，=n 唯一、<n 无穷。</li>
+    <li><b>基础解系：</b>含 n−r 个无关解；非齐次通解=特解+齐次通解。</li>
+    <li><b>特征值：</b>和=迹、积=行列式；可对角化需 n 个无关特征向量。</li>
+    <li><b>正定：</b>特征值全正或顺序主子式全正。</li>
+  </ul>
+</div>
+
+<div class="tab-pane" id="t2">
+  <div class="err-block">
+    <div class="eb-head">易错点 1 · 矩阵乘法交换</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>默认 AB=BA，或由 AB=0 推出 A=0/B=0。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>矩阵一般不可交换、消去律不成立；AB=0 不因子为零。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 2 · |kA| 的幂次</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把 |kA| 写成 k|A|。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>n 阶矩阵 |kA|=k^n|A|，每行提一个 k。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 3 · 二次型矩阵交叉项</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把交叉项系数原样放在矩阵对称位置。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>交叉项 x_i x_j 系数要平分，a_ij=a_ji=系数的一半。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 4 · 对角化与重根</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>只看特征值个数就判定可对角化。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>关键看线性无关特征向量是否有 n 个；重根要核对几何重数等于代数重数。</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane" id="t3">
+  <div class="tpl-block">
+    <h4>模板一 · 行列式计算</h4>
+    <ol class="tpl-steps">
+      <li>观察行列特点，用性质造零。</li>
+      <li>化成上三角或选定行展开。</li>
+      <li>三角法取主对角线乘积。</li>
+      <li>核对符号与公因子。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板二 · 求矩阵的秩与方程组解</h4>
+    <ol class="tpl-steps">
+      <li>对增广矩阵做初等行变换。</li>
+      <li>化行阶梯数非零行得秩。</li>
+      <li>比较 r(A) 与 r(增广) 判定解。</li>
+      <li>行最简形回代写通解。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板三 · 对角化</h4>
+    <ol class="tpl-steps">
+      <li>由 |A−λE|=0 求特征值。</li>
+      <li>对每个 λ 求无关特征向量。</li>
+      <li>判断无关向量是否够 n 个。</li>
+      <li>组成 P 与对角阵 Λ，使 P⁻¹AP=Λ。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="tab-pane" id="t4">
+  <table class="formula-tbl">
+    <thead><tr><th>公式</th><th>含义</th><th>条件</th></tr></thead>
+    <tbody>
+      <tr><td class="f-eq">A⁻¹ = A*/|A|</td><td>伴随矩阵求逆</td><td class="f-cond">|A|≠0</td></tr>
+      <tr><td class="f-eq">AA* = |A|E</td><td>伴随恒等式</td><td class="f-cond">方阵</td></tr>
+      <tr><td class="f-eq">r(AB) ≤ min(r(A),r(B))</td><td>乘积的秩</td><td class="f-cond">可相乘</td></tr>
+      <tr><td class="f-eq">|A−λE| = 0</td><td>特征方程</td><td class="f-cond">方阵</td></tr>
+      <tr><td class="f-eq">tr(A) = Σλ_i</td><td>迹与特征值</td><td class="f-cond">n 阶</td></tr>
+      <tr><td class="f-eq">f = x^T A x</td><td>二次型</td><td class="f-cond">A 实对称</td></tr>
+    </tbody>
+  </table>
+</div>
+  </div>
+</div>
+
+<!-- 章节学习 -->
+<div class="view" id="view-study">
+<main>
+<!-- ===== 章节学习：线性代数（扩充版） ===== -->
+<section class="chapter acc" id="ch1">
+  <div class="ch-head acc-head"><span class="ch-num">第一章</span><span class="ch-name">行列式</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.1 行列式的概念与性质</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>二阶、三阶与 n 阶行列式</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">二阶行列式 |a b;c d|=ad−bc；三阶可用对角线法则（沙路法）。n 阶行列式是所有取自不同行不同列 n 个元素乘积的代数和，每项符号由列标排列逆序数决定：D=Σ(−1)^τ a_{1p1}…a_{npn}。</p>
+            <ul class="key-list"><li>排列逆序数决定各项正负</li><li>对角线法则只适用于二、三阶</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>行列式的性质</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">行列式与转置行列式相等；互换两行（列）变号；某行（列）有公因子可提出；两行（列）成比例则为 0；某行元素可拆成两数之和则行列式可拆；某行倍数加到另一行，行列式不变。</p>
+            <div class="plain"><span class="p-t">大白话</span>性质是化简的工具箱：用“某行倍数加到另一行”把行列式化成上三角，主对角线乘积就是值。</div>
+            <table class="cmp"><tr><th>操作</th><th>行列式变化</th></tr><tr><td>转置</td><td>不变</td></tr><tr><td>互换两行</td><td>变号</td></tr><tr><td>提公因子</td><td>乘以该因子</td></tr><tr><td>一行倍数加到另一行</td><td>不变</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.2 展开、计算与克莱姆法则</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>余子式与按行（列）展开</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">余子式 M_ij 是划去第 i 行第 j 列后的行列式，代数余子式 A_ij=(−1)^{i+j}M_ij。行列式按行展开 D=Σ a_ij A_ij，且异行元素乘代数余子式之和为 0。</p>
+            <ul class="key-list"><li>先造零再展开可减少计算</li><li>代数余子式带正负号</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>行列式的常用计算方法</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">数字型常用化上（下）三角法或展开法；含字母型利用性质化简；范德蒙德行列式 ∏_{i<j}(x_j−x_i) 应记住结论。</p>
+            <ul class="key-list"><li>各行（列）之和相等时先把列加到首列</li><li>范德蒙德结论直接套用</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>克莱姆法则</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">n 个方程 n 个未知量且系数行列式 D≠0 时，方程组有唯一解 x_j=D_j/D，D_j 是把第 j 列换成常数列所得。D=0 时法则失效（无解或无穷多解）。</p>
+            <ul class="key-list"><li>只适用于方阵且 D≠0</li><li>齐次方程组 D≠0 只有零解，D=0 有非零解</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch2">
+  <div class="ch-head acc-head"><span class="ch-num">第二章</span><span class="ch-name">矩阵及其运算</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.1 矩阵的运算</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>矩阵概念与线性运算</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">矩阵是 m×n 数表，按行列数和元素特点分为零矩阵、单位矩阵、对角矩阵、三角矩阵、对称矩阵等。加法要求同型、对应元素相加；数乘为每个元素乘该数。</p>
+            <ul class="key-list"><li>同型矩阵才能相加</li><li>单位矩阵 E 主对角线为 1</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>矩阵乘法</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">A(m×s) 乘 B(s×n) 得 C(m×n)，c_ij=Σ a_ik b_kj。满足结合律、分配律，但一般不满足交换律（AB≠BA）和消去律；AB=0 不能推出 A=0 或 B=0。</p>
+            <div class="plain"><span class="p-t">大白话</span>矩阵乘法“前行乘后列”，最容易错的是想当然地交换次序；能不能相乘先看相邻维数是否相等。</div>
+            <ul class="key-list"><li>(AB)C=A(BC)</li><li>AE=EA=A</li><li>AB 的列数取决于 B、行数取决于 A</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>转置、方阵行列式与共轭</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">转置 (A^T) 行列互换，(AB)^T=B^T A^T；方阵有 |A|，且 |AB|=|A||B|、|kA|=k^n|A|；对称矩阵满足 A^T=A。</p>
+            <ul class="key-list"><li>|AB|=|A||B|</li><li>转置乘积要颠倒次序</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.2 逆矩阵与分块矩阵</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>逆矩阵的概念与性质</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">若 AB=BA=E，则 A 可逆且 B=A⁻¹。可逆充要条件是 |A|≠0（非奇异）。性质：(A⁻¹)⁻¹=A、(AB)⁻¹=B⁻¹A⁻¹、(A^T)⁻¹=(A⁻¹)^T、|A⁻¹|=1/|A|。</p>
+            <ul class="key-list"><li>逆矩阵唯一</li><li>逆的乘积次序颠倒</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>伴随矩阵与求逆</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">伴随矩阵 A* 是代数余子式矩阵的转置，满足 AA*=A*A=|A|E；求逆公式 A⁻¹=A*/|A|（|A|≠0）。也可用初等行变换 (A|E)→(E|A⁻¹) 求逆。</p>
+            <ul class="key-list"><li>伴随是代数余子式“按行求、按列放”</li><li>公式法适合低阶、行变换适合高阶</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>分块矩阵</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">把矩阵分块后按块进行运算，规则与普通矩阵类似；分块对角矩阵的行列式为各块行列式之积，逆为各块逆组成的分块对角阵。</p>
+            <ul class="key-list"><li>分块要使块运算维数相容</li><li>对角块求逆最简便</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch3">
+  <div class="ch-head acc-head"><span class="ch-num">第三章</span><span class="ch-name">初等变换与线性方程组</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.1 初等变换与矩阵的秩</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>初等变换与初等矩阵</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">初等变换包括换行、某行乘非零常数、某行倍数加到另一行；初等矩阵是对单位矩阵做一次初等变换所得。对 A 做一次初等行变换等价于左乘相应初等矩阵；可逆矩阵可表示为若干初等矩阵乘积。</p>
+            <ul class="key-list"><li>初等变换不改变矩阵的秩</li><li>行变换对应左乘、列变换对应右乘</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>矩阵的秩</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">秩 r(A) 是矩阵中最高阶非零子式的阶数，等于行（列）阶梯形中非零行（列）数。性质：r(A)=r(A^T)、r(AB)≤min(r(A),r(B))、r(A+B)≤r(A)+r(B)。</p>
+            <div class="plain"><span class="p-t">大白话</span>求秩就把矩阵化成行阶梯，数有几个非零行；秩是贯穿方程组、相关性、特征值的核心量。</div>
+            <ul class="key-list"><li>满秩方阵即可逆</li><li>初等变换求秩最常用</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.2 线性方程组的解</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>线性方程组解的判定</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">n 元方程组 Ax=b：r(A)=r(A|b)=n 唯一解；r(A)=r(A|b)<n 无穷多解；r(A)≠r(A|b) 无解。齐次 Ax=0 必有零解，r(A)<n 时有非零解。</p>
+            <table class="cmp"><tr><th>秩的关系</th><th>Ax=b</th><th>Ax=0</th></tr><tr><td>r(A)=r(增广)=n</td><td>唯一解</td><td>只有零解</td></tr><tr><td>r(A)=r(增广)<n</td><td>无穷多解</td><td>有非零解</td></tr><tr><td>r(A)≠r(增广)</td><td>无解</td><td>—</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>高斯消元法</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">对增广矩阵做初等行变换化为行阶梯（行最简）形，读出主元变量与自由变量，回代得到通解；行变换不改变方程组的解集。</p>
+            <ul class="key-list"><li>自由变量个数 = n−r(A)</li><li>行最简形可直接读出解</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch4">
+  <div class="ch-head acc-head"><span class="ch-num">第四章</span><span class="ch-name">向量组的线性相关性</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.1 线性组合与线性相关</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>向量的线性组合与表示</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">向量 b 能由向量组 a1,…,am 线性表示等价于 Ax=b 有解，即 r(A)=r(A|b)；表示法唯一与否取决于秩是否等于向量个数。</p>
+            <ul class="key-list"><li>能否表示看秩是否相等</li><li>表示系数即方程组的解</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>线性相关与线性无关</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">存在不全为零的数使 k1a1+…+kmam=0 则线性相关，否则线性无关。判定：相关等价于齐次方程组有非零解、r(A)<m；无关等价于只有零解、r(A)=m。</p>
+            <div class="plain"><span class="p-t">大白话</span>线性相关就是“有人能被别人凑出来”；无关就是谁也离不开谁、凑不出零。</div>
+            <ul class="key-list"><li>含零向量的向量组必相关</li><li>向量个数大于维数必相关</li><li>单个非零向量无关</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>相关性的常用结论</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">部分相关则整体相关、整体无关则部分无关；无关组加分量仍无关、相关组减分量仍相关；n+1 个 n 维向量必相关。</p>
+            <ul class="key-list"><li>向量组线性相关的几何直观：共线、共面</li><li>增减向量与分量的方向要分清</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.2 极大无关组与向量组的秩</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>极大线性无关组</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">极大无关组是向量组中线性无关、且加入任一其余向量就相关的部分组；其所含向量个数即向量组的秩，等于对应矩阵的秩。</p>
+            <ul class="key-list"><li>极大无关组不唯一但个数相同</li><li>初等行变换可同时求极大无关组</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>求极大无关组并用其表示其余向量</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">把向量按列排成矩阵做初等行变换化为行最简形，主元所在列对应极大无关组，其余列的系数即该向量用无关组表示的系数。</p>
+            <ul class="key-list"><li>行变换保持列之间的线性关系</li><li>行最简形列系数直接读取</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch5">
+  <div class="ch-head acc-head"><span class="ch-num">第五章</span><span class="ch-name">向量空间与解的结构</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.1 向量空间</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>向量空间、基与维数</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">对加法和数乘封闭的向量集合称向量空间；基是空间的极大无关组，基所含向量个数即维数；向量在基下的坐标由线性表示系数确定。</p>
+            <ul class="key-list"><li>R^n 的维数为 n</li><li>基变换由过渡矩阵联系</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>基变换与坐标变换</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">新基 = 旧基 × 过渡矩阵 P；坐标变换公式 y=P⁻¹x（旧坐标 x、新坐标 y）。</p>
+            <ul class="key-list"><li>过渡矩阵可逆</li><li>坐标变换与基变换方向相反</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.2 线性方程组解的结构</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>齐次方程组的基础解系</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">Ax=0 的解集构成解空间，其基称基础解系，含 n−r(A) 个线性无关解向量；通解为基础解系的任意线性组合。</p>
+            <ul class="key-list"><li>基础解系向量个数 = n−r</li><li>自由变量依次取单位向量求基础解系</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>非齐次方程组的通解</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">Ax=b 的通解 = 对应齐次方程的通解 + 一个特解：x=η*+k1ξ1+…+k_{n−r}ξ_{n−r}。</p>
+            <div class="plain"><span class="p-t">大白话</span>非齐次解像“特解当锚点、齐次解当方向”，所有解都在一个特解加上整个解空间上。</div>
+            <ul class="key-list"><li>两解之差是齐次方程的解</li><li>先求特解再补齐次通解</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch6">
+  <div class="ch-head acc-head"><span class="ch-num">第六章</span><span class="ch-name">特征值与特征向量</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.1 特征值与特征向量</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>特征值、特征向量的概念与计算</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">若 Ax=λx（x≠0），则 λ 为特征值、x 为特征向量。由特征方程 |A−λE|=0 求 λ，再解 (A−λE)x=0 求特征向量。</p>
+            <ul class="key-list"><li>特征多项式次数等于阶数</li><li>每个特征值对应一个特征子空间</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>特征值的性质</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">所有特征值之和等于迹 tr(A)、之积等于行列式 |A|；A、A^T 特征值相同；A 可逆时 A⁻¹ 特征值为 1/λ；A+kE 特征值为 λ+k。</p>
+            <table class="cmp"><tr><th>矩阵</th><th>特征值</th></tr><tr><td>A</td><td>λ</td></tr><tr><td>A⁻¹</td><td>1/λ</td></tr><tr><td>A+kE</td><td>λ+k</td></tr><tr><td>A^n</td><td>λ^n</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.2 相似矩阵与对角化</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>相似矩阵及其性质</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">若 P⁻¹AP=B 则 A 与 B 相似；相似矩阵有相同行列式、迹、秩、特征值和特征多项式。</p>
+            <ul class="key-list"><li>相似是等价关系</li><li>相似保持特征值不变</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>矩阵可对角化的条件</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">n 阶矩阵可对角化充要条件是有 n 个线性无关特征向量；充分条件是有 n 个互异特征值。对角化时 P 由特征向量组成、对角阵为对应特征值。</p>
+            <div class="plain"><span class="p-t">大白话</span>能不能对角化，数线性无关特征向量够不够 n 个；重特征值要看它能否凑足对应个数的无关向量。</div>
+            <ul class="key-list"><li>P 的列与对角阵 λ 顺序对应</li><li>重根时几何重数要等于代数重数</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>实对称矩阵的对角化</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">实对称矩阵特征值全为实数、不同特征值特征向量正交，必可用正交矩阵对角化：Q^T AQ=Λ，Q 为正交矩阵。</p>
+            <ul class="key-list"><li>正交矩阵 Q^T=Q⁻¹</li><li>重根内特征向量需 Schmidt 正交化</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch7">
+  <div class="ch-head acc-head"><span class="ch-num">第七章</span><span class="ch-name">二次型</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.1 二次型及其标准形</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>二次型与矩阵表示</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">二次型 f=x^T A x，其中 A 为实对称矩阵（唯一），矩阵的秩即二次型的秩；系数 a_ii 为平方项系数、a_ij 为交叉项系数的一半。</p>
+            <ul class="key-list"><li>交叉项系数要平分到 A 的对称位置</li><li>写矩阵时注意 1/2</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>化二次型为标准形</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">通过正交变换 x=Qy 可化标准形 f=λ1y1²+…+λnyn²（系数即特征值）；配方法通过逐步配方得到标准形，规范形进一步把系数化为 ±1。</p>
+            <ul class="key-list"><li>正交变换保持长度、形状不变</li><li>标准形系数随方法不同而变，正负个数不变</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.2 正定二次型</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>惯性定理与正负定概念</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">惯性定理：二次型经可逆变换化标准形，正、负惯性指数（正负系数个数）不变。正定（恒正）、负定、半正定等按取值符号分类。</p>
+            <ul class="key-list"><li>正惯性指数 + 负惯性指数 = 秩</li><li>规范形由惯性指数唯一确定</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>正定的判别</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">A 正定的充要条件：特征值全大于 0，或各阶顺序主子式全大于 0，或正惯性指数为 n。正定矩阵行列式为正、主对角线元素为正。</p>
+            <div class="plain"><span class="p-t">大白话</span>判正定两条路最常用：算特征值是否全正，或用顺序主子式（左上角各阶行列式）是否全正。</div>
+            <ul class="key-list"><li>顺序主子式 Δ_k>0（k=1…n）</li><li>负定判奇数阶主子式为负、偶数阶为正</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+</main>
+</div>
+
+<script>
+var COURSE={"key": "linalg", "name": "线性代数", "brand": "线代", "intro": "以高校工科《线性代数》课程为蓝本，覆盖行列式、矩阵运算与逆矩阵、初等变换与秩、线性方程组、向量组线性相关性、向量空间、特征值与特征向量、相似对角化及二次型。按“理解概念 → 熟练运算 → 掌握判定 → 综合应用”的路径，把抽象的矩阵与向量理论转化为解题与应考能力。", "theme": {"--primary": "#6d28d9", "--primary-d": "#5b21b6", "--cyan": "#7c3aed", "--cyan-l": "#c4b5fd"}, "examCount": 20, "examMinutes": 40, "chapters": [{"id": 1, "name": "行列式"}, {"id": 2, "name": "矩阵及其运算"}, {"id": 3, "name": "初等变换与线性方程组"}, {"id": 4, "name": "向量组的线性相关性"}, {"id": 5, "name": "向量空间与解的结构"}, {"id": 6, "name": "特征值与特征向量"}, {"id": 7, "name": "二次型"}], "plan": [{"day": "第 1 天 · 行列式", "tasks": ["掌握行列式性质", "会按行展开与化三角计算", "掌握克莱姆法则", "完成第 1 章自测"]}, {"day": "第 2 天 · 矩阵", "tasks": ["掌握矩阵乘法", "理解逆矩阵与伴随矩阵", "了解分块矩阵", "完成第 2 章练习"]}, {"day": "第 3 天 · 初等变换与秩", "tasks": ["熟练初等行变换", "会求矩阵的秩", "掌握方程组解的判定", "完成第 3 章练习"]}, {"day": "第 4 天 · 线性相关性", "tasks": ["理解线性组合与表示", "掌握相关无关判定", "会求极大无关组", "完成第 4 章练习"]}, {"day": "第 5 天 · 解的结构", "tasks": ["理解基与维数", "掌握基础解系", "会写非齐次通解", "完成第 5 章练习"]}, {"day": "第 6 天 · 特征值", "tasks": ["会求特征值特征向量", "掌握相似对角化", "理解实对称矩阵", "完成第 6 章练习"]}, {"day": "第 7 天 · 二次型冲刺", "tasks": ["掌握二次型矩阵", "会化标准形", "掌握正定判定", "完成模拟考试并回顾错题"]}]};
+
+var BANK_FULL = [{"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "二阶行列式", "q": "二阶行列式 |a b;c d| 等于？", "opts": ["ad−bc", "ab−cd", "ac−bd", "ad+bc"], "a": 0, "exp": "主对角减副对角。", "id": 1}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "逆序数", "q": "n 阶行列式各项符号由什么决定？", "opts": ["列标排列逆序数", "元素大小", "行号之和", "随机"], "a": 0, "exp": "(−1)^τ。", "id": 2}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "行列式性质", "q": "互换行列式两行，行列式？", "opts": ["变号", "不变", "变零", "加倍"], "a": 0, "exp": "换行变号。", "id": 3}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "行列式性质", "q": "某行倍数加到另一行，行列式？", "opts": ["不变", "变号", "变零", "加倍"], "a": 0, "exp": "倍加不变。", "id": 4}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "行列式性质", "q": "两行元素成比例时行列式为？", "opts": ["0", "1", "−1", "比例值"], "a": 0, "exp": "成比例为零。", "id": 5}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "代数余子式", "q": "代数余子式 A_ij=(−1)^(i+j)×？", "opts": ["M_ij", "D", "a_ij", "零"], "a": 0, "exp": "乘余子式。", "id": 6}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "按行展开", "q": "行列式按行展开 D=Σ a_ij×？", "opts": ["A_ij", "M_ij", "1", "0"], "a": 0, "exp": "乘代数余子式。", "id": 7}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "范德蒙德", "q": "范德蒙德行列式的值是各差的？", "opts": ["连乘积", "和", "平方和", "零"], "a": 0, "exp": "∏(x_j−x_i)。", "id": 8}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "克莱姆", "q": "克莱姆法则要求系数行列式 D？", "opts": ["不等于 0", "等于 0", "任意", "为负"], "a": 0, "exp": "D≠0 唯一解。", "id": 9}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "齐次", "q": "n 元齐次方程组系数行列式 D≠0 时？", "opts": ["只有零解", "有非零解", "无解", "无穷解"], "a": 0, "exp": "D≠0 只有零解。", "id": 10}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "行列式与它的转置行列式相等。", "opts": ["正确", "错误"], "a": 0, "exp": "转置不变。", "id": 11}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "对角线法则可用于任意 n 阶行列式。", "opts": ["正确", "错误"], "a": 1, "exp": "只适用二、三阶。", "id": 12}, {"ch": 2, "type": "single", "lv": 1, "hot": 0, "kp": "矩阵", "q": "矩阵本质上是一个？", "opts": ["数表", "数", "向量", "方程"], "a": 0, "exp": "矩阵是 m×n 数表。", "id": 13}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "A(m×s) 乘 B(s×n) 结果是几行几列？", "opts": ["m×n", "s×s", "n×m", "m×s"], "a": 0, "exp": "结果 m×n。", "id": 14}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "矩阵元素 c_ij 等于？", "opts": ["Σ a_ik b_kj", "a_ij b_ij", "a_ij+b_ij", "a_ij/b_ij"], "a": 0, "exp": "前行乘后列求和。", "id": 15}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "运算律", "q": "矩阵乘法一般不满足？", "opts": ["交换律", "结合律", "分配律", "单位律"], "a": 0, "exp": "AB≠BA。", "id": 16}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "零积", "q": "AB=0 时下列正确的是？", "opts": ["不能推出 A=0 或 B=0", "必有 A=0", "必有 B=0", "A、B 都为零"], "a": 0, "exp": "消去律不成立。", "id": 17}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "转置", "q": "(AB)^T 等于？", "opts": ["B^T A^T", "A^T B^T", "AB", "A^T"], "a": 0, "exp": "转置颠倒次序。", "id": 18}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "方阵行列式", "q": "|AB| 等于？", "opts": ["|A||B|", "|A|+|B|", "|A|−|B|", "0"], "a": 0, "exp": "行列式乘积。", "id": 19}, {"ch": 2, "type": "single", "lv": 3, "hot": 0, "kp": "数乘行列式", "q": "n 阶方阵 |kA| 等于？", "opts": ["k^n|A|", "k|A|", "|A|", "k²|A|"], "a": 0, "exp": "每行提 k。", "id": 20}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "逆矩阵", "q": "A 可逆的充要条件是？", "opts": ["|A|≠0", "|A|=0", "A 为零矩阵", "任意"], "a": 0, "exp": "非奇异。", "id": 21}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "逆矩阵", "q": "(AB)⁻¹ 等于？", "opts": ["B⁻¹A⁻¹", "A⁻¹B⁻¹", "AB", "A⁻¹"], "a": 0, "exp": "逆颠倒。", "id": 22}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "伴随", "q": "伴随矩阵满足 AA*=？", "opts": ["|A|E", "E", "0", "A"], "a": 0, "exp": "AA*=|A|E。", "id": 23}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "求逆", "q": "公式 A⁻¹=A*/？", "opts": ["|A|", "E", "1", "0"], "a": 0, "exp": "除以行列式。", "id": 24}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "逆矩阵如果存在则唯一。", "opts": ["正确", "错误"], "a": 0, "exp": "逆唯一。", "id": 25}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "对称矩阵满足 A^T=A。", "opts": ["正确", "错误"], "a": 0, "exp": "对称定义。", "id": 26}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "初等变换", "q": "下列不属于初等行变换的是？", "opts": ["对矩阵求行列式", "换行", "某行乘非零数", "行倍加"], "a": 0, "exp": "求行列式不是初等变换。", "id": 27}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "初等矩阵", "q": "对 A 做一次初等行变换等价于？", "opts": ["左乘初等矩阵", "右乘", "加 E", "转置"], "a": 0, "exp": "左乘。", "id": 28}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "秩", "q": "矩阵的秩等于行阶梯形中什么的个数？", "opts": ["非零行", "零行", "列", "元素"], "a": 0, "exp": "非零行数。", "id": 29}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "秩的性质", "q": "r(AB) 与 r(A)、r(B) 的关系是？", "opts": ["≤min(r(A),r(B))", "等于两者之和", "大于两者", "无关"], "a": 0, "exp": "乘积秩不超最小。", "id": 30}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "满秩", "q": "满秩方阵一定？", "opts": ["可逆", "奇异", "为零", "行列式为零"], "a": 0, "exp": "满秩即可逆。", "id": 31}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "解判定", "q": "Ax=b 有解的条件是 r(A) 与 r(增广)？", "opts": ["相等", "不等", "前者大", "后者大"], "a": 0, "exp": "秩相等有解。", "id": 32}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "解判定", "q": "r(A)=r(增广)=n 时 Ax=b？", "opts": ["唯一解", "无穷解", "无解", "零解"], "a": 0, "exp": "等于 n 唯一。", "id": 33}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "齐次", "q": "Ax=0 有非零解条件是 r(A)？", "opts": ["小于 n", "等于 n", "大于 n", "任意"], "a": 0, "exp": "r<n 非零。", "id": 34}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "消元", "q": "高斯消元法对什么做行变换？", "opts": ["增广矩阵", "行列式", "向量", "系数"], "a": 0, "exp": "增广矩阵。", "id": 35}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "初等变换不改变矩阵的秩。", "opts": ["正确", "错误"], "a": 0, "exp": "秩不变。", "id": 36}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "线性表示", "q": "b 能由 A 的列向量表示等价于 Ax=b？", "opts": ["有解", "无解", "只有零解", "必无解"], "a": 0, "exp": "看秩相等。", "id": 37}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "线性相关", "q": "存在不全为零的系数使线性组合为零称？", "opts": ["线性相关", "线性无关", "正交", "等价"], "a": 0, "exp": "相关定义。", "id": 38}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "线性无关", "q": "k1a1+…+kmam=0 只有零解称？", "opts": ["线性无关", "线性相关", "共线", "可逆"], "a": 0, "exp": "无关定义。", "id": 39}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "判定", "q": "m 个向量组成矩阵秩 r<m 时？", "opts": ["线性相关", "线性无关", "正交", "满秩"], "a": 0, "exp": "r<m 相关。", "id": 40}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "结论", "q": "含零向量的向量组一定？", "opts": ["线性相关", "线性无关", "正交", "满秩"], "a": 0, "exp": "含零必相关。", "id": 41}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "结论", "q": "n+1 个 n 维向量一定？", "opts": ["线性相关", "线性无关", "正交", "等价"], "a": 0, "exp": "个数超维数相关。", "id": 42}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "极大无关组", "q": "极大无关组所含向量个数是？", "opts": ["向量组的秩", "维数", "向量个数加一", "零"], "a": 0, "exp": "即秩。", "id": 43}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "整体无关则部分无关。", "opts": ["正确", "错误"], "a": 0, "exp": "部分相关则整体相关。", "id": 44}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "向量空间", "q": "对加法和数乘封闭的向量集合称？", "opts": ["向量空间", "行列式", "方程组", "矩阵"], "a": 0, "exp": "向量空间。", "id": 45}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "基维数", "q": "向量空间基所含向量个数称？", "opts": ["维数", "秩加一", "行列式", "零"], "a": 0, "exp": "维数。", "id": 46}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "过渡矩阵", "q": "新基等于旧基乘以？", "opts": ["过渡矩阵 P", "逆矩阵", "零矩阵", "行列式"], "a": 0, "exp": "过渡矩阵。", "id": 47}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "基础解系", "q": "Ax=0 基础解系含向量个数为？", "opts": ["n−r(A)", "n", "r(A)", "n+r"], "a": 0, "exp": "n−r。", "id": 48}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "非齐次通解", "q": "Ax=b 通解等于特解加？", "opts": ["齐次通解", "零向量", "行列式", "单位向量"], "a": 0, "exp": "特解+齐次通解。", "id": 49}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "解的差", "q": "Ax=b 两个解之差是什么的解？", "opts": ["对应齐次方程", "原非齐次", "零矩阵", "无解"], "a": 0, "exp": "差为齐次解。", "id": 50}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "满足 Ax=λx（x≠0）的 λ 称？", "opts": ["特征值", "行列式", "秩", "迹"], "a": 0, "exp": "特征值。", "id": 51}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征方程", "q": "求特征值解方程 |A−λE|=？", "opts": ["0", "1", "−1", "E"], "a": 0, "exp": "特征方程。", "id": 52}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "迹", "q": "所有特征值之和等于矩阵的？", "opts": ["迹 tr(A)", "行列式", "秩", "范数"], "a": 0, "exp": "和=迹。", "id": 53}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "行列式", "q": "所有特征值之积等于？", "opts": ["|A|", "tr(A)", "r(A)", "0"], "a": 0, "exp": "积=行列式。", "id": 54}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "相似", "q": "P⁻¹AP=B 称 A 与 B？", "opts": ["相似", "相等", "正交", "互逆"], "a": 0, "exp": "相似。", "id": 55}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "对角化", "q": "n 阶矩阵可对角化需 n 个什么？", "opts": ["线性无关特征向量", "零向量", "相同特征值", "行列式"], "a": 0, "exp": "n 个无关向量。", "id": 56}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "实对称", "q": "实对称矩阵不同特征值的特征向量？", "opts": ["正交", "平行", "相等", "共线"], "a": 0, "exp": "特征向量正交。", "id": 57}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "实对称矩阵一定可以正交对角化。", "opts": ["正确", "错误"], "a": 0, "exp": "实对称必可。", "id": 58}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "二次型", "q": "二次型的矩阵 A 一定是？", "opts": ["实对称矩阵", "对角矩阵", "零矩阵", "单位矩阵"], "a": 0, "exp": "实对称。", "id": 59}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "标准形", "q": "正交变换化标准形的系数是？", "opts": ["特征值", "均为 1", "均为 0", "任意"], "a": 0, "exp": "系数为特征值。", "id": 60}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "惯性定理", "q": "可逆变换下保持不变的是？", "opts": ["正负惯性指数", "标准形系数", "行列式", "秩加一"], "a": 0, "exp": "惯性指数不变。", "id": 61}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "正定", "q": "特征值全大于 0 的矩阵是？", "opts": ["正定矩阵", "负定矩阵", "零矩阵", "奇异矩阵"], "a": 0, "exp": "正定。", "id": 62}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "正定判别", "q": "各阶顺序主子式全大于 0 则矩阵？", "opts": ["正定", "负定", "奇异", "零"], "a": 0, "exp": "主子式全正。", "id": 63}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "正定矩阵的行列式为正。", "opts": ["正确", "错误"], "a": 0, "exp": "正定行列式正。", "id": 64}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |4 -2;0 5| 的值为？", "opts": ["19", "22", "18", "21", "20"], "a": 4, "exp": "ad−bc=20。", "id": 65}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-3 4;2 5| 的值为？", "opts": ["-22", "-21", "-23", "-25", "-24"], "a": 2, "exp": "ad−bc=-23。", "id": 66}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-3 0;4 3| 的值为？", "opts": ["-11", "-7", "-10", "-9", "-8"], "a": 3, "exp": "ad−bc=-9。", "id": 67}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |3 -2;3 -2| 的值为？", "opts": ["2", "1", "0", "-2", "-1"], "a": 2, "exp": "ad−bc=0。", "id": 68}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |4 -2;-2 1| 的值为？", "opts": ["2", "1", "-2", "0", "-1"], "a": 3, "exp": "ad−bc=0。", "id": 69}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-2 3;1 2| 的值为？", "opts": ["-5", "-8", "-6", "-9", "-7"], "a": 4, "exp": "ad−bc=-7。", "id": 70}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-1 3;-4 -2| 的值为？", "opts": ["12", "13", "16", "14", "15"], "a": 3, "exp": "ad−bc=14。", "id": 71}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |4 0;-1 -2| 的值为？", "opts": ["-9", "-7", "-6", "-8", "-10"], "a": 3, "exp": "ad−bc=-8。", "id": 72}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |0 -2;4 5| 的值为？", "opts": ["7", "6", "9", "8", "10"], "a": 3, "exp": "ad−bc=8。", "id": 73}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |4 -3;-3 0| 的值为？", "opts": ["-11", "-9", "-7", "-8", "-10"], "a": 1, "exp": "ad−bc=-9。", "id": 74}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |0 5;3 -4| 的值为？", "opts": ["-16", "-15", "-14", "-13", "-17"], "a": 1, "exp": "ad−bc=-15。", "id": 75}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-2 2;0 1| 的值为？", "opts": ["-1", "0", "-2", "-3", "-4"], "a": 2, "exp": "ad−bc=-2。", "id": 76}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-4 0;2 -4| 的值为？", "opts": ["15", "14", "16", "17", "18"], "a": 2, "exp": "ad−bc=16。", "id": 77}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |2 1;-1 0| 的值为？", "opts": ["0", "2", "3", "-1", "1"], "a": 4, "exp": "ad−bc=1。", "id": 78}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-2 -1;-3 4| 的值为？", "opts": ["-13", "-9", "-11", "-10", "-12"], "a": 2, "exp": "ad−bc=-11。", "id": 79}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |0 0;5 -3| 的值为？", "opts": ["-1", "1", "0", "2", "-2"], "a": 2, "exp": "ad−bc=0。", "id": 80}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |5 4;3 2| 的值为？", "opts": ["-1", "0", "-3", "-4", "-2"], "a": 4, "exp": "ad−bc=-2。", "id": 81}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |1 -3;-1 3| 的值为？", "opts": ["2", "-1", "1", "-2", "0"], "a": 4, "exp": "ad−bc=0。", "id": 82}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |0 4;-3 2| 的值为？", "opts": ["12", "14", "10", "11", "13"], "a": 0, "exp": "ad−bc=12。", "id": 83}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-3 2;2 0| 的值为？", "opts": ["-6", "-4", "-2", "-3", "-5"], "a": 1, "exp": "ad−bc=-4。", "id": 84}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-4 2;-4 1| 的值为？", "opts": ["2", "4", "3", "5", "6"], "a": 1, "exp": "ad−bc=4。", "id": 85}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |4 -1;5 -4| 的值为？", "opts": ["-11", "-10", "-12", "-13", "-9"], "a": 0, "exp": "ad−bc=-11。", "id": 86}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |0 -1;5 -4| 的值为？", "opts": ["3", "7", "4", "6", "5"], "a": 4, "exp": "ad−bc=5。", "id": 87}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-2 5;2 -3| 的值为？", "opts": ["-4", "-6", "-3", "-5", "-2"], "a": 0, "exp": "ad−bc=-4。", "id": 88}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-2 2;-1 0| 的值为？", "opts": ["4", "3", "2", "1", "0"], "a": 2, "exp": "ad−bc=2。", "id": 89}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |1 -4;-2 2| 的值为？", "opts": ["-5", "-7", "-4", "-6", "-8"], "a": 3, "exp": "ad−bc=-6。", "id": 90}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |2 -4;5 -3| 的值为？", "opts": ["14", "16", "13", "12", "15"], "a": 0, "exp": "ad−bc=14。", "id": 91}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |0 -4;4 -1| 的值为？", "opts": ["17", "16", "15", "14", "18"], "a": 1, "exp": "ad−bc=16。", "id": 92}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |3 4;4 5| 的值为？", "opts": ["-1", "-3", "-2", "1", "0"], "a": 0, "exp": "ad−bc=-1。", "id": 93}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-3 5;5 5| 的值为？", "opts": ["-42", "-39", "-38", "-40", "-41"], "a": 3, "exp": "ad−bc=-40。", "id": 94}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-2 -2;3 -1| 的值为？", "opts": ["6", "8", "9", "10", "7"], "a": 1, "exp": "ad−bc=8。", "id": 95}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-1 0;0 -4| 的值为？", "opts": ["2", "4", "5", "6", "3"], "a": 1, "exp": "ad−bc=4。", "id": 96}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-4 3;4 -1| 的值为？", "opts": ["-9", "-8", "-10", "-7", "-6"], "a": 1, "exp": "ad−bc=-8。", "id": 97}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |4 1;-2 2| 的值为？", "opts": ["11", "12", "9", "10", "8"], "a": 3, "exp": "ad−bc=10。", "id": 98}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |2 2;2 -2| 的值为？", "opts": ["-8", "-6", "-9", "-7", "-10"], "a": 0, "exp": "ad−bc=-8。", "id": 99}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-2 0;4 -3| 的值为？", "opts": ["8", "5", "4", "6", "7"], "a": 3, "exp": "ad−bc=6。", "id": 100}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-1 3;-4 -1| 的值为？", "opts": ["15", "11", "12", "13", "14"], "a": 3, "exp": "ad−bc=13。", "id": 101}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |2 4;0 3| 的值为？", "opts": ["4", "7", "5", "8", "6"], "a": 4, "exp": "ad−bc=6。", "id": 102}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |3 0;1 3| 的值为？", "opts": ["9", "7", "11", "8", "10"], "a": 0, "exp": "ad−bc=9。", "id": 103}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "二阶行列式", "q": "行列式 |-1 5;-2 -1| 的值为？", "opts": ["12", "11", "13", "10", "9"], "a": 1, "exp": "ad−bc=11。", "id": 104}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[3, 1], [-3, -3]]、B=[[3, 2], [1, -2]]，为？", "opts": ["12", "9", "10", "11"], "a": 2, "exp": "c11=a11b11+a12b21=10。", "id": 105}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-3, 3], [-1, 1]]、B=[[-1, 3], [2, 0]]，为？", "opts": ["11", "8", "10", "9"], "a": 3, "exp": "c11=a11b11+a12b21=9。", "id": 106}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-3, 2], [-1, 1]]、B=[[-2, -1], [0, 2]]，为？", "opts": ["8", "5", "7", "6"], "a": 3, "exp": "c11=a11b11+a12b21=6。", "id": 107}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[0, 3], [0, 0]]、B=[[-2, 0], [2, -3]]，为？", "opts": ["8", "5", "7", "6"], "a": 3, "exp": "c11=a11b11+a12b21=6。", "id": 108}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, -3], [1, 2]]、B=[[2, -3], [0, -2]]，为？", "opts": ["2", "1", "3", "4"], "a": 0, "exp": "c11=a11b11+a12b21=2。", "id": 109}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, -2], [-1, -2]]、B=[[0, -1], [-3, -1]]，为？", "opts": ["7", "5", "6", "8"], "a": 2, "exp": "c11=a11b11+a12b21=6。", "id": 110}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, 0], [2, 1]]、B=[[0, 3], [3, -3]]，为？", "opts": ["-1", "2", "0", "1"], "a": 2, "exp": "c11=a11b11+a12b21=0。", "id": 111}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-2, 1], [3, 1]]、B=[[0, -1], [3, 2]]，为？", "opts": ["2", "5", "4", "3"], "a": 3, "exp": "c11=a11b11+a12b21=3。", "id": 112}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-1, 1], [1, 0]]、B=[[-2, -1], [-1, -3]]，为？", "opts": ["1", "0", "2", "3"], "a": 0, "exp": "c11=a11b11+a12b21=1。", "id": 113}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-2, -3], [-2, -1]]、B=[[2, 0], [-2, 0]]，为？", "opts": ["1", "4", "3", "2"], "a": 3, "exp": "c11=a11b11+a12b21=2。", "id": 114}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, 3], [-1, 3]]、B=[[-3, -1], [2, -3]]，为？", "opts": ["4", "2", "5", "3"], "a": 3, "exp": "c11=a11b11+a12b21=3。", "id": 115}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-1, -3], [-1, -1]]、B=[[-2, 3], [-3, 3]]，为？", "opts": ["10", "13", "12", "11"], "a": 3, "exp": "c11=a11b11+a12b21=11。", "id": 116}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-1, 2], [-1, -3]]、B=[[1, 1], [0, -1]]，为？", "opts": ["-1", "-2", "0", "1"], "a": 0, "exp": "c11=a11b11+a12b21=-1。", "id": 117}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-2, 0], [2, 0]]、B=[[2, 1], [1, 3]]，为？", "opts": ["-5", "-2", "-3", "-4"], "a": 3, "exp": "c11=a11b11+a12b21=-4。", "id": 118}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-1, 3], [2, 1]]、B=[[-2, -1], [3, 0]]，为？", "opts": ["13", "12", "11", "10"], "a": 2, "exp": "c11=a11b11+a12b21=11。", "id": 119}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[0, 1], [-2, -1]]、B=[[-2, 3], [1, 1]]，为？", "opts": ["2", "3", "0", "1"], "a": 3, "exp": "c11=a11b11+a12b21=1。", "id": 120}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[0, 3], [0, 0]]、B=[[2, 2], [1, -1]]，为？", "opts": ["4", "3", "5", "2"], "a": 1, "exp": "c11=a11b11+a12b21=3。", "id": 121}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[3, -2], [1, 2]]、B=[[-1, -1], [-2, 1]]，为？", "opts": ["3", "1", "2", "0"], "a": 1, "exp": "c11=a11b11+a12b21=1。", "id": 122}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, 3], [0, -2]]、B=[[3, -3], [-2, 0]]，为？", "opts": ["-1", "-4", "-3", "-2"], "a": 2, "exp": "c11=a11b11+a12b21=-3。", "id": 123}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[3, 3], [-1, -1]]、B=[[2, 3], [1, 1]]，为？", "opts": ["9", "8", "10", "11"], "a": 0, "exp": "c11=a11b11+a12b21=9。", "id": 124}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[3, -2], [-1, 2]]、B=[[2, 1], [-1, -2]]，为？", "opts": ["8", "9", "10", "7"], "a": 0, "exp": "c11=a11b11+a12b21=8。", "id": 125}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[0, 0], [-2, -3]]、B=[[-2, 3], [-2, -3]]，为？", "opts": ["-1", "2", "0", "1"], "a": 2, "exp": "c11=a11b11+a12b21=0。", "id": 126}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, -2], [-3, 1]]、B=[[0, 3], [-1, 1]]，为？", "opts": ["4", "2", "3", "1"], "a": 1, "exp": "c11=a11b11+a12b21=2。", "id": 127}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, -1], [-2, 1]]、B=[[-1, -2], [0, -1]]，为？", "opts": ["-1", "-2", "0", "1"], "a": 0, "exp": "c11=a11b11+a12b21=-1。", "id": 128}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, 1], [1, 2]]、B=[[0, 0], [1, -1]]，为？", "opts": ["3", "0", "1", "2"], "a": 2, "exp": "c11=a11b11+a12b21=1。", "id": 129}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[0, 2], [3, 0]]、B=[[0, -1], [-3, 1]]，为？", "opts": ["-7", "-5", "-6", "-4"], "a": 2, "exp": "c11=a11b11+a12b21=-6。", "id": 130}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[2, 1], [0, 2]]、B=[[-1, -3], [-3, -2]]，为？", "opts": ["-4", "-5", "-3", "-6"], "a": 1, "exp": "c11=a11b11+a12b21=-5。", "id": 131}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-1, 2], [2, -3]]、B=[[2, 2], [3, 3]]，为？", "opts": ["3", "6", "4", "5"], "a": 2, "exp": "c11=a11b11+a12b21=4。", "id": 132}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[-1, 1], [0, -1]]、B=[[-1, -3], [3, -2]]，为？", "opts": ["4", "6", "5", "3"], "a": 0, "exp": "c11=a11b11+a12b21=4。", "id": 133}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "矩阵乘法", "q": "AB 第(1,1)元素，A=[[1, 0], [1, -2]]、B=[[-3, -2], [3, 0]]，为？", "opts": ["-1", "-2", "-4", "-3"], "a": 3, "exp": "c11=a11b11+a12b21=-3。", "id": 134}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |4 2;0 -1| 的特征值为？", "opts": ["λ1=4, λ2=-1", "λ1=4, λ2=0", "λ1=-1, λ2=4", "λ1=5, λ2=-1"], "a": 0, "exp": "三角矩阵特征值即对角元 4、-1。", "id": 135}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |2 2;0 4| 的特征值为？", "opts": ["λ1=2, λ2=4", "λ1=2, λ2=5", "λ1=4, λ2=2", "λ1=3, λ2=4"], "a": 0, "exp": "三角矩阵特征值即对角元 2、4。", "id": 136}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-1 0;0 1| 的特征值为？", "opts": ["λ1=-1, λ2=1", "λ1=-1, λ2=2", "λ1=1, λ2=-1", "λ1=0, λ2=1"], "a": 0, "exp": "三角矩阵特征值即对角元 -1、1。", "id": 137}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |1 -3;0 2| 的特征值为？", "opts": ["λ1=1, λ2=2", "λ1=2, λ2=1", "λ1=2, λ2=2", "λ1=1, λ2=3"], "a": 0, "exp": "三角矩阵特征值即对角元 1、2。", "id": 138}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |2 -2;0 2| 的特征值为？", "opts": ["λ1=3, λ2=2", "λ1=2, λ2=2", "λ1=2, λ2=2", "λ1=2, λ2=3"], "a": 1, "exp": "三角矩阵特征值即对角元 2、2。", "id": 139}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-3 0;0 -3| 的特征值为？", "opts": ["λ1=-3, λ2=-3", "λ1=-2, λ2=-3", "λ1=-3, λ2=-2", "λ1=-3, λ2=-3"], "a": 0, "exp": "三角矩阵特征值即对角元 -3、-3。", "id": 140}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |3 1;0 4| 的特征值为？", "opts": ["λ1=3, λ2=5", "λ1=4, λ2=4", "λ1=3, λ2=4", "λ1=4, λ2=3"], "a": 2, "exp": "三角矩阵特征值即对角元 3、4。", "id": 141}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |2 -2;0 2| 的特征值为？", "opts": ["λ1=2, λ2=2", "λ1=2, λ2=2", "λ1=3, λ2=2", "λ1=2, λ2=3"], "a": 0, "exp": "三角矩阵特征值即对角元 2、2。", "id": 142}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |0 -3;0 -1| 的特征值为？", "opts": ["λ1=0, λ2=0", "λ1=0, λ2=-1", "λ1=-1, λ2=0", "λ1=1, λ2=-1"], "a": 1, "exp": "三角矩阵特征值即对角元 0、-1。", "id": 143}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |0 3;0 0| 的特征值为？", "opts": ["λ1=0, λ2=0", "λ1=0, λ2=1", "λ1=0, λ2=0", "λ1=1, λ2=0"], "a": 0, "exp": "三角矩阵特征值即对角元 0、0。", "id": 144}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-3 -2;0 -3| 的特征值为？", "opts": ["λ1=-3, λ2=-3", "λ1=-2, λ2=-3", "λ1=-3, λ2=-3", "λ1=-3, λ2=-2"], "a": 0, "exp": "三角矩阵特征值即对角元 -3、-3。", "id": 145}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-1 3;0 1| 的特征值为？", "opts": ["λ1=0, λ2=1", "λ1=-1, λ2=2", "λ1=1, λ2=-1", "λ1=-1, λ2=1"], "a": 3, "exp": "三角矩阵特征值即对角元 -1、1。", "id": 146}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-2 0;0 5| 的特征值为？", "opts": ["λ1=-2, λ2=5", "λ1=5, λ2=-2", "λ1=-1, λ2=5", "λ1=-2, λ2=6"], "a": 0, "exp": "三角矩阵特征值即对角元 -2、5。", "id": 147}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-2 0;0 0| 的特征值为？", "opts": ["λ1=-2, λ2=0", "λ1=-1, λ2=0", "λ1=-2, λ2=1", "λ1=0, λ2=-2"], "a": 0, "exp": "三角矩阵特征值即对角元 -2、0。", "id": 148}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-1 -2;0 -3| 的特征值为？", "opts": ["λ1=0, λ2=-3", "λ1=-1, λ2=-2", "λ1=-3, λ2=-1", "λ1=-1, λ2=-3"], "a": 3, "exp": "三角矩阵特征值即对角元 -1、-3。", "id": 149}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-1 1;0 -2| 的特征值为？", "opts": ["λ1=-1, λ2=-1", "λ1=0, λ2=-2", "λ1=-1, λ2=-2", "λ1=-2, λ2=-1"], "a": 2, "exp": "三角矩阵特征值即对角元 -1、-2。", "id": 150}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |1 -2;0 0| 的特征值为？", "opts": ["λ1=2, λ2=0", "λ1=1, λ2=0", "λ1=0, λ2=1", "λ1=1, λ2=1"], "a": 1, "exp": "三角矩阵特征值即对角元 1、0。", "id": 151}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-1 1;0 3| 的特征值为？", "opts": ["λ1=3, λ2=-1", "λ1=-1, λ2=4", "λ1=0, λ2=3", "λ1=-1, λ2=3"], "a": 3, "exp": "三角矩阵特征值即对角元 -1、3。", "id": 152}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |-2 0;0 1| 的特征值为？", "opts": ["λ1=-1, λ2=1", "λ1=1, λ2=-2", "λ1=-2, λ2=1", "λ1=-2, λ2=2"], "a": 2, "exp": "三角矩阵特征值即对角元 -2、1。", "id": 153}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "特征值", "q": "上三角矩阵 |5 1;0 1| 的特征值为？", "opts": ["λ1=5, λ2=2", "λ1=6, λ2=1", "λ1=5, λ2=1", "λ1=1, λ2=5"], "a": 2, "exp": "三角矩阵特征值即对角元 5、1。", "id": 154}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-3,-1],[1,-2]]，det=7，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-2", "-3", "0", "-1"], "a": 0, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-2。", "id": 155}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[0,-1],[-3,-1]]，det=-3，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-2", "0", "-1", "1"], "a": 2, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-1。", "id": 156}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[0,-1],[-3,-3]]，det=-3，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-3", "-1", "-2", "-4"], "a": 0, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-3。", "id": 157}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-2,2],[-2,-3]]，det=10，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-4", "-3", "-2", "-1"], "a": 1, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-3。", "id": 158}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-3,0],[-3,1]]，det=-3，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["1", "0", "2", "3"], "a": 0, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=1。", "id": 159}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[0,2],[0,4]]，det=0，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["3", "5", "4", "6"], "a": 2, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=4。", "id": 160}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[2,2],[-2,-3]]，det=-2，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-1", "-3", "-2", "-4"], "a": 1, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-3。", "id": 161}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[0,-3],[2,0]]，det=6，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["1", "-1", "0", "2"], "a": 2, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=0。", "id": 162}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-1,-1],[2,-2]]，det=4，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-1", "-2", "0", "-3"], "a": 1, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-2。", "id": 163}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[0,-3],[-2,-1]]，det=-6，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["1", "-2", "-1", "0"], "a": 2, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-1。", "id": 164}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[2,-1],[3,-3]]，det=-3，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-4", "-2", "-1", "-3"], "a": 3, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-3。", "id": 165}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-1,0],[-3,-3]]，det=3，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-1", "-4", "-2", "-3"], "a": 3, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-3。", "id": 166}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[0,-3],[0,3]]，det=0，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["2", "5", "4", "3"], "a": 3, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=3。", "id": 167}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-1,1],[3,-2]]，det=-1，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-3", "-1", "0", "-2"], "a": 3, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-2。", "id": 168}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[3,2],[-1,3]]，det=11，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["5", "3", "4", "2"], "a": 1, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=3。", "id": 169}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[3,-2],[-2,1]]，det=-1，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["3", "2", "1", "0"], "a": 2, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=1。", "id": 170}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-1,1],[-2,3]]，det=-1，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["5", "3", "2", "4"], "a": 1, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=3。", "id": 171}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[-3,3],[0,1]]，det=-3，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["0", "2", "3", "1"], "a": 3, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=1。", "id": 172}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[3,-2],[1,-3]]，det=-7，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["-3", "-1", "-4", "-2"], "a": 0, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=-3。", "id": 173}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "逆矩阵", "q": "A=[[0,-1],[-1,1]]，det=-1，A⁻¹ 的(1,1)元素（未除以det的分子d）为？", "opts": ["0", "1", "3", "2"], "a": 1, "exp": "逆=(1/det)[[d,−b],[−c,a]]，(1,1)分子为 d=1。", "id": 174}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,1) 的秩为？", "opts": ["3", "1", "2"], "a": 2, "exp": "非零对角元个数=2。", "id": 175}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(1,2) 的秩为？", "opts": ["1", "2", "3"], "a": 1, "exp": "非零对角元个数=2。", "id": 176}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,2) 的秩为？", "opts": ["1", "2", "3"], "a": 1, "exp": "非零对角元个数=2。", "id": 177}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(1,2) 的秩为？", "opts": ["1", "2", "3"], "a": 1, "exp": "非零对角元个数=2。", "id": 178}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(0,0) 的秩为？", "opts": ["0", "-1", "1"], "a": 0, "exp": "非零对角元个数=0。", "id": 179}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,0) 的秩为？", "opts": ["1", "2", "0"], "a": 0, "exp": "非零对角元个数=1。", "id": 180}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,0) 的秩为？", "opts": ["0", "1", "2"], "a": 1, "exp": "非零对角元个数=1。", "id": 181}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(0,1) 的秩为？", "opts": ["0", "1", "2"], "a": 1, "exp": "非零对角元个数=1。", "id": 182}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,2) 的秩为？", "opts": ["1", "2", "3"], "a": 1, "exp": "非零对角元个数=2。", "id": 183}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(0,2) 的秩为？", "opts": ["2", "1", "0"], "a": 1, "exp": "非零对角元个数=1。", "id": 184}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,2) 的秩为？", "opts": ["3", "1", "2"], "a": 2, "exp": "非零对角元个数=2。", "id": 185}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(1,0) 的秩为？", "opts": ["2", "1", "0"], "a": 1, "exp": "非零对角元个数=1。", "id": 186}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,3) 的秩为？", "opts": ["1", "2", "3"], "a": 1, "exp": "非零对角元个数=2。", "id": 187}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,2) 的秩为？", "opts": ["1", "2", "3"], "a": 1, "exp": "非零对角元个数=2。", "id": 188}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(1,1) 的秩为？", "opts": ["2", "1", "3"], "a": 0, "exp": "非零对角元个数=2。", "id": 189}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,1) 的秩为？", "opts": ["2", "1", "3"], "a": 0, "exp": "非零对角元个数=2。", "id": 190}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,2) 的秩为？", "opts": ["3", "2", "1"], "a": 1, "exp": "非零对角元个数=2。", "id": 191}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(0,2) 的秩为？", "opts": ["0", "2", "1"], "a": 2, "exp": "非零对角元个数=1。", "id": 192}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,0) 的秩为？", "opts": ["2", "0", "1"], "a": 2, "exp": "非零对角元个数=1。", "id": 193}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(0,1) 的秩为？", "opts": ["1", "0", "2"], "a": 0, "exp": "非零对角元个数=1。", "id": 194}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,1) 的秩为？", "opts": ["3", "2", "1"], "a": 1, "exp": "非零对角元个数=2。", "id": 195}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,0) 的秩为？", "opts": ["1", "0", "2"], "a": 0, "exp": "非零对角元个数=1。", "id": 196}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,1) 的秩为？", "opts": ["1", "3", "2"], "a": 2, "exp": "非零对角元个数=2。", "id": 197}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(2,2) 的秩为？", "opts": ["1", "3", "2"], "a": 2, "exp": "非零对角元个数=2。", "id": 198}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "矩阵的秩", "q": "对角矩阵 diag(3,1) 的秩为？", "opts": ["3", "2", "1"], "a": 1, "exp": "非零对角元个数=2。", "id": 199}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |2 0;0 0| 的行列式为？", "opts": ["0", "2", "-2", "-1", "1"], "a": 0, "exp": "三角行列式=对角乘积=0。", "id": 200}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |3 3;0 -4| 的行列式为？", "opts": ["-13", "-12", "-14", "-10", "-11"], "a": 1, "exp": "三角行列式=对角乘积=-12。", "id": 201}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |-3 1;0 1| 的行列式为？", "opts": ["-3", "-4", "-5", "-2", "-1"], "a": 0, "exp": "三角行列式=对角乘积=-3。", "id": 202}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |-1 4;0 0| 的行列式为？", "opts": ["-1", "1", "0", "-2", "2"], "a": 2, "exp": "三角行列式=对角乘积=0。", "id": 203}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |-4 -1;0 1| 的行列式为？", "opts": ["-4", "-6", "-2", "-5", "-3"], "a": 0, "exp": "三角行列式=对角乘积=-4。", "id": 204}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |4 -3;0 -4| 的行列式为？", "opts": ["-17", "-15", "-14", "-16", "-18"], "a": 3, "exp": "三角行列式=对角乘积=-16。", "id": 205}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |1 3;0 0| 的行列式为？", "opts": ["-1", "2", "-2", "1", "0"], "a": 4, "exp": "三角行列式=对角乘积=0。", "id": 206}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |2 1;0 -4| 的行列式为？", "opts": ["-10", "-6", "-8", "-9", "-7"], "a": 2, "exp": "三角行列式=对角乘积=-8。", "id": 207}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |2 -1;0 -2| 的行列式为？", "opts": ["-2", "-4", "-6", "-5", "-3"], "a": 1, "exp": "三角行列式=对角乘积=-4。", "id": 208}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |2 3;0 3| 的行列式为？", "opts": ["4", "5", "6", "8", "7"], "a": 2, "exp": "三角行列式=对角乘积=6。", "id": 209}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |1 4;0 -2| 的行列式为？", "opts": ["-3", "-1", "-4", "-2", "0"], "a": 3, "exp": "三角行列式=对角乘积=-2。", "id": 210}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |4 -2;0 -3| 的行列式为？", "opts": ["-14", "-12", "-11", "-13", "-10"], "a": 1, "exp": "三角行列式=对角乘积=-12。", "id": 211}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |-1 3;0 -4| 的行列式为？", "opts": ["2", "3", "6", "5", "4"], "a": 4, "exp": "三角行列式=对角乘积=4。", "id": 212}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |-1 0;0 3| 的行列式为？", "opts": ["-5", "-4", "-1", "-2", "-3"], "a": 4, "exp": "三角行列式=对角乘积=-3。", "id": 213}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |2 1;0 -4| 的行列式为？", "opts": ["-8", "-9", "-7", "-6", "-10"], "a": 0, "exp": "三角行列式=对角乘积=-8。", "id": 214}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |-2 -4;0 1| 的行列式为？", "opts": ["0", "-4", "-3", "-2", "-1"], "a": 3, "exp": "三角行列式=对角乘积=-2。", "id": 215}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |-3 2;0 -3| 的行列式为？", "opts": ["10", "7", "11", "9", "8"], "a": 3, "exp": "三角行列式=对角乘积=9。", "id": 216}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |3 -2;0 2| 的行列式为？", "opts": ["8", "4", "5", "7", "6"], "a": 4, "exp": "三角行列式=对角乘积=6。", "id": 217}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |0 -2;0 -3| 的行列式为？", "opts": ["2", "1", "-1", "0", "-2"], "a": 3, "exp": "三角行列式=对角乘积=0。", "id": 218}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "三角行列式", "q": "上三角 |1 0;0 -4| 的行列式为？", "opts": ["-5", "-3", "-4", "-2", "-6"], "a": 2, "exp": "三角行列式=对角乘积=-4。", "id": 219}];
+
+/* ============ 通用复习系统引擎（数据驱动，COURSE + BANK_FULL） ============ */
+(function(){
+"use strict";
+/* 应用课程主题色（覆盖 CSS 变量） */
+if(COURSE.theme){var _r=document.documentElement;Object.keys(COURSE.theme).forEach(function(k){_r.style.setProperty(k,COURSE.theme[k]);});}
+var BANK = BANK_FULL;
+var CH_META = COURSE.chapters;
+var CH_N = CH_META.length;
+var P = "sys_" + COURSE.key + "_";
+var KEYS={done:P+"done",wrong:P+"wrong",stat:P+"stat",plan:P+"plan",examdate:P+"examdate"};
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function $(s,ctx){return (ctx||document).querySelector(s);}
+function $$(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s));}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function stars(n){var s="";for(var i=0;i<3;i++){s+= i<n ? "★" : "☆";}return s;}
+function chName(id){var m=CH_META.filter(function(x){return x.id===id;})[0];return m?m.name:"";}
+function pad(n){return n<10?"0"+n:""+n;}
+
+/* 折叠（事件委托） */
+document.addEventListener("click",function(e){
+ var head=e.target.closest(".acc-head");
+ if(!head)return;
+ var acc=head.parentElement;
+ if(acc&&acc.classList.contains("acc"))acc.classList.toggle("open");
+});
+/* 单图动态/静态 */
+var figBtns=$$(".fig-switch");
+figBtns.forEach(function(btn){
+ btn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var fig=btn.closest(".figure");if(!fig)return;
+  var f=fig.classList.toggle("frozen");
+  btn.textContent=f?"切换动态":"切换静态";
+ });
+});
+/* 章节完成按钮 */
+function isDone(id){return load(KEYS.done,[]).indexOf(id)>=0;}
+function toggleDone(id){var d=load(KEYS.done,[]);var i=d.indexOf(id);if(i>=0)d.splice(i,1);else d.push(id);save(KEYS.done,d);}
+$$("main .chapter").forEach(function(ch){
+ var id=Number(ch.id.replace("ch",""));
+ var inner=$(".ch-body .inner",ch);if(!inner)return;
+ var box=document.createElement("div");box.style.cssText="margin-top:18px;text-align:right";
+ var btn=document.createElement("button");btn.type="button";btn.className="mini-btn";
+ function paint(){btn.textContent=isDone(id)?"✓ 已掌握（取消标记）":"标记本章已掌握";}
+ btn.addEventListener("click",function(){toggleDone(id);paint();if(route()==="home")renderHome();});
+ box.appendChild(btn);inner.appendChild(box);paint();
+});
+
+/* 路由 */
+function route(){return location.hash.replace("#/","")||"home";}
+function showView(name){
+ $$(".view").forEach(function(v){v.classList.remove("active");});
+ var el=$("#view-"+name);if(el)el.classList.add("active");
+ $$("#navLinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-route")===name);});
+ window.scrollTo(0,0);
+ if(name==="home")renderHome();
+ if(name==="quiz")initQuiz();
+ if(name==="wrong")renderWrong();
+ if(name==="plan")renderPlan();
+ if(name==="exam")resetExam();
+}
+window.addEventListener("hashchange",function(){showView(route());});
+
+/* 首页 */
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+function renderHome(){
+ var done=load(KEYS.done,[]),wrong=load(KEYS.wrong,[]),stat=load(KEYS.stat,{total:0,correct:0});
+ $("#homeChDone").textContent=done.length+"/"+CH_N;
+ $("#homeBank").textContent=BANK.length;
+ $("#homeRate").textContent=stat.total?Math.round(stat.correct/stat.total*100)+"%":"--";
+ $("#homeWrong").textContent=wrong.length;
+ var pct=Math.round(done.length/CH_N*100);
+ $("#homePct").textContent=pct+"%";$("#homeBar").style.width=pct+"%";
+ var dstr=load(KEYS.examdate,null);
+ if(dstr)$("#examDateInput").value=dstr;
+ $("#cdNum").textContent=dstr?daysBetween(todayStr(),dstr):"--";
+ var chips=$("#homeChips");chips.innerHTML="";
+ CH_META.forEach(function(m){
+  var a=document.createElement("a");
+  a.className="chip-card"+(isDone(m.id)?" done":"");a.href="#/study";
+  a.innerHTML='<div class="cc-no">第'+m.id+"章"+'</div><div class="cc-name">'+esc(m.name)+'</div><div class="cc-meta">题库 '+BANK.filter(function(q){return q.ch===m.id;}).length+' 题</div>';
+  chips.appendChild(a);
+ });
+}
+$("#saveExamDate").addEventListener("click",function(){var v=$("#examDateInput").value;if(v){save(KEYS.examdate,v);renderHome();}});
+
+/* 在线测试 */
+var quizState={list:[],picked:{}};
+function initQuiz(){
+ var sel=$("#fCh");
+ if(sel.options.length===1){CH_META.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent="第"+m.id+"章";sel.appendChild(o);});}
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="none";
+ $("#quizMount").innerHTML='<div class="empty-state"><div class="es-icon">📝</div>选择章节与难度后点击“开始练习”</div>';
+ $("#quizSummary").textContent="共 "+BANK.length+" 题可选";
+}
+function filterBank(){
+ var c=Number($("#fCh").value),t=$("#fType").value,l=Number($("#fLevel").value);
+ if(t==="0")t="";
+ return BANK.filter(function(q){return (!c||q.ch===c)&&(!t||q.type===t)&&(!l||q.lv===l);});
+}
+$("#quizStart").addEventListener("click",function(){
+ var list=filterBank();
+ if(!list.length){$("#quizMount").innerHTML='<div class="empty-state">该条件下暂无题目</div>';return;}
+ quizState={list:list.slice(),picked:{}};
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="inline-block";
+ renderQuizList();
+});
+$("#quizRetry").addEventListener("click",function(){quizState.picked={};$("#quizBanner").classList.remove("show");renderQuizList();});
+function renderQuizList(){
+ var mount=$("#quizMount");mount.innerHTML="";var an=0;
+ quizState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"practice"));if(quizState.picked[q.id]!=null)an++;});
+ $("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";
+}
+function buildQCard(q,idx,mode){
+ var card=document.createElement("div");card.className="q-card";card.setAttribute("data-qid",q.id);
+ var tn=q.type==="judge"?"判断题":"选择题";
+ var head='<div class="q-head"><span class="q-index">'+(idx+1)+'.</span><div class="q-text">'+esc(q.q)+'</div>'+
+  '<div class="q-badges"><span class="tag know">第'+q.ch+"章</span><span class=\"stars\">"+stars(q.lv)+'</span><span class="tag '+(q.hot?"hot":"know")+'">'+(q.hot?"高频":"")+tn+'</span></div></div>';
+ var opts='<div class="opt-list">';
+ q.opts.forEach(function(op,oi){opts+='<div class="opt" data-oi="'+oi+'"><span class="opt-key">'+(q.type==="judge"?(oi===0?"√":"×"):String.fromCharCode(65+oi))+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ card.innerHTML=head+opts;
+ $$(".opt",card).forEach(function(opt){opt.addEventListener("click",function(){
+  if(mode==="practice")answerPractice(q,card,Number(opt.getAttribute("data-oi")));
+  else pickExam(q,card,Number(opt.getAttribute("data-oi")));});});
+ if(quizState.picked[q.id]!=null&&mode==="exam")$$(".opt",card)[quizState.picked[q.id]].classList.add("selected");
+ return card;
+}
+function answerPractice(q,card,oi){
+ if(quizState.picked[q.id]!=null)return;
+ quizState.picked[q.id]=oi;
+ var opts=$$(".opt",card),correct=oi===q.a;
+ opts.forEach(function(o,i){o.classList.add("disabled");if(i===q.a)o.classList.add("correct");});
+ if(!correct)opts[oi].classList.add("wrong");
+ $(".q-exp",card).classList.add("show");
+ var st=load(KEYS.stat,{total:0,correct:0});st.total++;if(correct)st.correct++;save(KEYS.stat,st);
+ if(!correct)addWrong(q.id,oi);else removeWrong(q.id);
+ renderQuizSummary();
+ if(allAnswered())showQuizBanner();
+}
+function renderQuizSummary(){var an=quizState.list.filter(function(q){return quizState.picked[q.id]!=null;}).length;$("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";}
+function allAnswered(){return quizState.list.every(function(q){return quizState.picked[q.id]!=null;});}
+function showQuizBanner(){
+ var c=quizState.list.filter(function(q){return quizState.picked[q.id]===q.a;}).length,t=quizState.list.length,sc=Math.round(c/t*100);
+ var b=$("#quizBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#rbScore").textContent=sc+" 分";$("#rbText").textContent="答对 "+c+" / "+t+" 题，错题已自动收录";
+}
+
+/* 错题 */
+function addWrong(id,picked){var w=load(KEYS.wrong,[]);var ex=w.filter(function(x){return x.id===id;})[0];if(ex)ex.picked=picked;else w.push({id:id,picked:picked});save(KEYS.wrong,w);}
+function removeWrong(id){save(KEYS.wrong,load(KEYS.wrong,[]).filter(function(x){return x.id!==id;}));}
+function renderWrong(){
+ var w=load(KEYS.wrong,[]),mount=$("#wrongMount");mount.innerHTML="";
+ $("#wrongSummary").textContent=w.length?"共 "+w.length+" 道错题":"暂无错题";
+ if(!w.length){mount.innerHTML='<div class="empty-state"><div class="es-icon">🎉</div>还没有错题，去在线测试练一练</div>';return;}
+ w.forEach(function(item){
+  var q=BANK.filter(function(x){return x.id===item.id;})[0];if(!q)return;
+  var d=document.createElement("div");d.className="wrong-item";
+  var opts='<div class="opt-list">';
+  q.opts.forEach(function(op,oi){var cls="opt disabled";if(oi===q.a)cls+=" correct";if(oi===item.picked&&oi!==q.a)cls+=" wrong";opts+='<div class="'+cls+'"><span class="opt-key">'+String.fromCharCode(65+oi)+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp show"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ d.innerHTML='<div class="wi-meta">第'+q.ch+"章 · "+esc(chName(q.ch))+" · "+stars(q.lv)+'</div><div class="q-text" style="margin-bottom:6px">'+esc(q.q)+'</div>'+opts+'<div class="q-actions"><button class="mini-btn" data-rm="'+q.id+'" type="button">移除该题</button></div>';
+ mount.appendChild(d);
+ });
+ $$("[data-rm]",mount).forEach(function(b){b.addEventListener("click",function(){removeWrong(Number(b.getAttribute("data-rm")));renderWrong();});});
+}
+$("#wrongClear").addEventListener("click",function(){if(load(KEYS.wrong,[]).length){save(KEYS.wrong,[]);renderWrong();}});
+
+/* 模拟考试 */
+var examState={list:[],picked:{},timer:null,left:COURSE.examMinutes*60};
+function resetExam(){clearInterval(examState.timer);$("#examSetup").style.display="block";$("#examPanel").style.display="none";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");}
+$$(".exam-mode").forEach(function(m){m.addEventListener("click",function(){startExam(m.getAttribute("data-mode"));});});
+function pickPool(mode){
+ if(mode==="basic")return BANK.filter(function(q){return q.lv<=2;});
+ if(mode==="advanced")return BANK.filter(function(q){return q.lv>=2;});
+ return BANK.filter(function(q){return q.hot;});
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startExam(mode){
+ var pool=shuffle(pickPool(mode).slice());
+ if(pool.length<COURSE.examCount)pool=shuffle(BANK.slice());
+ examState={list:pool.slice(0,COURSE.examCount),picked:{},timer:null,left:COURSE.examMinutes*60};
+ $("#examSetup").style.display="none";$("#examPanel").style.display="block";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");
+ $("#examInfo").textContent={basic:"基础模拟卷",advanced:"进阶模拟卷",keynote:"考前押重点卷"}[mode]+" · 共 "+COURSE.examCount+" 题";
+ var mount=$("#examMount");mount.innerHTML="";
+ examState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"exam"));});
+ examState.timer=setInterval(tick,1000);updateTimerText();
+}
+function tick(){examState.left--;updateTimerText();if(examState.left<=0){clearInterval(examState.timer);submitExam();}}
+function updateTimerText(){$("#examTimer").textContent=pad(Math.floor(examState.left/60))+":"+pad(examState.left%60);}
+function pickExam(q,card,oi){examState.picked[q.id]=oi;$$(".opt",card).forEach(function(o,i){o.classList.toggle("selected",i===oi);});}
+$("#examSubmit").addEventListener("click",function(){clearInterval(examState.timer);submitExam();});
+function submitExam(){
+ var mount=$("#examMount"),c=0;
+ examState.list.forEach(function(q){
+  var card=$('.q-card[data-qid="'+q.id+'"]',mount),picked=examState.picked[q.id],opts=$$(".opt",card);
+  opts.forEach(function(o,i){o.classList.add("disabled");o.classList.remove("selected");if(i===q.a)o.classList.add("correct");});
+  if(picked===q.a)c++;else{if(picked!=null)opts[picked].classList.add("wrong");addWrong(q.id,picked);}
+  $(".q-exp",card).classList.add("show");
+ });
+ var sc=Math.round(c/COURSE.examCount*100);
+ var b=$("#examBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#examScore").textContent=sc+" 分";$("#examText").textContent="答对 "+c+" / "+COURSE.examCount+" 题，错题已收录";
+ $("#examBack").style.display="inline-block";
+}
+$("#examBack").addEventListener("click",resetExam);
+
+/* 学习计划 */
+function renderPlan(){
+ var done=load(KEYS.plan,{}),mount=$("#planMount");mount.innerHTML="";var total=0,fin=0;
+ COURSE.plan.forEach(function(d,di){
+  var box=document.createElement("div");box.className="plan-day";var html="<h4>"+esc(d.day)+"</h4>";
+  d.tasks.forEach(function(t,ti){total++;var key=di+"_"+ti,on=done[key];if(on)fin++;
+   html+='<label class="plan-task'+(on?" done":"")+'"><input type="checkbox" '+(on?"checked":"")+' data-k="'+key+'"><span>'+esc(t)+'</span></label>';});
+  box.innerHTML=html;mount.appendChild(box);
+ });
+ $$("input[type=checkbox]",mount).forEach(function(cb){cb.addEventListener("change",function(){
+  var d=load(KEYS.plan,{});if(cb.checked)d[cb.getAttribute("data-k")]=1;else delete d[cb.getAttribute("data-k")];
+  save(KEYS.plan,d);renderPlan();});});
+ var pct=total?Math.round(fin/total*100):0;
+ $("#planPct").textContent=pct+"%";$("#planBar").style.width=pct+"%";
+}
+
+/* 速记 tab */
+$$("#sprintTabs .tab-btn").forEach(function(b){b.addEventListener("click",function(){
+ $$("#sprintTabs .tab-btn").forEach(function(x){x.classList.remove("active");});
+ $$(".tab-pane").forEach(function(x){x.classList.remove("active");});
+ b.classList.add("active");$("#"+b.getAttribute("data-tab")).classList.add("active");});});
+
+showView(route());
+})();
+
+</script>
+</body>
+</html>

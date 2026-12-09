@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无人机 · 期末复习系统</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7490'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a5f3fc' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+
+/* ============ 通用复习系统样式（6 门课复用，主题色由 COURSE 覆盖） ============ */
+:root{
+  --primary:#0e7490; --primary-d:#155e75; --cyan:#0891b2; --cyan-l:#22d3ee;
+  --pale:#ecfeff; --pale-2:#f0f9ff; --bg:#f4fbfd; --white:#fff;
+  --ink:#0f2a33; --ink-2:#335663; --line:#cfeaf2;
+  --t-must:#dc2626; --t-hot:#ea580c; --t-hard:#7c3aed; --t-easy:#059669; --t-know:#64748b;
+  --major:#f59e0b; --minor:#0891b2;
+  --nav-h:60px; --ok:#059669; --bad:#dc2626; --warn:#d97706;
+  --shadow:0 10px 30px rgba(14,116,144,.10); --shadow-s:0 4px 14px rgba(14,116,144,.08);
+  --font-title:"STZhongsong","华文中宋","SimSun",serif;
+  --font-body:"STFangsong","华文仿宋","FangSong",serif;
+  --font-kai:"KaiTi","楷体",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);padding-top:var(--nav-h);
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.10),transparent 42%),
+                   radial-gradient(circle at 88% 4%,rgba(14,116,144,.09),transparent 40%);
+  line-height:1.85;font-size:16px}
+::selection{background:rgba(34,211,238,.35)}
+button{font-family:inherit}
+
+/* ---- 导航 ---- */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:500;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:6px;
+  box-shadow:0 2px 12px rgba(14,116,144,.06)}
+.topnav .brand{font-family:var(--font-title);font-size:18px;color:var(--primary-d);letter-spacing:.06em;
+  display:flex;align-items:center;gap:9px;margin-right:14px;white-space:nowrap}
+.topnav .brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--primary),var(--cyan));
+  display:grid;place-items:center;color:#fff;font-size:14px}
+.topnav .nav-links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav .nav-links::-webkit-scrollbar{display:none}
+.topnav .nav-links a{font-family:var(--font-kai);font-size:15px;color:var(--ink-2);text-decoration:none;
+  padding:8px 14px;border-radius:10px;white-space:nowrap;transition:all .2s}
+.topnav .nav-links a:hover{background:var(--pale);color:var(--primary)}
+.topnav .nav-links a.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff}
+
+/* ---- 视图 ---- */
+.view{display:none;animation:viewIn .35s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+
+/* ---- 通用折叠 ---- */
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1)}
+.acc-body>.inner{overflow:hidden;min-height:0}
+.acc.open>.acc-body{grid-template-rows:1fr}
+.chev{transition:transform .35s;flex:none}
+.acc.open>.acc-head .chev{transform:rotate(90deg)}
+
+/* ---- 章 ---- */
+.chapter{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:22px;box-shadow:var(--shadow);overflow:hidden}
+.ch-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;
+  background:linear-gradient(90deg,var(--primary),var(--cyan));color:#ecfeff}
+.ch-num{font-family:var(--font-title);font-size:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:10px;padding:4px 14px;letter-spacing:.08em}
+.ch-name{font-family:var(--font-title);font-size:20px;letter-spacing:.08em;flex:1}
+.ch-head .chev{stroke:#e6fbff}
+.ch-body .inner{padding:8px 18px 16px}
+
+/* ---- 小节 ---- */
+.section{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--pale-2)}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer}
+.sec-head .bar{width:5px;height:20px;border-radius:3px;background:var(--cyan)}
+.sec-head h3{font-family:var(--font-title);font-size:17px;color:var(--primary-d);flex:1;letter-spacing:.04em}
+.sec-head .chev{stroke:var(--cyan)}
+.sec-body .inner{padding:2px 16px 14px}
+
+/* ---- 知识点 ---- */
+.kp{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:12px}
+.kp-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.kp-head h4{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;color:var(--ink)}
+.kp-head .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kp-head .chev{stroke:var(--primary)}
+.kp-body .inner{padding:0 18px 18px}
+.define{font-size:15.5px;padding:10px 14px;background:var(--pale);border-left:4px solid var(--cyan);border-radius:0 8px 8px 0}
+.plain{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--major);border-radius:0 10px 10px 0;
+  padding:12px 16px;font-family:var(--font-kai);font-size:15.5px}
+.plain .p-t{font-family:var(--font-title);color:#b45309;display:block;margin-bottom:4px;letter-spacing:.1em}
+.key-list{margin-top:12px;padding-left:4px}
+.key-list li{list-style:none;position:relative;padding-left:20px;margin-top:7px;font-size:15px}
+.key-list li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:2px;background:var(--cyan-l);transform:rotate(45deg)}
+
+/* ---- 标签 ---- */
+.tag{display:inline-block;font-family:var(--font-kai);font-size:13px;padding:2px 11px;border-radius:12px;white-space:nowrap;border:1px solid transparent}
+.tag.must{color:var(--t-must);background:#fef2f2;border-color:#fecaca}
+.tag.hot{color:var(--t-hot);background:#fff7ed;border-color:#fed7aa}
+.tag.hard{color:var(--t-hard);background:#f5f3ff;border-color:#ddd6fe}
+.tag.easy{color:var(--t-easy);background:#ecfdf5;border-color:#a7f3d0}
+.tag.know{color:var(--t-know);background:#f8fafc;border-color:#e2e8f0}
+
+/* ---- 对比表 / 图解 ---- */
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmp th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;padding:10px 14px;text-align:left;font-family:var(--font-title)}
+.cmp td{padding:9px 14px;border-bottom:1px solid #e6f1f5}
+.cmp tr:last-child td{border-bottom:none}
+.figure{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:#fff;overflow:hidden}
+.fig-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--pale-2);border-bottom:1px solid var(--line)}
+.f-title{font-family:var(--font-title);font-size:15px;color:var(--primary-d);flex:1}
+.fig-switch{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:16px;padding:5px 14px;cursor:pointer;font-size:13px;font-family:var(--font-kai)}
+.fig-stage{padding:16px;display:grid;place-items:center}
+.fig-note{padding:8px 16px 14px;font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2)}
+
+/* ---- 首页 ---- */
+.home-hero{background:linear-gradient(150deg,#083344,#0e5066 60%,var(--primary));border-radius:22px;padding:42px 38px;color:#e6fbff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.home-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 70%)}
+.home-hero h2{font-family:var(--font-title);font-size:clamp(24px,4vw,34px);letter-spacing:.1em;position:relative;z-index:1}
+.home-hero p{font-family:var(--font-kai);margin-top:14px;color:#b9e6f2;max-width:660px;line-height:1.9;position:relative;z-index:1}
+.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--font-kai);font-size:15px;padding:11px 22px;border-radius:24px;transition:all .22s;text-decoration:none}
+.btn-primary{background:#22d3ee;color:#06303d;font-weight:bold}
+.btn-primary:hover{background:#67e8f9;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#e6fbff;border:1px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-line{background:#fff;color:var(--primary-d);border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.btn-line:hover{border-color:var(--cyan);color:var(--cyan)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-s)}
+.sc-label{font-family:var(--font-kai);color:var(--ink-2);font-size:14px}
+.sc-value{font-family:var(--font-title);font-size:30px;color:var(--primary-d);margin-top:6px}
+.sc-sub{font-size:13px;color:var(--t-know);margin-top:4px;font-family:var(--font-kai)}
+.section-title{font-family:var(--font-title);font-size:20px;color:var(--primary-d);margin:34px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:.05em}
+.section-title::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--primary),var(--cyan))}
+.progress-bar{height:10px;background:#e3f2f7;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--cyan-l));border-radius:6px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.chip-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:all .22s;box-shadow:var(--shadow-s);text-decoration:none;color:var(--ink);display:block}
+.chip-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 24px rgba(14,116,144,.14)}
+.cc-no{font-family:var(--font-title);color:var(--cyan);font-size:14px}
+.cc-name{font-family:var(--font-kai);font-size:16px;font-weight:bold;margin-top:5px}
+.cc-meta{font-size:12.5px;color:var(--t-know);margin-top:8px}
+.chip-card.done .cc-no::after{content:" ✓";color:var(--ok)}
+.countdown-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.countdown-num{font-family:var(--font-title);font-size:46px;color:var(--warn);line-height:1}
+.countdown-label{font-family:var(--font-kai);color:var(--ink-2)}
+.inline-input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;color:var(--ink)}
+
+/* ---- 测试 ---- */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filter-bar select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;cursor:pointer}
+.q-summary{font-family:var(--font-kai);color:var(--ink-2);font-size:14px;margin-left:auto}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.q-index{font-family:var(--font-title);color:var(--primary);font-weight:bold;flex:none}
+.q-text{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;min-width:200px;line-height:1.7}
+.q-badges{display:flex;gap:6px;flex-wrap:wrap}
+.stars{color:var(--major);letter-spacing:1px;font-size:13px}
+.opt-list{margin-top:16px;display:grid;gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:all .18s;font-family:var(--font-kai);font-size:15.5px;background:#fbfdfe}
+.opt:hover{border-color:var(--cyan);background:var(--pale)}
+.opt-key{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.opt.selected{border-color:var(--primary);background:var(--pale)}
+.opt.selected .opt-key{background:var(--primary);color:#fff;border-color:var(--primary)}
+.opt.correct{border-color:var(--ok);background:#ecfdf5}
+.opt.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.opt.wrong .opt-key{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.disabled{cursor:default;pointer-events:none}
+.q-exp{margin-top:14px;padding:14px 16px;border-radius:10px;background:#f0f9ff;border-left:4px var(--cyan) solid;font-family:var(--font-kai);font-size:14.5px;display:none;line-height:1.8}
+.q-exp.show{display:block}
+.qe-t{font-family:var(--font-title);color:var(--primary-d);display:block;margin-bottom:4px}
+.q-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:18px;padding:7px 16px;cursor:pointer;font-family:var(--font-kai);font-size:13.5px;transition:all .2s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.result-banner{border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;color:#fff;display:none}
+.result-banner.show{display:block}
+.rb-score{font-family:var(--font-title);font-size:44px}
+.result-banner.good{background:linear-gradient(150deg,#059669,#10b981)}
+.result-banner.mid{background:linear-gradient(150deg,#d97706,#f59e0b)}
+.result-banner.low{background:linear-gradient(150deg,#dc2626,#ef4444)}
+
+/* ---- 考试 ---- */
+.exam-setup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow-s)}
+.exam-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.exam-mode{border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;background:#fbfdfe}
+.exam-mode:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.exam-mode h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px}
+.exam-mode p{font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.7}
+.exam-bar{position:sticky;top:var(--nav-h);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.exam-timer{font-family:var(--font-title);font-size:22px;color:var(--bad);font-variant-numeric:tabular-nums}
+
+/* ---- 错题 ---- */
+.empty-state{text-align:center;padding:60px 20px;color:var(--t-know);font-family:var(--font-kai)}
+.es-icon{font-size:52px;margin-bottom:12px}
+.wrong-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.wi-meta{font-size:13px;color:var(--t-know);font-family:var(--font-kai);margin-bottom:8px}
+
+/* ---- 计划 ---- */
+.plan-day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.plan-day.done{background:#f6fef9}
+.plan-day h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px;display:flex;align-items:center;gap:10px}
+.plan-task{display:flex;gap:11px;align-items:flex-start;margin-top:11px;font-family:var(--font-kai);font-size:15px;cursor:pointer}
+.plan-task input{margin-top:5px;width:17px;height:17px;accent-color:var(--primary);flex:none}
+.plan-task.done{color:var(--t-know);text-decoration:line-through}
+
+/* ---- 速记 tab ---- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:9px 20px;cursor:pointer;font-family:var(--font-kai);font-size:15px;transition:all .2s}
+.tab-btn.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;border-color:transparent}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.err-block{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow-s)}
+.eb-head{background:linear-gradient(90deg,#7f1d1d,#dc2626);color:#fff;padding:14px 22px;font-family:var(--font-title);font-size:16.5px;display:flex;align-items:center;gap:10px}
+.eb-body{padding:18px 24px}
+.err-row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:14.5px}
+.err-row:last-child{border-bottom:none}
+.er-k{color:var(--primary-d);font-family:var(--font-title);font-size:14px}
+.err-row.bad .er-k{color:var(--bad)}.err-row.good .er-k{color:var(--ok)}
+.tpl-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.tpl-block h4{font-family:var(--font-title);color:var(--primary-d);font-size:18px;margin-bottom:12px}
+.tpl-steps{counter-reset:tpl}
+.tpl-steps li{list-style:none;position:relative;padding-left:38px;margin-top:11px;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.tpl-steps li::before{counter-increment:tpl;content:counter(tpl);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--pale);border:1px solid var(--cyan);color:var(--primary);display:grid;place-items:center;font-family:var(--font-title);font-size:13px}
+.formula-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-s);margin-bottom:18px}
+.formula-tbl th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;font-family:var(--font-title);padding:12px 16px;text-align:left;font-size:15px}
+.formula-tbl td{padding:13px 16px;border-bottom:1px solid #e6f1f5;font-family:var(--font-kai);font-size:14.5px;vertical-align:top}
+.formula-tbl tr:last-child td{border-bottom:none}
+.f-eq{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;color:var(--primary-d);white-space:nowrap}
+.f-cond{color:var(--warn);font-size:13.5px}
+.sprint-list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 24px;box-shadow:var(--shadow-s);margin-bottom:16px}
+.sprint-list li{list-style:none;padding:11px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.sprint-list li:last-child{border-bottom:none}
+.sprint-list li b{color:var(--primary-d)}
+
+/* ---- 响应式 ---- */
+@media (max-width:760px){
+  .wrap{padding:20px 14px 50px}
+  .home-hero{padding:30px 22px}
+  .q-card,.wrong-item,.tpl-block,.plan-day{padding:18px 16px}
+  .err-row{grid-template-columns:1fr;gap:4px}
+  .formula-tbl{display:block;overflow-x:auto}
+  .topnav{padding:0 12px}
+  .topnav .brand{margin-right:8px;font-size:16px}
+  .topnav .nav-links a{padding:7px 10px;font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span class="logo">无人机</span>无人机复习系统</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/study" data-route="study">章节学习</a>
+    <a href="#/quiz" data-route="quiz">在线测试</a>
+    <a href="#/exam" data-route="exam">模拟考试</a>
+    <a href="#/wrong" data-route="wrong">错题本</a>
+    <a href="#/sprint" data-route="sprint">速记专区</a>
+    <a href="#/plan" data-route="plan">学习计划</a>
+    <a href="../" style="color:#fff;background:linear-gradient(150deg,var(--primary),var(--cyan));margin-left:6px">课程中心</a>
+  </div>
+</nav>
+
+<!-- 首页 -->
+<div class="view" id="view-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <h2>无人机 · 期末复习系统</h2>
+      <p>无人机</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/study">开始复习 →</a>
+        <a class="btn btn-ghost" href="#/quiz">知识点自测</a>
+        <a class="btn btn-ghost" href="#/exam">模拟考试</a>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">章节进度</div><div class="sc-value" id="homeChDone">0</div><div class="sc-sub">已完成章节</div></div>
+      <div class="stat-card"><div class="sc-label">题库规模</div><div class="sc-value" id="homeBank">0</div><div class="sc-sub">在线测试题</div></div>
+      <div class="stat-card"><div class="sc-label">测试正确率</div><div class="sc-value" id="homeRate">--</div><div class="sc-sub">累计作答</div></div>
+      <div class="stat-card"><div class="sc-label">错题本</div><div class="sc-value" id="homeWrong">0</div><div class="sc-sub">待攻克错题</div></div>
+    </div>
+    <div class="section-title">整体复习进度</div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>章节内容掌握情况</span><span id="homePct">0%</span></div>
+      <div class="progress-bar"><i id="homeBar" style="width:0%"></i></div>
+    </div>
+    <div class="section-title">考前倒计时</div>
+    <div class="stat-card countdown-box">
+      <div class="countdown-num" id="cdNum">--</div>
+      <div class="countdown-label">天<br><span style="font-size:12.5px;color:var(--t-know)">距离考试</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" class="inline-input" id="examDateInput">
+        <button class="mini-btn" id="saveExamDate" type="button">保存考试日期</button>
+      </div>
+    </div>
+    <div class="section-title">知识体系 · 点击进入章节</div>
+    <div class="chip-grid" id="homeChips"></div>
+  </div>
+</div>
+
+<!-- 在线测试 -->
+<div class="view" id="view-quiz">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">知识点在线自测</div>
+    <div class="filter-bar">
+      <select id="fCh"><option value="0">全部章节</option></select>
+      <select id="fType"><option value="0">全部题型</option><option value="single">选择题</option><option value="judge">判断题</option></select>
+      <select id="fLevel"><option value="0">全部难度</option><option value="1">★ 基础题</option><option value="2">★★ 提高题</option><option value="3">★★★ 综合题</option></select>
+      <button class="mini-btn" id="quizStart" type="button">开始练习</button>
+      <span class="q-summary" id="quizSummary"></span>
+    </div>
+    <div class="result-banner" id="quizBanner"><div class="rb-score" id="rbScore"></div><div id="rbText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    <div id="quizMount"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn btn-line" id="quizRetry" type="button" style="display:none">再练一遍</button></div>
+  </div>
+</div>
+
+<!-- 模拟考试 -->
+<div class="view" id="view-exam">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">综合模拟考试</div>
+    <div class="exam-setup" id="examSetup">
+      <p style="font-family:var(--font-kai);color:var(--ink-2)">从题库随机抽题组卷，限时作答、交卷评分。以下试卷为基于课程重点的预测性练习，不代表真实考试真题。</p>
+      <div class="exam-modes">
+        <div class="exam-mode" data-mode="basic"><h4>基础模拟卷</h4><p>覆盖核心知识，以基础与提高题为主，用于查漏补缺。</p></div>
+        <div class="exam-mode" data-mode="advanced"><h4>进阶模拟卷</h4><p>提高与综合题占比更高，强化综合计算与分析。</p></div>
+        <div class="exam-mode" data-mode="keynote"><h4>考前押重点卷</h4><p>优先抽取高频考点题，围绕必考结论集中训练。</p></div>
+      </div>
+    </div>
+    <div id="examPanel" style="display:none">
+      <div class="exam-bar">
+        <div class="exam-timer" id="examTimer">00:00</div>
+        <div style="font-family:var(--font-kai);font-size:14px;color:var(--ink-2)" id="examInfo"></div>
+        <button class="btn btn-primary" id="examSubmit" type="button" style="margin-left:auto;padding:8px 18px">交卷</button>
+      </div>
+      <div id="examMount"></div>
+      <div class="result-banner" id="examBanner"><div class="rb-score" id="examScore"></div><div id="examText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="btn btn-line" id="examBack" type="button" style="display:none">返回选择试卷</button></div>
+  </div>
+</div>
+
+<!-- 错题本 -->
+<div class="view" id="view-wrong">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">我的错题本</div>
+    <div class="filter-bar">
+      <button class="mini-btn" id="wrongClear" type="button">清空错题本</button>
+      <span class="q-summary" id="wrongSummary"></span>
+    </div>
+    <div id="wrongMount"></div>
+  </div>
+</div>
+
+<!-- 学习计划 -->
+<div class="view" id="view-plan">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">7 天复习计划</div>
+    <div class="stat-card" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>每日任务完成情况</span><span id="planPct">0%</span></div>
+      <div class="progress-bar"><i id="planBar" style="width:0%"></i></div>
+    </div>
+    <div id="planMount"></div>
+  </div>
+</div>
+
+<!-- 速记专区 -->
+<div class="view" id="view-sprint">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">考前速记 · 高频易错 · 解题模板 · 公式大全</div>
+<div class="tabs" id="sprintTabs">
+  <button class="tab-btn active" data-tab="t1" type="button">考前速记</button>
+  <button class="tab-btn" data-tab="t2" type="button">高频易错</button>
+  <button class="tab-btn" data-tab="t3" type="button">解题模板</button>
+  <button class="tab-btn" data-tab="t4" type="button">公式大全</button>
+</div>
+
+<div class="tab-pane active" id="t1">
+  <ul class="sprint-list">
+    <li><b>分类：</b>固定翼、多旋翼、直升机、VTOL；按重量分微轻小中大。</li>
+    <li><b>升力：</b>L=½ρv²S C_L，伯努利压差+气流下偏。</li>
+    <li><b>失速：</b>超过临界迎角、气流分离、升力骤降。</li>
+    <li><b>三轴：</b>滚转（纵轴）、俯仰（横轴）、偏航（立轴）。</li>
+    <li><b>电机：</b>无刷+电调，KV=rpm/V；高KV配小桨。</li>
+    <li><b>电池：</b>单体3.7V、满电4.2V；最大电流=容量×C。</li>
+    <li><b>传感器：</b>陀螺、加速度计、磁力计、气压计、GNSS。</li>
+    <li><b>模式：</b>自稳、定高、定点、返航RTH、自动任务。</li>
+    <li><b>链路：</b>遥控2.4G、图传5.8G，失控保护Failsafe。</li>
+    <li><b>合规：</b>实名登记、必要执照、合规空域飞行。</li>
+  </ul>
+</div>
+
+<div class="tab-pane" id="t2">
+  <div class="err-block">
+    <div class="eb-head">易错点 1 · 无人机与航模混淆</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把只能视距娱乐操控的航模等同于具备自主任务能力的无人机。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>无人机具备自主飞行、载荷和数据链路，航模主要视距内娱乐。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 2 · 失速概念</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>认为失速是发动机停车或速度绝对为零。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>失速是迎角超过临界值、气流分离导致升力骤降，与动力是否停车无必然关系。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 3 · KV 与螺旋桨搭配</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>高 KV 电机配大直径桨。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>高 KV 转速高扭矩小，配小桨；低 KV 配大桨，电流与电调要匹配。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 4 · 电池过放</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把单体电压放到远低于截止电压继续飞。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>单体约 3.6V 就应返航，过放损伤电池并有起火风险。</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane" id="t3">
+  <div class="tpl-block">
+    <h4>模板一 · 动力选配</h4>
+    <ol class="tpl-steps">
+      <li>按起飞重量确定所需总拉力和推重比。</li>
+      <li>选电机并确定 KV 与螺旋桨。</li>
+      <li>按最大电流选电调并留余量。</li>
+      <li>按电压、容量、C 值选电池并核算续航。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板二 · 航测任务规划</h4>
+    <ol class="tpl-steps">
+      <li>确定测区与地面分辨率、航高。</li>
+      <li>规划航线与航向、旁向重叠率。</li>
+      <li>设置像控点并检查 RTK/定位。</li>
+      <li>飞行采集后处理生成正射/三维成果。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板三 · 飞行前检查</h4>
+    <ol class="tpl-steps">
+      <li>检查桨叶、机架、电池电量与电压。</li>
+      <li>上电校准、确认搜星与返航点。</li>
+      <li>检查链路、模式与失控保护。</li>
+      <li>确认空域天气后起飞并监控电量。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="tab-pane" id="t4">
+  <table class="formula-tbl">
+    <thead><tr><th>公式</th><th>含义</th><th>条件</th></tr></thead>
+    <tbody>
+      <tr><td class="f-eq">L = ½ρv²S C_L</td><td>升力公式</td><td class="f-cond">机翼</td></tr>
+      <tr><td class="f-eq">I_max = 容量(Ah) × C</td><td>电池最大放电电流</td><td class="f-cond">LiPo</td></tr>
+      <tr><td class="f-eq">U = 3.7 × S（标称）</td><td>串联电池电压</td><td class="f-cond">S 节串联</td></tr>
+      <tr><td class="f-eq">KV = rpm / V</td><td>电机转速常数</td><td class="f-cond">无刷电机</td></tr>
+      <tr><td class="f-eq">推重比 = 总拉力 / 总重量</td><td>动力余量</td><td class="f-cond">整机</td></tr>
+    </tbody>
+  </table>
+</div>
+  </div>
+</div>
+
+<!-- 章节学习 -->
+<div class="view" id="view-study">
+<main>
+<!-- ===== 章节学习：无人机（扩充版） ===== -->
+<section class="chapter acc" id="ch1">
+  <div class="ch-head acc-head"><span class="ch-num">第一章</span><span class="ch-name">无人机概论</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.1 无人机的定义与分类</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>无人机的定义与无人机、航模的区别</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">无人机（UAV）是机上无驾驶员、利用无线电遥控或自主程序控制飞行的航空器，系统常称无人机系统（UAS），含飞行器、地面站和链路。与航模的核心区别在于无人机具备自主飞行、任务载荷和数据链路能力，而航模主要用于视距内娱乐操控。</p>
+            <ul class="key-list"><li>机上无驾驶员</li><li>遥控或自主控制</li><li>UAS 含飞行器、地面站、链路</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>无人机的分类</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">按飞行平台分为固定翼、多旋翼、无人直升机、垂直起降（VTOL）、飞艇等；按用途分为军用与民用（消费级、工业级）；按重量分为微型、轻型、小型、中型、大型；按动力分为电动、油动、混合动力；按航程与升限也可分类。</p>
+            <table class="cmp"><tr><th>平台</th><th>特点</th><th>典型用途</th></tr><tr><td>多旋翼</td><td>可悬停、易操作、续航短</td><td>航拍、巡检、植保</td></tr><tr><td>固定翼</td><td>速度快、续航长、需滑跑</td><td>测绘、巡线、长航时</td></tr><tr><td>无人直升机</td><td>载荷大、可悬停、结构复杂</td><td>重载、行业作业</td></tr><tr><td>VTOL</td><td>垂直起降+固定翼巡航</td><td>复杂地形作业</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>按重量分级与监管口径</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">民用无人机常按最大起飞重量划分为微型、轻型、小型、中型、大型，不同等级对应不同的登记、执照和运行要求；具体重量界限以现行民用航空管理规定为准。分级是确定合规义务的前提。</p>
+            <ul class="key-list"><li>重量越大，监管要求通常越严</li><li>分级界限随法规更新，以现行规定为准</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.2 系统组成、发展与应用</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>无人机系统的组成</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">无人机系统由飞行平台（机架、动力、飞控）、任务载荷、通信链路（遥控、数传、图传）和地面控制站组成，各部分协同完成飞行与任务。</p>
+            <ul class="key-list"><li>飞行平台是载体</li><li>载荷执行任务</li><li>链路与地面站负责控制监视</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>发展历程与应用领域</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">无人机起源于军事靶机，随传感器、电池和飞控技术发展走向民用。民用领域包括航空摄影、电力巡检、农林植保、测绘地理信息、应急救援、物流配送、环境监测、警用安防等。</p>
+            <ul class="key-list"><li>军事→工业→消费级发展</li><li>工业级强调可靠性与载荷</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch2">
+  <div class="ch-head acc-head"><span class="ch-num">第二章</span><span class="ch-name">无人机飞行原理</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.1 空气动力学基础</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>大气、伯努利原理与升力</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">伯努利原理：流速大处压强小、流速小处压强大。机翼上表面气流路径长、流速快、压强低，下表面压强高，压差形成升力；升力也可用牛顿第三定律（气流向下偏转的反作用）理解。升力 L=½ρv²S C_L。</p>
+            <div class="plain"><span class="p-t">大白话</span>升力不是“托”出来的玄学，而是上下翼面的压强差；速度越大、空气密度越大、翼面积和升力系数越大，升力越大。</div>
+            <ul class="key-list"><li>L=½ρv²S C_L</li><li>迎角增大在临界内升力系数增大</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>翼型、迎角与阻力</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">翼型参数有弦长、弯度、厚度；迎角是翼弦与相对气流夹角。阻力分寄生阻力（摩擦、压差、干扰）、诱导阻力（升力附带）和波阻，总阻力随速度变化存在最小阻力速度。迎角超过临界迎角会发生失速。</p>
+            <ul class="key-list"><li>失速是气流上翼面分离、升力骤降</li><li>诱导阻力低速时大、寄生阻力高速时大</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>空气密度及其影响因素</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">空气密度随海拔升高而减小、随温度升高而减小、随气压变化。密度减小使同样转速下螺旋桨拉力和电机散热下降，故高海拔、高温环境需降低载荷、重新匹配动力并注意电调电机温升。</p>
+            <ul class="key-list"><li>高海拔、高温→密度小→拉力下降</li><li>稀薄空气下散热变差，需防过热</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.2 飞行平衡、操纵与气象</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>三轴运动与多旋翼飞行操纵</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">航空器绕三轴运动：绕纵轴滚转、绕横轴俯仰、绕立轴偏航。多旋翼通过改变各电机转速差实现：升力差控制滚转与俯仰、反扭矩差控制偏航、整体增减油门控制升降。</p>
+            <table class="cmp"><tr><th>运动</th><th>轴</th><th>多旋翼实现</th></tr><tr><td>滚转</td><td>纵轴</td><td>左右电机转速差</td></tr><tr><td>俯仰</td><td>横轴</td><td>前后电机转速差</td></tr><tr><td>偏航</td><td>立轴</td><td>对角电机反扭矩差</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>稳定性、气象与环境影响</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">稳定性分静稳定与动稳定，飞控通过自动增稳维持姿态。气象因素中风（阵风、侧风）、温度、密度、降水、能见度和雷电都影响飞行，高海拔空气稀薄使升力和散热效率下降。</p>
+            <ul class="key-list"><li>逆风起飞增加相对气流、缩短滑跑</li><li>超出抗风等级应停飞</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch3">
+  <div class="ch-head acc-head"><span class="ch-num">第三章</span><span class="ch-name">动力系统</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.1 电机、电调与电池</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>无刷电机及其参数</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">多旋翼多用外转子三相无刷直流电机，功率密度高、寿命长。KV 值表示每伏电压空转转速（rpm/V），高 KV 配小桨、低 KV 配大桨；定子尺寸常用四位数字表示。</p>
+            <ul class="key-list"><li>无刷需电调驱动</li><li>KV 越高同电压转速越高、扭矩越小</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>电子调速器（电调）</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">电调（ESC）把飞控控制信号转换为三相交流电驱动电机，并支持油门调节；选型关注持续/峰值电流、支持电池节数、刷新频率和 BEC 供电。</p>
+            <ul class="key-list"><li>电调电流应留余量</li><li>多旋翼电调与电机一一对应</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>锂电池</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">动力锂电（LiPo）标称单体电压 3.7V、满电 4.2V、截止约 3.6V（勿过放）；S 表示串联节数、P 表示并联，容量单位 mAh，放电倍率 C 决定最大放电电流=容量×C。</p>
+            <div class="plain"><span class="p-t">大白话</span>“4S 1500mAh 30C”指 4 节串联、容量 1500、最大放电 45A；过充过放和鼓包都有安全隐患。</div>
+            <ul class="key-list"><li>最大电流 = 容量(Ah)×C</li><li>串联升压、并联增容</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.2 螺旋桨与动力匹配</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>螺旋桨参数与选型</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">螺旋桨用“直径×螺距”英寸表示，螺距是旋转一周理论前进距离；正反桨用于抵消反扭矩。大桨效率高但需低 KV 大扭矩电机，小桨响应快。</p>
+            <ul class="key-list"><li>直径螺距增大→拉力增大、电流增大</li><li>桨要与电机 KV、电调电流匹配</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>动力系统匹配与油动动力</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">动力匹配要使电机、电调、电池、螺旋桨工作在高效安全区间：先按起飞重量估总拉力（常取悬停油门 50% 左右），再选电机桨和电池。油动无人机用内燃机+燃油，续航长但复杂、振动大。</p>
+            <ul class="key-list"><li>推重比影响机动与安全余量</li><li>悬停效率决定续航</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>动力效率与续航、载重的关系</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">续航时间主要取决于电池可用能量与悬停（作业）功率：效率越高、悬停油门越低，同等电池续航越长。增加载荷会提高功率、缩短续航，需在载重、续航和安全余量间权衡，避免长期满负荷运行。</p>
+            <ul class="key-list"><li>能量 = 容量 × 电压</li><li>减重和提高悬停效率是延长续航的关键</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch4">
+  <div class="ch-head acc-head"><span class="ch-num">第四章</span><span class="ch-name">飞控与导航</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.1 飞控与传感器</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>飞控的功能与组成</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">飞控是无人机“大脑”，运行固件完成姿态解算、增稳、导航、任务调度和执行机构控制，含主控芯片、IMU、接口及电源，主流固件支持多种飞行模式。</p>
+            <ul class="key-list"><li>闭环控制：传感器→控制律→电机电调</li><li>飞控校准影响飞行安全</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>主要传感器</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">IMU 含陀螺仪（测角速度）、加速度计（测线加速度）；磁力计（电子罗盘）测航向；气压计测高度；GPS/北斗提供位置与速度；还可加测距、光流、视觉等传感器。</p>
+            <table class="cmp"><tr><th>传感器</th><th>测量量</th><th>作用</th></tr><tr><td>陀螺仪</td><td>角速度</td><td>姿态、增稳</td></tr><tr><td>加速度计</td><td>线加速度</td><td>姿态角、振动</td></tr><tr><td>磁力计</td><td>磁场方向</td><td>航向</td></tr><tr><td>气压计</td><td>气压</td><td>高度</td></tr><tr><td>GNSS</td><td>位置速度</td><td>定位导航</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.2 姿态解算、导航与飞行模式</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>姿态解算与导航</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">姿态解算融合陀螺仪、加速度计、磁力计数据（如互补滤波、卡尔曼滤波）得到姿态角；导航方式分卫星导航、惯性导航（INS）、视觉导航及组合导航，组合导航可互补误差。</p>
+            <ul class="key-list"><li>陀螺积分会漂移，需加速度计等校正</li><li>惯导自主但误差累积</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>飞行模式</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">常见模式有手动/自稳（姿态）模式、定高模式、定点（GPS）模式、返航（RTH）、自动任务（航线）、跟随、环绕等；失控时可触发自动返航或悬停保护。</p>
+            <ul class="key-list"><li>GPS 模式需搜星达标</li><li>一键返航设好返航高度与失联动作</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>失控保护（Failsafe）的逻辑</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">当遥控或数传信号丢失、持续超时，飞控按预设策略执行：GPS 有效且已记录返航点时自动返航降落，否则就地悬停至电量耗尽或原地降落；低电量也有独立保护。应在每次任务前确认失控动作与返航高度。</p>
+            <ul class="key-list"><li>信号超时触发，而非瞬时丢包</li><li>返航高度要高于沿途障碍物</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch5">
+  <div class="ch-head acc-head"><span class="ch-num">第五章</span><span class="ch-name">通信链路与地面站</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.1 遥控、数传与图传</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>遥控与数传链路</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">遥控链路传递操纵指令，常用 2.4GHz；数传链路在飞控与地面站间双向传递遥测与任务数据。链路关键指标为通信距离、延迟、抗干扰和丢包率，失控保护（Failsafe）必不可少。</p>
+            <ul class="key-list"><li>2.4GHz 天线短、抗干扰较好</li><li>丢包/超时触发失控保护</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>图传与通信频率</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">图传分模拟图传（延迟低、画质一般）和数字图传（高清、可加密）；常用频段 2.4GHz、5.8GHz，远距离可用更低频段。频率越高带宽大但绕射差、距离近。</p>
+            <ul class="key-list"><li>5.8GHz 常用于图传</li><li>同频段设备需防互扰</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.2 地面控制站</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>地面站功能与航线规划</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">地面站（软件/硬件）显示飞行姿态、位置、电量等遥测，支持参数调参、航线规划、任务编辑、电子围栏与回放分析；规划航线需设置航点、高度、速度和动作。</p>
+            <ul class="key-list"><li>电子围栏限制飞行区域</li><li>任务前检查链路与返航设置</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch6">
+  <div class="ch-head acc-head"><span class="ch-num">第六章</span><span class="ch-name">任务载荷与行业应用</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.1 云台与任务载荷</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>云台与相机</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">云台用无刷电机增稳隔离机体振动，保持相机姿态平稳，分两轴/三轴；相机指标看传感器、分辨率、帧率、镜头；测绘还需定位定姿（如 RTK、PPK）。</p>
+            <ul class="key-list"><li>云台增稳消除画面抖动</li><li>RTK 提高定位到厘米级</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>行业任务载荷</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">行业载荷包括多光谱/高光谱相机、红外热成像、激光雷达（LiDAR）、喊话器、探照灯、抛投装置、喷洒系统等，按任务选用。</p>
+            <ul class="key-list"><li>红外用于测温、夜视、巡检</li><li>LiDAR 用于三维建模、避障</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.2 典型行业应用</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>测绘、巡检与植保</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">测绘通过航测影像生成正射影像、地形与三维模型；电力/管线巡检用可见光与红外识别缺陷；农林植保进行喷洒、播种与长势监测，需规划作业航线与重叠率。</p>
+            <ul class="key-list"><li>航测设航向/旁向重叠率</li><li>植保关注喷幅、流量与亩用量</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>物流、应急与其他应用</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">物流配送实现短途运输；应急救援用于侦察、搜救、投送和通信中继；此外用于环境监测、水利、安防、影视等，行业应用强调合规、可靠与数据处理。</p>
+            <ul class="key-list"><li>应急场景要求快速部署</li><li>数据后处理是行业价值环节</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch7">
+  <div class="ch-head acc-head"><span class="ch-num">第七章</span><span class="ch-name">法规、安全与维护</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.1 空域管理与法规</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>空域管理与飞行申请</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">空域受管制，飞行应遵守空域分类与禁飞、限飞规定，在允许区域飞行，需要时提前申报飞行计划；机场净空区、人口密集区、重要设施周边通常禁飞。</p>
+            <ul class="key-list"><li>禁飞区含机场、军事管理区等</li><li>电子围栏与官方限飞数据结合判断</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>实名登记、执照与运行规则</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">民用无人机实行实名登记；按重量和用途，操控员可能需取得相应执照/合格证并遵守视距内、白天、限高限速等运行规则，经营性飞行还需符合资质要求。</p>
+            <div class="plain"><span class="p-t">大白话</span>合规三件套：实名登记、必要的执照、按规则在合规空域飞行；具体标准以最新民用航空管理规定为准。</div>
+            <ul class="key-list"><li>执照分视距内驾驶员、超视距机长等</li><li>规则随法规更新，以现行规定为准</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.2 飞行安全与维护保养</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>飞行安全与应急处置</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">飞行前检查电量、桨、链路、搜星、返航点与模式；飞行中保持视距、远离人群障碍和干扰源；遇到失控、低电量、振动异常按预案处置，避免伤人。</p>
+            <ul class="key-list"><li>低电量分级报警、及时返航</li><li>锂电池防火、防短路、防鼓包</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>维护保养与故障排查</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">定期检查桨叶、电机、接插件、机架和固件，保持清洁紧固；电池规范存储（约半电保存）；按现象排查动力、链路、传感器与校准问题，做好记录。</p>
+            <ul class="key-list"><li>桨有裂纹立即更换</li><li>长期存放电池定期补电</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>常见故障现象与排查方向</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">按现象定位：异常振动查桨平衡、电机轴承和紧固；飘移/偏航查指南针校准、IMU 校准和重心；掉高/动力不足查电池电压、电调电流和桨匹配；图传卡顿查频段干扰、天线和距离。</p>
+            <table class="cmp"><tr><th>现象</th><th>优先排查</th></tr><tr><td>异常振动</td><td>桨、电机轴承、紧固件</td></tr><tr><td>姿态飘移</td><td>指南针/IMU 校准、重心</td></tr><tr><td>动力掉高</td><td>电池、电调、桨匹配</td></tr><tr><td>图传卡顿</td><td>干扰、天线、距离</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+</main>
+</div>
+
+<script>
+var COURSE={"key": "uav", "name": "无人机", "brand": "UAV", "intro": "以无人机技术与应用课程为蓝本，覆盖无人机概论与分类、飞行原理、动力系统、飞控与导航、通信链路与地面站、任务载荷与行业应用、法规安全与维护。按“认识系统 → 理解原理 → 掌握部件 → 学会应用 → 合规飞行”的路径，把无人机系统、飞行与法规知识转化为应考与实操能力。", "theme": {"--primary": "#0f766e", "--primary-d": "#134e4a", "--cyan": "#0891b2", "--cyan-l": "#5eead4"}, "examCount": 20, "examMinutes": 40, "chapters": [{"id": 1, "name": "无人机概论"}, {"id": 2, "name": "无人机飞行原理"}, {"id": 3, "name": "动力系统"}, {"id": 4, "name": "飞控与导航"}, {"id": 5, "name": "通信链路与地面站"}, {"id": 6, "name": "任务载荷与行业应用"}, {"id": 7, "name": "法规、安全与维护"}], "plan": [{"day": "第 1 天 · 概论", "tasks": ["掌握无人机定义与分类", "理解系统组成", "了解应用领域", "完成第 1 章自测"]}, {"day": "第 2 天 · 飞行原理", "tasks": ["理解伯努利与升力", "分清阻力类型", "理解三轴操纵", "完成第 2 章练习"]}, {"day": "第 3 天 · 动力", "tasks": ["掌握无刷电机与电调", "理解锂电池参数", "会匹配螺旋桨", "完成第 3 章练习"]}, {"day": "第 4 天 · 飞控导航", "tasks": ["认识各类传感器", "理解姿态解算", "了解自动飞行模式", "完成第 4 章练习"]}, {"day": "第 5 天 · 链路地面站", "tasks": ["分清遥控数传图传", "了解通信频率", "会用地面站", "完成第 5 章练习"]}, {"day": "第 6 天 · 载荷应用", "tasks": ["了解云台相机", "认识行业载荷", "梳理典型应用", "完成第 6 章练习"]}, {"day": "第 7 天 · 法规安全冲刺", "tasks": ["掌握实名登记与执照", "了解空域管理", "掌握安全与维护", "完成模拟考试并回顾错题"]}]};
+
+var BANK_FULL = [{"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "无人机定义", "q": "无人机是机上有无驾驶员的航空器？", "opts": ["无驾驶员", "有驾驶员", "有乘客", "随机"], "a": 0, "exp": "机上无驾驶员。", "id": 1}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "英文缩写", "q": "无人机系统的英文缩写是？", "opts": ["UAS", "GPS", "ESC", "IMU"], "a": 0, "exp": "UAS。", "id": 2}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "无人机航模", "q": "无人机区别于航模的关键能力是？", "opts": ["自主飞行与数据链路", "颜色更鲜艳", "体积更大", "只能视距操控"], "a": 0, "exp": "无人机可自主、带链路载荷。", "id": 3}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "平台分类", "q": "可悬停、易操作但续航较短的平台是？", "opts": ["多旋翼", "固定翼", "滑翔机", "飞艇"], "a": 0, "exp": "多旋翼可悬停续航短。", "id": 4}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "平台分类", "q": "速度快、续航长但通常需要滑跑的是？", "opts": ["固定翼", "多旋翼", "直升机", "降落伞"], "a": 0, "exp": "固定翼需滑跑。", "id": 5}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "垂直起降", "q": "兼具垂直起降与固定翼巡航的是？", "opts": ["VTOL", "普通多旋翼", "航模", "气球"], "a": 0, "exp": "VTOL。", "id": 6}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "重量分类", "q": "按重量对无人机分级，下列哪项是常见分级？", "opts": ["微型、轻型、小型、中型、大型", "红黄蓝", "一二三四级", "快慢级"], "a": 0, "exp": "按重量五档。", "id": 7}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "系统组成", "q": "无人机系统不含下列哪项？", "opts": ["跑道指挥塔", "飞行平台", "任务载荷", "地面站"], "a": 0, "exp": "系统含平台、载荷、链路、地面站。", "id": 8}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "无人机只能用电动机驱动。", "opts": ["正确", "错误"], "a": 1, "exp": "也有油动、混合动力。", "id": 9}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "无人直升机载荷较大且可悬停。", "opts": ["正确", "错误"], "a": 0, "exp": "直升机重载可悬停。", "id": 10}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "伯努利", "q": "伯努利原理：流速大处压强？", "opts": ["小", "大", "不变", "为零"], "a": 0, "exp": "流速大压强小。", "id": 11}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "升力", "q": "机翼升力主要来自上下翼面的？", "opts": ["压强差", "温度差", "质量差", "颜色差"], "a": 0, "exp": "压差形成升力。", "id": 12}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "升力公式", "q": "升力公式 L=½ρv²S×？", "opts": ["C_L", "C", "m", "t"], "a": 0, "exp": "含升力系数。", "id": 13}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "迎角", "q": "翼弦与相对气流方向的夹角称？", "opts": ["迎角", "螺距", "弦长", "弯度"], "a": 0, "exp": "迎角。", "id": 14}, {"ch": 2, "type": "single", "lv": 3, "hot": 1, "kp": "失速", "q": "迎角超过临界迎角会发生？", "opts": ["失速", "加速", "增压", "停车必然"], "a": 0, "exp": "气流分离升力骤降。", "id": 15}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "阻力", "q": "由产生升力附带而来的阻力是？", "opts": ["诱导阻力", "摩擦阻力", "干扰阻力", "波阻"], "a": 0, "exp": "诱导阻力。", "id": 16}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "阻力", "q": "低速时占比较大的阻力是？", "opts": ["诱导阻力", "寄生阻力", "波阻", "零阻力"], "a": 0, "exp": "低速诱导阻力大。", "id": 17}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "滚转", "q": "航空器绕纵轴的运动称？", "opts": ["滚转", "俯仰", "偏航", "升降"], "a": 0, "exp": "绕纵轴滚转。", "id": 18}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "俯仰", "q": "绕横轴的运动称？", "opts": ["俯仰", "滚转", "偏航", "平移"], "a": 0, "exp": "俯仰绕横轴。", "id": 19}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "偏航", "q": "绕立轴的运动称？", "opts": ["偏航", "俯仰", "滚转", "俯冲"], "a": 0, "exp": "偏航绕立轴。", "id": 20}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "多旋翼操纵", "q": "多旋翼偏航靠什么差实现？", "opts": ["对角电机反扭矩差", "油门一致", "重量差", "颜色差"], "a": 0, "exp": "反扭矩差。", "id": 21}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "气象", "q": "逆风起飞的好处是？", "opts": ["增加相对气流、缩短滑跑", "增加阻力变慢", "无影响", "降低升力"], "a": 0, "exp": "逆风相对速度大。", "id": 22}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "高海拔空气稀薄会使升力和散热效率下降。", "opts": ["正确", "错误"], "a": 0, "exp": "密度小影响升力散热。", "id": 23}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "失速等同于发动机停车。", "opts": ["正确", "错误"], "a": 1, "exp": "失速是迎角超限，与动力无必然关系。", "id": 24}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "电机", "q": "多旋翼常用的电机类型是？", "opts": ["三相无刷电机", "有刷电机", "步进电机", "内燃机"], "a": 0, "exp": "外转子无刷。", "id": 25}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "KV", "q": "KV 值表示每伏电压对应的？", "opts": ["空转转速", "扭矩", "电流", "功率"], "a": 0, "exp": "rpm/V。", "id": 26}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "KV搭配", "q": "高 KV 电机应搭配？", "opts": ["小螺旋桨", "大螺旋桨", "重桨", "任意桨"], "a": 0, "exp": "高KV配小桨。", "id": 27}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "电调", "q": "电子调速器的缩写是？", "opts": ["ESC", "GPS", "IMU", "BEC"], "a": 0, "exp": "ESC。", "id": 28}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "电调作用", "q": "电调的主要作用是？", "opts": ["驱动无刷电机并调油门", "发电", "定位", "拍摄"], "a": 0, "exp": "电调驱动电机。", "id": 29}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "锂电池", "q": "LiPo 单体标称电压是？", "opts": ["3.7V", "5V", "1.5V", "12V"], "a": 0, "exp": "标称3.7。", "id": 30}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "满电电压", "q": "LiPo 单体满电电压约为？", "opts": ["4.2V", "3.7V", "5V", "3V"], "a": 0, "exp": "满电4.2。", "id": 31}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "过放", "q": "LiPo 单体建议截止电压约为？", "opts": ["3.6V", "2V", "4.2V", "5V"], "a": 0, "exp": "勿低于约3.6。", "id": 32}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "放电倍率", "q": "电池最大放电电流=容量×？", "opts": ["C", "S", "P", "V"], "a": 0, "exp": "乘倍率C。", "id": 33}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串并联", "q": "电池串联的作用是？", "opts": ["升高电压", "增加容量", "降低电流", "减轻重量"], "a": 0, "exp": "串联升压。", "id": 34}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "螺旋桨", "q": "螺旋桨规格“1045”中 10 通常指？", "opts": ["直径10英寸", "螺距10", "10克", "10伏"], "a": 0, "exp": "直径×螺距。", "id": 35}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "正反桨", "q": "多旋翼使用正反桨主要为了抵消？", "opts": ["反扭矩", "升力", "重力", "电压"], "a": 0, "exp": "抵消反扭矩。", "id": 36}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "电调选型电流应留有安全余量。", "opts": ["正确", "错误"], "a": 0, "exp": "留余量防过载。", "id": 37}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "电池并联主要提高电压。", "opts": ["正确", "错误"], "a": 1, "exp": "并联增容，串联升压。", "id": 38}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "飞控", "q": "无人机的“大脑”是？", "opts": ["飞控", "电机", "桨", "外壳"], "a": 0, "exp": "飞控。", "id": 39}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "IMU", "q": "IMU 主要包含陀螺仪和？", "opts": ["加速度计", "相机", "电池", "喇叭"], "a": 0, "exp": "IMU含陀螺加速度计。", "id": 40}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "陀螺仪", "q": "陀螺仪测量的是？", "opts": ["角速度", "位置", "温度", "高度"], "a": 0, "exp": "角速度。", "id": 41}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "加速度计", "q": "加速度计测量的是？", "opts": ["线加速度", "角度位置", "磁场", "气压"], "a": 0, "exp": "线加速度。", "id": 42}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "磁力计", "q": "磁力计（电子罗盘）测量？", "opts": ["航向", "高度", "速度", "距离"], "a": 0, "exp": "航向。", "id": 43}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "气压计", "q": "气压计主要用于测量？", "opts": ["高度", "航向", "位置", "扭矩"], "a": 0, "exp": "气压高度。", "id": 44}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "GNSS", "q": "GPS/北斗提供的是？", "opts": ["位置与速度", "姿态角", "气压", "温度"], "a": 0, "exp": "定位测速。", "id": 45}, {"ch": 4, "type": "single", "lv": 3, "hot": 0, "kp": "姿态解算", "q": "融合多传感器求姿态角常用互补滤波或？", "opts": ["卡尔曼滤波", "傅里叶", "泰勒展开", "贪心算法"], "a": 0, "exp": "卡尔曼滤波。", "id": 46}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "惯性导航", "q": "惯性导航的主要缺点是？", "opts": ["误差随时间累积", "需要外部信号", "无法自主", "成本为零"], "a": 0, "exp": "惯导漂移累积。", "id": 47}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "飞行模式", "q": "依赖 GPS 保持位置的模式是？", "opts": ["定点模式", "手动模式", "定高模式", "纯手动"], "a": 0, "exp": "定点需GPS。", "id": 48}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "返航", "q": "一键返航的缩写是？", "opts": ["RTH", "ESC", "IMU", "VTOL"], "a": 0, "exp": "Return To Home。", "id": 49}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "陀螺积分时间长会产生漂移。", "opts": ["正确", "错误"], "a": 0, "exp": "需其他传感器校正。", "id": 50}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "自动任务模式可按预设航线飞行。", "opts": ["正确", "错误"], "a": 0, "exp": "航线自主飞行。", "id": 51}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "遥控频段", "q": "遥控链路常用的频段是？", "opts": ["2.4GHz", "5.8GHz", "红外线", "声波"], "a": 0, "exp": "遥控常用2.4G。", "id": 52}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "图传频段", "q": "图传常用的频段是？", "opts": ["5.8GHz", "超声波", "可见光", "次声波"], "a": 0, "exp": "图传5.8G。", "id": 53}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "图传类型", "q": "延迟较低的传统图传是？", "opts": ["模拟图传", "数字图传", "胶片", "无图传"], "a": 0, "exp": "模拟延迟低。", "id": 54}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "图传类型", "q": "高清、可加密的图传是？", "opts": ["数字图传", "模拟图传", "黑白图传", "无"], "a": 0, "exp": "数字高清。", "id": 55}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "失控保护", "q": "链路丢失时触发的保护机制称？", "opts": ["Failsafe", "定高", "校准", "增稳"], "a": 0, "exp": "失控保护。", "id": 56}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "频率特性", "q": "频率越高的无线电信号通常？", "opts": ["带宽大但绕射差", "距离越远越好", "穿透越强", "无衰减"], "a": 0, "exp": "高频绕射差。", "id": 57}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "地面站", "q": "地面站不能完成的功能是？", "opts": ["直接给电池充电", "航线规划", "参数调参", "遥测显示"], "a": 0, "exp": "地面站不负责充电。", "id": 58}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "电子围栏", "q": "电子围栏的作用是？", "opts": ["限制飞行区域", "增加升力", "充电", "拍摄"], "a": 0, "exp": "区域限制。", "id": 59}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "数传链路在飞控与地面站间双向传递数据。", "opts": ["正确", "错误"], "a": 0, "exp": "双向遥测。", "id": 60}, {"ch": 5, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "同一频段多设备同时工作不会产生干扰。", "opts": ["正确", "错误"], "a": 1, "exp": "需防同频互扰。", "id": 61}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "云台", "q": "保持相机姿态平稳、隔离振动的装置是？", "opts": ["云台", "电调", "螺旋桨", "起落架"], "a": 0, "exp": "云台增稳。", "id": 62}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "RTK", "q": "RTK 定位可达到的精度级别是？", "opts": ["厘米级", "公里级", "米级十位数", "无定位"], "a": 0, "exp": "RTK厘米级。", "id": 63}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "红外", "q": "红外热成像载荷主要用于？", "opts": ["测温与夜视", "测距发电", "增加升力", "充电"], "a": 0, "exp": "红外测温夜视。", "id": 64}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "激光雷达", "q": "用于三维建模和避障的载荷是？", "opts": ["LiDAR", "喊话器", "探照灯", "普通胶卷"], "a": 0, "exp": "激光雷达。", "id": 65}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "多光谱", "q": "用于作物长势监测的载荷是？", "opts": ["多光谱相机", "普通喇叭", "抛投器", "起落架"], "a": 0, "exp": "多光谱。", "id": 66}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "航测重叠", "q": "航测为保证拼接需要设置？", "opts": ["航向与旁向重叠率", "更大音量", "更少电池", "无重叠"], "a": 0, "exp": "重叠率。", "id": 67}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "植保", "q": "植保作业关注喷幅、流量和？", "opts": ["亩用量", "颜色", "音乐", "座位数"], "a": 0, "exp": "亩用量。", "id": 68}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "物流", "q": "无人机物流主要完成？", "opts": ["短途运输", "长途客运", "地下采矿", "水下作业"], "a": 0, "exp": "短途配送。", "id": 69}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "测绘成果可生成正射影像和三维模型。", "opts": ["正确", "错误"], "a": 0, "exp": "航测成果。", "id": 70}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "抛投装置属于任务载荷。", "opts": ["正确", "错误"], "a": 0, "exp": "抛投为载荷。", "id": 71}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "禁飞区", "q": "机场净空区通常属于？", "opts": ["禁飞区", "自由飞行区", "任意区", "娱乐区"], "a": 0, "exp": "机场周边禁飞。", "id": 72}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "实名登记", "q": "民用无人机按规定应进行？", "opts": ["实名登记", "颜色登记", "音乐登记", "无需登记"], "a": 0, "exp": "实名登记。", "id": 73}, {"ch": 7, "type": "single", "lv": 3, "hot": 0, "kp": "执照", "q": "超视距运行的操控人员通常需要？", "opts": ["相应执照/合格证", "无需任何资质", "仅视力证明", "停车证"], "a": 0, "exp": "需执照。", "id": 74}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "飞行计划", "q": "在管制空域飞行需要时应？", "opts": ["提前申报飞行计划", "随意起飞", "夜间偷飞", "无需通信"], "a": 0, "exp": "申报计划。", "id": 75}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "飞行前检查", "q": "起飞前不需要检查的是？", "opts": ["机身颜色喜好", "电量", "桨叶", "返航点"], "a": 0, "exp": "颜色非检查项。", "id": 76}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "低电量", "q": "低电量报警时应？", "opts": ["及时返航", "继续远飞", "关闭所有信号", "加速爬升"], "a": 0, "exp": "低电量返航。", "id": 77}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "电池安全", "q": "锂电池存储较安全的状态是？", "opts": ["约半电保存", "满电长期存放", "亏电存放", "暴晒存放"], "a": 0, "exp": "半电存储。", "id": 78}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "桨叶", "q": "桨叶出现裂纹应？", "opts": ["立即更换", "继续使用", "用胶带即可", "忽略"], "a": 0, "exp": "裂纹更换。", "id": 79}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "人口密集区一般不适合随意飞行。", "opts": ["正确", "错误"], "a": 0, "exp": "安全与法规要求。", "id": 80}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "鼓包的锂电池仍可放心继续使用。", "opts": ["正确", "错误"], "a": 1, "exp": "鼓包有危险应停用。", "id": 81}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1300mAh、20C 电池最大放电电流(A)为？", "opts": ["25", "28", "27", "26"], "a": 3, "exp": "I=容量(Ah)×C=26A。", "id": 82}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1300mAh、25C 电池最大放电电流(A)为？", "opts": ["34", "33", "31", "32"], "a": 3, "exp": "I=容量(Ah)×C=32A。", "id": 83}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1300mAh、30C 电池最大放电电流(A)为？", "opts": ["40", "39", "38", "41"], "a": 1, "exp": "I=容量(Ah)×C=39A。", "id": 84}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1300mAh、40C 电池最大放电电流(A)为？", "opts": ["51", "53", "52", "54"], "a": 2, "exp": "I=容量(Ah)×C=52A。", "id": 85}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1500mAh、20C 电池最大放电电流(A)为？", "opts": ["30", "29", "32", "31"], "a": 0, "exp": "I=容量(Ah)×C=30A。", "id": 86}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1500mAh、25C 电池最大放电电流(A)为？", "opts": ["40", "39", "37", "38"], "a": 3, "exp": "I=容量(Ah)×C=38A。", "id": 87}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1500mAh、30C 电池最大放电电流(A)为？", "opts": ["47", "46", "45", "44"], "a": 2, "exp": "I=容量(Ah)×C=45A。", "id": 88}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "1500mAh、40C 电池最大放电电流(A)为？", "opts": ["62", "60", "61", "59"], "a": 1, "exp": "I=容量(Ah)×C=60A。", "id": 89}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "2200mAh、20C 电池最大放电电流(A)为？", "opts": ["44", "46", "43", "45"], "a": 0, "exp": "I=容量(Ah)×C=44A。", "id": 90}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "2200mAh、25C 电池最大放电电流(A)为？", "opts": ["57", "56", "55", "54"], "a": 2, "exp": "I=容量(Ah)×C=55A。", "id": 91}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "2200mAh、30C 电池最大放电电流(A)为？", "opts": ["65", "66", "67", "68"], "a": 1, "exp": "I=容量(Ah)×C=66A。", "id": 92}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "2200mAh、40C 电池最大放电电流(A)为？", "opts": ["88", "87", "89", "90"], "a": 0, "exp": "I=容量(Ah)×C=88A。", "id": 93}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "3000mAh、20C 电池最大放电电流(A)为？", "opts": ["61", "59", "62", "60"], "a": 3, "exp": "I=容量(Ah)×C=60A。", "id": 94}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "3000mAh、25C 电池最大放电电流(A)为？", "opts": ["75", "77", "76", "74"], "a": 0, "exp": "I=容量(Ah)×C=75A。", "id": 95}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "3000mAh、30C 电池最大放电电流(A)为？", "opts": ["92", "89", "91", "90"], "a": 3, "exp": "I=容量(Ah)×C=90A。", "id": 96}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "3000mAh、40C 电池最大放电电流(A)为？", "opts": ["121", "120", "119", "122"], "a": 1, "exp": "I=容量(Ah)×C=120A。", "id": 97}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "4000mAh、20C 电池最大放电电流(A)为？", "opts": ["79", "80", "82", "81"], "a": 1, "exp": "I=容量(Ah)×C=80A。", "id": 98}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "4000mAh、25C 电池最大放电电流(A)为？", "opts": ["102", "101", "99", "100"], "a": 3, "exp": "I=容量(Ah)×C=100A。", "id": 99}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "4000mAh、30C 电池最大放电电流(A)为？", "opts": ["119", "122", "121", "120"], "a": 3, "exp": "I=容量(Ah)×C=120A。", "id": 100}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "4000mAh、40C 电池最大放电电流(A)为？", "opts": ["162", "159", "160", "161"], "a": 2, "exp": "I=容量(Ah)×C=160A。", "id": 101}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "5000mAh、20C 电池最大放电电流(A)为？", "opts": ["101", "100", "102", "99"], "a": 1, "exp": "I=容量(Ah)×C=100A。", "id": 102}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "5000mAh、25C 电池最大放电电流(A)为？", "opts": ["126", "127", "124", "125"], "a": 3, "exp": "I=容量(Ah)×C=125A。", "id": 103}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "5000mAh、30C 电池最大放电电流(A)为？", "opts": ["150", "149", "152", "151"], "a": 0, "exp": "I=容量(Ah)×C=150A。", "id": 104}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "放电电流", "q": "5000mAh、40C 电池最大放电电流(A)为？", "opts": ["201", "199", "202", "200"], "a": 3, "exp": "I=容量(Ah)×C=200A。", "id": 105}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "1S 电池标称电压(V)为？", "opts": ["4.81", "3.15", "4.25", "3.70"], "a": 3, "exp": "3.7×1=3.7V。", "id": 106}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "1S 电池满电电压(V)为？", "opts": ["4.20", "3.57", "5.46", "4.83"], "a": 0, "exp": "4.2×1=4.2V。", "id": 107}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "2S 电池标称电压(V)为？", "opts": ["7.40", "8.51", "6.29", "9.62"], "a": 0, "exp": "3.7×2=7.4V。", "id": 108}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "2S 电池满电电压(V)为？", "opts": ["8.40", "9.66", "10.92", "7.14"], "a": 0, "exp": "4.2×2=8.4V。", "id": 109}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "3S 电池标称电压(V)为？", "opts": ["11.10", "12.77", "14.43", "9.44"], "a": 0, "exp": "3.7×3=11.1V。", "id": 110}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "3S 电池满电电压(V)为？", "opts": ["16.38", "12.60", "14.49", "10.71"], "a": 1, "exp": "4.2×3=12.6V。", "id": 111}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "4S 电池标称电压(V)为？", "opts": ["14.80", "12.58", "17.02", "19.24"], "a": 0, "exp": "3.7×4=14.8V。", "id": 112}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "4S 电池满电电压(V)为？", "opts": ["19.32", "21.84", "16.80", "14.28"], "a": 2, "exp": "4.2×4=16.8V。", "id": 113}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "5S 电池标称电压(V)为？", "opts": ["24.05", "21.27", "18.50", "15.72"], "a": 2, "exp": "3.7×5=18.5V。", "id": 114}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "5S 电池满电电压(V)为？", "opts": ["21.00", "27.30", "17.85", "24.15"], "a": 0, "exp": "4.2×5=21.0V。", "id": 115}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "6S 电池标称电压(V)为？", "opts": ["22.20", "28.86", "25.53", "18.87"], "a": 0, "exp": "3.7×6=22.2V。", "id": 116}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "6S 电池满电电压(V)为？", "opts": ["21.42", "25.20", "28.98", "32.76"], "a": 1, "exp": "4.2×6=25.2V。", "id": 117}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "7S 电池标称电压(V)为？", "opts": ["25.90", "22.02", "33.67", "29.79"], "a": 0, "exp": "3.7×7=25.9V。", "id": 118}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "7S 电池满电电压(V)为？", "opts": ["38.22", "29.40", "24.99", "33.81"], "a": 1, "exp": "4.2×7=29.4V。", "id": 119}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "串联电压", "q": "8S 电池标称电压(V)为？", "opts": ["25.16", "29.60", "34.04", "38.48"], "a": 1, "exp": "3.7×8=29.6V。", "id": 120}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "满电电压", "q": "8S 电池满电电压(V)为？", "opts": ["38.64", "33.60", "43.68", "28.56"], "a": 1, "exp": "4.2×8=33.6V。", "id": 121}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=900、电压 11.1V 时空转转速(rpm)为？", "opts": ["10040", "10090", "9990", "9940"], "a": 2, "exp": "转速=KV×V=9990。", "id": 122}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=900、电压 14.8V 时空转转速(rpm)为？", "opts": ["13320", "13370", "13270", "13420"], "a": 0, "exp": "转速=KV×V=13320。", "id": 123}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=900、电压 16.8V 时空转转速(rpm)为？", "opts": ["15120", "15070", "15220", "15170"], "a": 0, "exp": "转速=KV×V=15120。", "id": 124}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=1400、电压 11.1V 时空转转速(rpm)为？", "opts": ["15540", "15640", "15490", "15590"], "a": 0, "exp": "转速=KV×V=15540。", "id": 125}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=1400、电压 14.8V 时空转转速(rpm)为？", "opts": ["20720", "20770", "20820", "20670"], "a": 0, "exp": "转速=KV×V=20720。", "id": 126}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=1400、电压 16.8V 时空转转速(rpm)为？", "opts": ["23570", "23620", "23520", "23470"], "a": 2, "exp": "转速=KV×V=23520。", "id": 127}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=2300、电压 11.1V 时空转转速(rpm)为？", "opts": ["25480", "25580", "25630", "25530"], "a": 3, "exp": "转速=KV×V=25530。", "id": 128}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=2300、电压 14.8V 时空转转速(rpm)为？", "opts": ["34090", "33990", "34040", "34140"], "a": 2, "exp": "转速=KV×V=34040。", "id": 129}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "电机转速", "q": "KV=2300、电压 16.8V 时空转转速(rpm)为？", "opts": ["38690", "38590", "38640", "38740"], "a": 2, "exp": "转速=KV×V=38640。", "id": 130}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "2200mAh、平均电流 8A，估算续航(分钟)为？", "opts": ["15", "18", "17", "16"], "a": 3, "exp": "时间=60×容量Ah/电流=16分钟。", "id": 131}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "2200mAh、平均电流 10A，估算续航(分钟)为？", "opts": ["13", "14", "15", "12"], "a": 0, "exp": "时间=60×容量Ah/电流=13分钟。", "id": 132}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "2200mAh、平均电流 15A，估算续航(分钟)为？", "opts": ["10", "8", "9", "11"], "a": 2, "exp": "时间=60×容量Ah/电流=9分钟。", "id": 133}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "2200mAh、平均电流 20A，估算续航(分钟)为？", "opts": ["6", "7", "8", "9"], "a": 1, "exp": "时间=60×容量Ah/电流=7分钟。", "id": 134}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "2200mAh、平均电流 25A，估算续航(分钟)为？", "opts": ["5", "4", "7", "6"], "a": 0, "exp": "时间=60×容量Ah/电流=5分钟。", "id": 135}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "3000mAh、平均电流 8A，估算续航(分钟)为？", "opts": ["24", "21", "22", "23"], "a": 2, "exp": "时间=60×容量Ah/电流=22分钟。", "id": 136}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "3000mAh、平均电流 10A，估算续航(分钟)为？", "opts": ["18", "20", "17", "19"], "a": 0, "exp": "时间=60×容量Ah/电流=18分钟。", "id": 137}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "3000mAh、平均电流 15A，估算续航(分钟)为？", "opts": ["11", "12", "13", "14"], "a": 1, "exp": "时间=60×容量Ah/电流=12分钟。", "id": 138}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "3000mAh、平均电流 20A，估算续航(分钟)为？", "opts": ["10", "8", "11", "9"], "a": 3, "exp": "时间=60×容量Ah/电流=9分钟。", "id": 139}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "3000mAh、平均电流 25A，估算续航(分钟)为？", "opts": ["7", "8", "6", "9"], "a": 0, "exp": "时间=60×容量Ah/电流=7分钟。", "id": 140}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "4000mAh、平均电流 8A，估算续航(分钟)为？", "opts": ["29", "32", "30", "31"], "a": 2, "exp": "时间=60×容量Ah/电流=30分钟。", "id": 141}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "4000mAh、平均电流 10A，估算续航(分钟)为？", "opts": ["23", "25", "26", "24"], "a": 3, "exp": "时间=60×容量Ah/电流=24分钟。", "id": 142}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "4000mAh、平均电流 15A，估算续航(分钟)为？", "opts": ["18", "16", "15", "17"], "a": 1, "exp": "时间=60×容量Ah/电流=16分钟。", "id": 143}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "4000mAh、平均电流 20A，估算续航(分钟)为？", "opts": ["11", "14", "13", "12"], "a": 3, "exp": "时间=60×容量Ah/电流=12分钟。", "id": 144}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "4000mAh、平均电流 25A，估算续航(分钟)为？", "opts": ["9", "11", "12", "10"], "a": 3, "exp": "时间=60×容量Ah/电流=10分钟。", "id": 145}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "5000mAh、平均电流 8A，估算续航(分钟)为？", "opts": ["40", "38", "37", "39"], "a": 1, "exp": "时间=60×容量Ah/电流=38分钟。", "id": 146}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "5000mAh、平均电流 10A，估算续航(分钟)为？", "opts": ["29", "31", "30", "32"], "a": 2, "exp": "时间=60×容量Ah/电流=30分钟。", "id": 147}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "5000mAh、平均电流 15A，估算续航(分钟)为？", "opts": ["22", "20", "19", "21"], "a": 1, "exp": "时间=60×容量Ah/电流=20分钟。", "id": 148}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "5000mAh、平均电流 20A，估算续航(分钟)为？", "opts": ["16", "14", "15", "17"], "a": 2, "exp": "时间=60×容量Ah/电流=15分钟。", "id": 149}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "5000mAh、平均电流 25A，估算续航(分钟)为？", "opts": ["11", "12", "13", "14"], "a": 1, "exp": "时间=60×容量Ah/电流=12分钟。", "id": 150}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "6000mAh、平均电流 8A，估算续航(分钟)为？", "opts": ["44", "46", "47", "45"], "a": 3, "exp": "时间=60×容量Ah/电流=45分钟。", "id": 151}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "6000mAh、平均电流 10A，估算续航(分钟)为？", "opts": ["37", "35", "38", "36"], "a": 3, "exp": "时间=60×容量Ah/电流=36分钟。", "id": 152}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "6000mAh、平均电流 15A，估算续航(分钟)为？", "opts": ["25", "23", "24", "26"], "a": 2, "exp": "时间=60×容量Ah/电流=24分钟。", "id": 153}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "6000mAh、平均电流 20A，估算续航(分钟)为？", "opts": ["18", "19", "17", "20"], "a": 0, "exp": "时间=60×容量Ah/电流=18分钟。", "id": 154}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "续航估算", "q": "6000mAh、平均电流 25A，估算续航(分钟)为？", "opts": ["15", "13", "14", "16"], "a": 2, "exp": "时间=60×容量Ah/电流=14分钟。", "id": 155}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "多旋翼无人机通过改变各电机转速来实现姿态控制。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 156}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "固定翼无人机的升力主要由机翼产生。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 157}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "无人机可采用电动、油动或混合动力。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 158}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "升力与空气密度、飞行速度和翼面积有关。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 159}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "螺旋桨旋转会产生与转向相反的反扭矩。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 160}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "重心位置会影响无人机的稳定性和操纵性。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 161}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "无刷电机相比有刷电机通常维护更少、寿命更长。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 162}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "电调依据飞控信号调节电机转速。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 163}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "锂电池应避免短路、过充和过放。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 164}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "飞控可对无人机进行自动增稳控制。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 165}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "气压计高度测量会受天气气压变化影响。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 166}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "GPS 信号在遮挡环境下可能变弱或失锁。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 167}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "指南针容易受附近金属和电磁环境干扰。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 168}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "通信距离受发射功率、天线和环境影响。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 169}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "图传延迟会影响高速飞行时的操纵。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 170}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "地面站可实时显示遥测数据并记录飞行日志。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 171}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "云台可抵消飞行器姿态变化以保持画面稳定。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 172}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "红外相机可在夜间或低能见度下获取热图像。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 173}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "激光雷达通过发射激光测量距离构建点云。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 174}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "植保无人机可提高喷洒效率并减少人员接触。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 175}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "飞行前应确认返航点已正确记录。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 176}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "强风超过设备抗风等级时应停止飞行。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 177}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "无人机维护应检查紧固件和接插件是否松动。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 178}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "存放锂电池应远离易燃物并保持合适电量。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 179}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "消费级无人机通常以多旋翼平台为主。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 180}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "工业级无人机更强调可靠性、续航和载荷能力。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 181}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "机翼上表面通常设计得比下表面更弯以加快气流。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 182}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "重心过于靠前或靠后都会影响俯仰平衡。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 183}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "侧风飞行需要操纵器进行方向补偿。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 184}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "外转子无刷电机转动部分位于定子外侧。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 185}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "螺旋桨螺距越大，相同转速下理论前进距离越大。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 186}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "电调发热过大可能导致限功率或保护停机。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 187}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "加速度计和陀螺仪通常集成在同一 IMU 模块中。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 188}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "组合导航能弥补单一传感器的不足。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 189}, {"ch": 4, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "自动返航依赖有效的位置信息和返航点。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 190}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "天线朝向和增益会影响实际链路距离。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 191}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "数字图传通常比模拟图传更便于加密传输。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 192}, {"ch": 5, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "地面站可设置航点的高度、速度和动作。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 193}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "三轴云台可分别补偿三个方向的姿态变化。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 194}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "多光谱数据可用于分析植被指数。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 195}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "应急救援中无人机可承担快速侦察任务。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 196}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "飞行后应检查电池温度和机身有无损伤。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 197}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "固件升级后通常需要重新核对参数设置。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 198}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "在雷雨天气应避免飞行以防雷击和失控。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 199}, {"ch": 6, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "无人机测绘可大幅降低人工外业的工作量。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 200}, {"ch": 3, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "锂电池鼓包属于明显的安全隐患。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 201}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "相对气流方向决定了螺旋桨桨叶的实际迎角。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 202}, {"ch": 7, "type": "judge", "lv": 1, "hot": 0, "kp": "综合判断", "q": "保持飞控软件和限飞数据更新有助于合规飞行。", "opts": ["正确", "错误"], "a": 0, "exp": "该陈述正确。", "id": 203}];
+
+/* ============ 通用复习系统引擎（数据驱动，COURSE + BANK_FULL） ============ */
+(function(){
+"use strict";
+/* 应用课程主题色（覆盖 CSS 变量） */
+if(COURSE.theme){var _r=document.documentElement;Object.keys(COURSE.theme).forEach(function(k){_r.style.setProperty(k,COURSE.theme[k]);});}
+var BANK = BANK_FULL;
+var CH_META = COURSE.chapters;
+var CH_N = CH_META.length;
+var P = "sys_" + COURSE.key + "_";
+var KEYS={done:P+"done",wrong:P+"wrong",stat:P+"stat",plan:P+"plan",examdate:P+"examdate"};
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function $(s,ctx){return (ctx||document).querySelector(s);}
+function $$(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s));}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function stars(n){var s="";for(var i=0;i<3;i++){s+= i<n ? "★" : "☆";}return s;}
+function chName(id){var m=CH_META.filter(function(x){return x.id===id;})[0];return m?m.name:"";}
+function pad(n){return n<10?"0"+n:""+n;}
+
+/* 折叠（事件委托） */
+document.addEventListener("click",function(e){
+ var head=e.target.closest(".acc-head");
+ if(!head)return;
+ var acc=head.parentElement;
+ if(acc&&acc.classList.contains("acc"))acc.classList.toggle("open");
+});
+/* 单图动态/静态 */
+var figBtns=$$(".fig-switch");
+figBtns.forEach(function(btn){
+ btn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var fig=btn.closest(".figure");if(!fig)return;
+  var f=fig.classList.toggle("frozen");
+  btn.textContent=f?"切换动态":"切换静态";
+ });
+});
+/* 章节完成按钮 */
+function isDone(id){return load(KEYS.done,[]).indexOf(id)>=0;}
+function toggleDone(id){var d=load(KEYS.done,[]);var i=d.indexOf(id);if(i>=0)d.splice(i,1);else d.push(id);save(KEYS.done,d);}
+$$("main .chapter").forEach(function(ch){
+ var id=Number(ch.id.replace("ch",""));
+ var inner=$(".ch-body .inner",ch);if(!inner)return;
+ var box=document.createElement("div");box.style.cssText="margin-top:18px;text-align:right";
+ var btn=document.createElement("button");btn.type="button";btn.className="mini-btn";
+ function paint(){btn.textContent=isDone(id)?"✓ 已掌握（取消标记）":"标记本章已掌握";}
+ btn.addEventListener("click",function(){toggleDone(id);paint();if(route()==="home")renderHome();});
+ box.appendChild(btn);inner.appendChild(box);paint();
+});
+
+/* 路由 */
+function route(){return location.hash.replace("#/","")||"home";}
+function showView(name){
+ $$(".view").forEach(function(v){v.classList.remove("active");});
+ var el=$("#view-"+name);if(el)el.classList.add("active");
+ $$("#navLinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-route")===name);});
+ window.scrollTo(0,0);
+ if(name==="home")renderHome();
+ if(name==="quiz")initQuiz();
+ if(name==="wrong")renderWrong();
+ if(name==="plan")renderPlan();
+ if(name==="exam")resetExam();
+}
+window.addEventListener("hashchange",function(){showView(route());});
+
+/* 首页 */
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+function renderHome(){
+ var done=load(KEYS.done,[]),wrong=load(KEYS.wrong,[]),stat=load(KEYS.stat,{total:0,correct:0});
+ $("#homeChDone").textContent=done.length+"/"+CH_N;
+ $("#homeBank").textContent=BANK.length;
+ $("#homeRate").textContent=stat.total?Math.round(stat.correct/stat.total*100)+"%":"--";
+ $("#homeWrong").textContent=wrong.length;
+ var pct=Math.round(done.length/CH_N*100);
+ $("#homePct").textContent=pct+"%";$("#homeBar").style.width=pct+"%";
+ var dstr=load(KEYS.examdate,null);
+ if(dstr)$("#examDateInput").value=dstr;
+ $("#cdNum").textContent=dstr?daysBetween(todayStr(),dstr):"--";
+ var chips=$("#homeChips");chips.innerHTML="";
+ CH_META.forEach(function(m){
+  var a=document.createElement("a");
+  a.className="chip-card"+(isDone(m.id)?" done":"");a.href="#/study";
+  a.innerHTML='<div class="cc-no">第'+m.id+"章"+'</div><div class="cc-name">'+esc(m.name)+'</div><div class="cc-meta">题库 '+BANK.filter(function(q){return q.ch===m.id;}).length+' 题</div>';
+  chips.appendChild(a);
+ });
+}
+$("#saveExamDate").addEventListener("click",function(){var v=$("#examDateInput").value;if(v){save(KEYS.examdate,v);renderHome();}});
+
+/* 在线测试 */
+var quizState={list:[],picked:{}};
+function initQuiz(){
+ var sel=$("#fCh");
+ if(sel.options.length===1){CH_META.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent="第"+m.id+"章";sel.appendChild(o);});}
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="none";
+ $("#quizMount").innerHTML='<div class="empty-state"><div class="es-icon">📝</div>选择章节与难度后点击“开始练习”</div>';
+ $("#quizSummary").textContent="共 "+BANK.length+" 题可选";
+}
+function filterBank(){
+ var c=Number($("#fCh").value),t=$("#fType").value,l=Number($("#fLevel").value);
+ if(t==="0")t="";
+ return BANK.filter(function(q){return (!c||q.ch===c)&&(!t||q.type===t)&&(!l||q.lv===l);});
+}
+$("#quizStart").addEventListener("click",function(){
+ var list=filterBank();
+ if(!list.length){$("#quizMount").innerHTML='<div class="empty-state">该条件下暂无题目</div>';return;}
+ quizState={list:list.slice(),picked:{}};
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="inline-block";
+ renderQuizList();
+});
+$("#quizRetry").addEventListener("click",function(){quizState.picked={};$("#quizBanner").classList.remove("show");renderQuizList();});
+function renderQuizList(){
+ var mount=$("#quizMount");mount.innerHTML="";var an=0;
+ quizState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"practice"));if(quizState.picked[q.id]!=null)an++;});
+ $("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";
+}
+function buildQCard(q,idx,mode){
+ var card=document.createElement("div");card.className="q-card";card.setAttribute("data-qid",q.id);
+ var tn=q.type==="judge"?"判断题":"选择题";
+ var head='<div class="q-head"><span class="q-index">'+(idx+1)+'.</span><div class="q-text">'+esc(q.q)+'</div>'+
+  '<div class="q-badges"><span class="tag know">第'+q.ch+"章</span><span class=\"stars\">"+stars(q.lv)+'</span><span class="tag '+(q.hot?"hot":"know")+'">'+(q.hot?"高频":"")+tn+'</span></div></div>';
+ var opts='<div class="opt-list">';
+ q.opts.forEach(function(op,oi){opts+='<div class="opt" data-oi="'+oi+'"><span class="opt-key">'+(q.type==="judge"?(oi===0?"√":"×"):String.fromCharCode(65+oi))+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ card.innerHTML=head+opts;
+ $$(".opt",card).forEach(function(opt){opt.addEventListener("click",function(){
+  if(mode==="practice")answerPractice(q,card,Number(opt.getAttribute("data-oi")));
+  else pickExam(q,card,Number(opt.getAttribute("data-oi")));});});
+ if(quizState.picked[q.id]!=null&&mode==="exam")$$(".opt",card)[quizState.picked[q.id]].classList.add("selected");
+ return card;
+}
+function answerPractice(q,card,oi){
+ if(quizState.picked[q.id]!=null)return;
+ quizState.picked[q.id]=oi;
+ var opts=$$(".opt",card),correct=oi===q.a;
+ opts.forEach(function(o,i){o.classList.add("disabled");if(i===q.a)o.classList.add("correct");});
+ if(!correct)opts[oi].classList.add("wrong");
+ $(".q-exp",card).classList.add("show");
+ var st=load(KEYS.stat,{total:0,correct:0});st.total++;if(correct)st.correct++;save(KEYS.stat,st);
+ if(!correct)addWrong(q.id,oi);else removeWrong(q.id);
+ renderQuizSummary();
+ if(allAnswered())showQuizBanner();
+}
+function renderQuizSummary(){var an=quizState.list.filter(function(q){return quizState.picked[q.id]!=null;}).length;$("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";}
+function allAnswered(){return quizState.list.every(function(q){return quizState.picked[q.id]!=null;});}
+function showQuizBanner(){
+ var c=quizState.list.filter(function(q){return quizState.picked[q.id]===q.a;}).length,t=quizState.list.length,sc=Math.round(c/t*100);
+ var b=$("#quizBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#rbScore").textContent=sc+" 分";$("#rbText").textContent="答对 "+c+" / "+t+" 题，错题已自动收录";
+}
+
+/* 错题 */
+function addWrong(id,picked){var w=load(KEYS.wrong,[]);var ex=w.filter(function(x){return x.id===id;})[0];if(ex)ex.picked=picked;else w.push({id:id,picked:picked});save(KEYS.wrong,w);}
+function removeWrong(id){save(KEYS.wrong,load(KEYS.wrong,[]).filter(function(x){return x.id!==id;}));}
+function renderWrong(){
+ var w=load(KEYS.wrong,[]),mount=$("#wrongMount");mount.innerHTML="";
+ $("#wrongSummary").textContent=w.length?"共 "+w.length+" 道错题":"暂无错题";
+ if(!w.length){mount.innerHTML='<div class="empty-state"><div class="es-icon">🎉</div>还没有错题，去在线测试练一练</div>';return;}
+ w.forEach(function(item){
+  var q=BANK.filter(function(x){return x.id===item.id;})[0];if(!q)return;
+  var d=document.createElement("div");d.className="wrong-item";
+  var opts='<div class="opt-list">';
+  q.opts.forEach(function(op,oi){var cls="opt disabled";if(oi===q.a)cls+=" correct";if(oi===item.picked&&oi!==q.a)cls+=" wrong";opts+='<div class="'+cls+'"><span class="opt-key">'+String.fromCharCode(65+oi)+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp show"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ d.innerHTML='<div class="wi-meta">第'+q.ch+"章 · "+esc(chName(q.ch))+" · "+stars(q.lv)+'</div><div class="q-text" style="margin-bottom:6px">'+esc(q.q)+'</div>'+opts+'<div class="q-actions"><button class="mini-btn" data-rm="'+q.id+'" type="button">移除该题</button></div>';
+ mount.appendChild(d);
+ });
+ $$("[data-rm]",mount).forEach(function(b){b.addEventListener("click",function(){removeWrong(Number(b.getAttribute("data-rm")));renderWrong();});});
+}
+$("#wrongClear").addEventListener("click",function(){if(load(KEYS.wrong,[]).length){save(KEYS.wrong,[]);renderWrong();}});
+
+/* 模拟考试 */
+var examState={list:[],picked:{},timer:null,left:COURSE.examMinutes*60};
+function resetExam(){clearInterval(examState.timer);$("#examSetup").style.display="block";$("#examPanel").style.display="none";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");}
+$$(".exam-mode").forEach(function(m){m.addEventListener("click",function(){startExam(m.getAttribute("data-mode"));});});
+function pickPool(mode){
+ if(mode==="basic")return BANK.filter(function(q){return q.lv<=2;});
+ if(mode==="advanced")return BANK.filter(function(q){return q.lv>=2;});
+ return BANK.filter(function(q){return q.hot;});
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startExam(mode){
+ var pool=shuffle(pickPool(mode).slice());
+ if(pool.length<COURSE.examCount)pool=shuffle(BANK.slice());
+ examState={list:pool.slice(0,COURSE.examCount),picked:{},timer:null,left:COURSE.examMinutes*60};
+ $("#examSetup").style.display="none";$("#examPanel").style.display="block";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");
+ $("#examInfo").textContent={basic:"基础模拟卷",advanced:"进阶模拟卷",keynote:"考前押重点卷"}[mode]+" · 共 "+COURSE.examCount+" 题";
+ var mount=$("#examMount");mount.innerHTML="";
+ examState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"exam"));});
+ examState.timer=setInterval(tick,1000);updateTimerText();
+}
+function tick(){examState.left--;updateTimerText();if(examState.left<=0){clearInterval(examState.timer);submitExam();}}
+function updateTimerText(){$("#examTimer").textContent=pad(Math.floor(examState.left/60))+":"+pad(examState.left%60);}
+function pickExam(q,card,oi){examState.picked[q.id]=oi;$$(".opt",card).forEach(function(o,i){o.classList.toggle("selected",i===oi);});}
+$("#examSubmit").addEventListener("click",function(){clearInterval(examState.timer);submitExam();});
+function submitExam(){
+ var mount=$("#examMount"),c=0;
+ examState.list.forEach(function(q){
+  var card=$('.q-card[data-qid="'+q.id+'"]',mount),picked=examState.picked[q.id],opts=$$(".opt",card);
+  opts.forEach(function(o,i){o.classList.add("disabled");o.classList.remove("selected");if(i===q.a)o.classList.add("correct");});
+  if(picked===q.a)c++;else{if(picked!=null)opts[picked].classList.add("wrong");addWrong(q.id,picked);}
+  $(".q-exp",card).classList.add("show");
+ });
+ var sc=Math.round(c/COURSE.examCount*100);
+ var b=$("#examBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#examScore").textContent=sc+" 分";$("#examText").textContent="答对 "+c+" / "+COURSE.examCount+" 题，错题已收录";
+ $("#examBack").style.display="inline-block";
+}
+$("#examBack").addEventListener("click",resetExam);
+
+/* 学习计划 */
+function renderPlan(){
+ var done=load(KEYS.plan,{}),mount=$("#planMount");mount.innerHTML="";var total=0,fin=0;
+ COURSE.plan.forEach(function(d,di){
+  var box=document.createElement("div");box.className="plan-day";var html="<h4>"+esc(d.day)+"</h4>";
+  d.tasks.forEach(function(t,ti){total++;var key=di+"_"+ti,on=done[key];if(on)fin++;
+   html+='<label class="plan-task'+(on?" done":"")+'"><input type="checkbox" '+(on?"checked":"")+' data-k="'+key+'"><span>'+esc(t)+'</span></label>';});
+  box.innerHTML=html;mount.appendChild(box);
+ });
+ $$("input[type=checkbox]",mount).forEach(function(cb){cb.addEventListener("change",function(){
+  var d=load(KEYS.plan,{});if(cb.checked)d[cb.getAttribute("data-k")]=1;else delete d[cb.getAttribute("data-k")];
+  save(KEYS.plan,d);renderPlan();});});
+ var pct=total?Math.round(fin/total*100):0;
+ $("#planPct").textContent=pct+"%";$("#planBar").style.width=pct+"%";
+}
+
+/* 速记 tab */
+$$("#sprintTabs .tab-btn").forEach(function(b){b.addEventListener("click",function(){
+ $$("#sprintTabs .tab-btn").forEach(function(x){x.classList.remove("active");});
+ $$(".tab-pane").forEach(function(x){x.classList.remove("active");});
+ b.classList.add("active");$("#"+b.getAttribute("data-tab")).classList.add("active");});});
+
+showView(route());
+})();
+
+</script>
+</body>
+</html>

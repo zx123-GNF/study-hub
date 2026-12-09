@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程定额 · 期末复习系统</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7490'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a5f3fc' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+
+/* ============ 通用复习系统样式（6 门课复用，主题色由 COURSE 覆盖） ============ */
+:root{
+  --primary:#0e7490; --primary-d:#155e75; --cyan:#0891b2; --cyan-l:#22d3ee;
+  --pale:#ecfeff; --pale-2:#f0f9ff; --bg:#f4fbfd; --white:#fff;
+  --ink:#0f2a33; --ink-2:#335663; --line:#cfeaf2;
+  --t-must:#dc2626; --t-hot:#ea580c; --t-hard:#7c3aed; --t-easy:#059669; --t-know:#64748b;
+  --major:#f59e0b; --minor:#0891b2;
+  --nav-h:60px; --ok:#059669; --bad:#dc2626; --warn:#d97706;
+  --shadow:0 10px 30px rgba(14,116,144,.10); --shadow-s:0 4px 14px rgba(14,116,144,.08);
+  --font-title:"STZhongsong","华文中宋","SimSun",serif;
+  --font-body:"STFangsong","华文仿宋","FangSong",serif;
+  --font-kai:"KaiTi","楷体",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--ink);background:var(--bg);padding-top:var(--nav-h);
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.10),transparent 42%),
+                   radial-gradient(circle at 88% 4%,rgba(14,116,144,.09),transparent 40%);
+  line-height:1.85;font-size:16px}
+::selection{background:rgba(34,211,238,.35)}
+button{font-family:inherit}
+
+/* ---- 导航 ---- */
+.topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:500;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:6px;
+  box-shadow:0 2px 12px rgba(14,116,144,.06)}
+.topnav .brand{font-family:var(--font-title);font-size:18px;color:var(--primary-d);letter-spacing:.06em;
+  display:flex;align-items:center;gap:9px;margin-right:14px;white-space:nowrap}
+.topnav .brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--primary),var(--cyan));
+  display:grid;place-items:center;color:#fff;font-size:14px}
+.topnav .nav-links{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.topnav .nav-links::-webkit-scrollbar{display:none}
+.topnav .nav-links a{font-family:var(--font-kai);font-size:15px;color:var(--ink-2);text-decoration:none;
+  padding:8px 14px;border-radius:10px;white-space:nowrap;transition:all .2s}
+.topnav .nav-links a:hover{background:var(--pale);color:var(--primary)}
+.topnav .nav-links a.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff}
+
+/* ---- 视图 ---- */
+.view{display:none;animation:viewIn .35s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 60px}
+
+/* ---- 通用折叠 ---- */
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1)}
+.acc-body>.inner{overflow:hidden;min-height:0}
+.acc.open>.acc-body{grid-template-rows:1fr}
+.chev{transition:transform .35s;flex:none}
+.acc.open>.acc-head .chev{transform:rotate(90deg)}
+
+/* ---- 章 ---- */
+.chapter{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:22px;box-shadow:var(--shadow);overflow:hidden}
+.ch-head{display:flex;align-items:center;gap:14px;padding:20px 24px;cursor:pointer;
+  background:linear-gradient(90deg,var(--primary),var(--cyan));color:#ecfeff}
+.ch-num{font-family:var(--font-title);font-size:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  border-radius:10px;padding:4px 14px;letter-spacing:.08em}
+.ch-name{font-family:var(--font-title);font-size:20px;letter-spacing:.08em;flex:1}
+.ch-head .chev{stroke:#e6fbff}
+.ch-body .inner{padding:8px 18px 16px}
+
+/* ---- 小节 ---- */
+.section{border:1px solid var(--line);border-radius:12px;margin-top:12px;background:var(--pale-2)}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer}
+.sec-head .bar{width:5px;height:20px;border-radius:3px;background:var(--cyan)}
+.sec-head h3{font-family:var(--font-title);font-size:17px;color:var(--primary-d);flex:1;letter-spacing:.04em}
+.sec-head .chev{stroke:var(--cyan)}
+.sec-body .inner{padding:2px 16px 14px}
+
+/* ---- 知识点 ---- */
+.kp{background:#fff;border:1px solid var(--line);border-radius:11px;margin-top:12px}
+.kp-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.kp-head h4{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;color:var(--ink)}
+.kp-head .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kp-head .chev{stroke:var(--primary)}
+.kp-body .inner{padding:0 18px 18px}
+.define{font-size:15.5px;padding:10px 14px;background:var(--pale);border-left:4px solid var(--cyan);border-radius:0 8px 8px 0}
+.plain{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-left:4px solid var(--major);border-radius:0 10px 10px 0;
+  padding:12px 16px;font-family:var(--font-kai);font-size:15.5px}
+.plain .p-t{font-family:var(--font-title);color:#b45309;display:block;margin-bottom:4px;letter-spacing:.1em}
+.key-list{margin-top:12px;padding-left:4px}
+.key-list li{list-style:none;position:relative;padding-left:20px;margin-top:7px;font-size:15px}
+.key-list li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:2px;background:var(--cyan-l);transform:rotate(45deg)}
+
+/* ---- 标签 ---- */
+.tag{display:inline-block;font-family:var(--font-kai);font-size:13px;padding:2px 11px;border-radius:12px;white-space:nowrap;border:1px solid transparent}
+.tag.must{color:var(--t-must);background:#fef2f2;border-color:#fecaca}
+.tag.hot{color:var(--t-hot);background:#fff7ed;border-color:#fed7aa}
+.tag.hard{color:var(--t-hard);background:#f5f3ff;border-color:#ddd6fe}
+.tag.easy{color:var(--t-easy);background:#ecfdf5;border-color:#a7f3d0}
+.tag.know{color:var(--t-know);background:#f8fafc;border-color:#e2e8f0}
+
+/* ---- 对比表 / 图解 ---- */
+.cmp{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmp th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;padding:10px 14px;text-align:left;font-family:var(--font-title)}
+.cmp td{padding:9px 14px;border-bottom:1px solid #e6f1f5}
+.cmp tr:last-child td{border-bottom:none}
+.figure{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:#fff;overflow:hidden}
+.fig-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;background:var(--pale-2);border-bottom:1px solid var(--line)}
+.f-title{font-family:var(--font-title);font-size:15px;color:var(--primary-d);flex:1}
+.fig-switch{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:16px;padding:5px 14px;cursor:pointer;font-size:13px;font-family:var(--font-kai)}
+.fig-stage{padding:16px;display:grid;place-items:center}
+.fig-note{padding:8px 16px 14px;font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2)}
+
+/* ---- 首页 ---- */
+.home-hero{background:linear-gradient(150deg,#083344,#0e5066 60%,var(--primary));border-radius:22px;padding:42px 38px;color:#e6fbff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.home-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),transparent 70%)}
+.home-hero h2{font-family:var(--font-title);font-size:clamp(24px,4vw,34px);letter-spacing:.1em;position:relative;z-index:1}
+.home-hero p{font-family:var(--font-kai);margin-top:14px;color:#b9e6f2;max-width:660px;line-height:1.9;position:relative;z-index:1}
+.hero-actions{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:var(--font-kai);font-size:15px;padding:11px 22px;border-radius:24px;transition:all .22s;text-decoration:none}
+.btn-primary{background:#22d3ee;color:#06303d;font-weight:bold}
+.btn-primary:hover{background:#67e8f9;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#e6fbff;border:1px solid rgba(255,255,255,.35)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-line{background:#fff;color:var(--primary-d);border:1px solid var(--line);box-shadow:var(--shadow-s)}
+.btn-line:hover{border-color:var(--cyan);color:var(--cyan)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-s)}
+.sc-label{font-family:var(--font-kai);color:var(--ink-2);font-size:14px}
+.sc-value{font-family:var(--font-title);font-size:30px;color:var(--primary-d);margin-top:6px}
+.sc-sub{font-size:13px;color:var(--t-know);margin-top:4px;font-family:var(--font-kai)}
+.section-title{font-family:var(--font-title);font-size:20px;color:var(--primary-d);margin:34px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:.05em}
+.section-title::before{content:"";width:6px;height:22px;border-radius:3px;background:linear-gradient(var(--primary),var(--cyan))}
+.progress-bar{height:10px;background:#e3f2f7;border-radius:6px;overflow:hidden;margin-top:10px}
+.progress-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--cyan-l));border-radius:6px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.chip-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:all .22s;box-shadow:var(--shadow-s);text-decoration:none;color:var(--ink);display:block}
+.chip-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 24px rgba(14,116,144,.14)}
+.cc-no{font-family:var(--font-title);color:var(--cyan);font-size:14px}
+.cc-name{font-family:var(--font-kai);font-size:16px;font-weight:bold;margin-top:5px}
+.cc-meta{font-size:12.5px;color:var(--t-know);margin-top:8px}
+.chip-card.done .cc-no::after{content:" ✓";color:var(--ok)}
+.countdown-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.countdown-num{font-family:var(--font-title);font-size:46px;color:var(--warn);line-height:1}
+.countdown-label{font-family:var(--font-kai);color:var(--ink-2)}
+.inline-input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;color:var(--ink)}
+
+/* ---- 测试 ---- */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filter-bar select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--font-kai);font-size:14px;background:#fff;cursor:pointer}
+.q-summary{font-family:var(--font-kai);color:var(--ink-2);font-size:14px;margin-left:auto}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.q-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.q-index{font-family:var(--font-title);color:var(--primary);font-weight:bold;flex:none}
+.q-text{font-family:var(--font-kai);font-size:16.5px;font-weight:bold;flex:1;min-width:200px;line-height:1.7}
+.q-badges{display:flex;gap:6px;flex-wrap:wrap}
+.stars{color:var(--major);letter-spacing:1px;font-size:13px}
+.opt-list{margin-top:16px;display:grid;gap:10px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;transition:all .18s;font-family:var(--font-kai);font-size:15.5px;background:#fbfdfe}
+.opt:hover{border-color:var(--cyan);background:var(--pale)}
+.opt-key{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--ink-2)}
+.opt.selected{border-color:var(--primary);background:var(--pale)}
+.opt.selected .opt-key{background:var(--primary);color:#fff;border-color:var(--primary)}
+.opt.correct{border-color:var(--ok);background:#ecfdf5}
+.opt.correct .opt-key{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#fef2f2}
+.opt.wrong .opt-key{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.disabled{cursor:default;pointer-events:none}
+.q-exp{margin-top:14px;padding:14px 16px;border-radius:10px;background:#f0f9ff;border-left:4px var(--cyan) solid;font-family:var(--font-kai);font-size:14.5px;display:none;line-height:1.8}
+.q-exp.show{display:block}
+.qe-t{font-family:var(--font-title);color:var(--primary-d);display:block;margin-bottom:4px}
+.q-actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;color:var(--primary-d);border-radius:18px;padding:7px 16px;cursor:pointer;font-family:var(--font-kai);font-size:13.5px;transition:all .2s}
+.mini-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.result-banner{border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;color:#fff;display:none}
+.result-banner.show{display:block}
+.rb-score{font-family:var(--font-title);font-size:44px}
+.result-banner.good{background:linear-gradient(150deg,#059669,#10b981)}
+.result-banner.mid{background:linear-gradient(150deg,#d97706,#f59e0b)}
+.result-banner.low{background:linear-gradient(150deg,#dc2626,#ef4444)}
+
+/* ---- 考试 ---- */
+.exam-setup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:var(--shadow-s)}
+.exam-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.exam-mode{border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;background:#fbfdfe}
+.exam-mode:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.exam-mode h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px}
+.exam-mode p{font-family:var(--font-kai);font-size:13.5px;color:var(--ink-2);margin-top:8px;line-height:1.7}
+.exam-bar{position:sticky;top:var(--nav-h);z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.exam-timer{font-family:var(--font-title);font-size:22px;color:var(--bad);font-variant-numeric:tabular-nums}
+
+/* ---- 错题 ---- */
+.empty-state{text-align:center;padding:60px 20px;color:var(--t-know);font-family:var(--font-kai)}
+.es-icon{font-size:52px;margin-bottom:12px}
+.wrong-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.wi-meta{font-size:13px;color:var(--t-know);font-family:var(--font-kai);margin-bottom:8px}
+
+/* ---- 计划 ---- */
+.plan-day{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow-s)}
+.plan-day.done{background:#f6fef9}
+.plan-day h4{font-family:var(--font-title);color:var(--primary-d);font-size:17px;display:flex;align-items:center;gap:10px}
+.plan-task{display:flex;gap:11px;align-items:flex-start;margin-top:11px;font-family:var(--font-kai);font-size:15px;cursor:pointer}
+.plan-task input{margin-top:5px;width:17px;height:17px;accent-color:var(--primary);flex:none}
+.plan-task.done{color:var(--t-know);text-decoration:line-through}
+
+/* ---- 速记 tab ---- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:20px;padding:9px 20px;cursor:pointer;font-family:var(--font-kai);font-size:15px;transition:all .2s}
+.tab-btn.active{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;border-color:transparent}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.err-block{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow-s)}
+.eb-head{background:linear-gradient(90deg,#7f1d1d,#dc2626);color:#fff;padding:14px 22px;font-family:var(--font-title);font-size:16.5px;display:flex;align-items:center;gap:10px}
+.eb-body{padding:18px 24px}
+.err-row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:14.5px}
+.err-row:last-child{border-bottom:none}
+.er-k{color:var(--primary-d);font-family:var(--font-title);font-size:14px}
+.err-row.bad .er-k{color:var(--bad)}.err-row.good .er-k{color:var(--ok)}
+.tpl-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.tpl-block h4{font-family:var(--font-title);color:var(--primary-d);font-size:18px;margin-bottom:12px}
+.tpl-steps{counter-reset:tpl}
+.tpl-steps li{list-style:none;position:relative;padding-left:38px;margin-top:11px;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.tpl-steps li::before{counter-increment:tpl;content:counter(tpl);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--pale);border:1px solid var(--cyan);color:var(--primary);display:grid;place-items:center;font-family:var(--font-title);font-size:13px}
+.formula-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-s);margin-bottom:18px}
+.formula-tbl th{background:linear-gradient(150deg,var(--primary),var(--cyan));color:#fff;font-family:var(--font-title);padding:12px 16px;text-align:left;font-size:15px}
+.formula-tbl td{padding:13px 16px;border-bottom:1px solid #e6f1f5;font-family:var(--font-kai);font-size:14.5px;vertical-align:top}
+.formula-tbl tr:last-child td{border-bottom:none}
+.f-eq{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;color:var(--primary-d);white-space:nowrap}
+.f-cond{color:var(--warn);font-size:13.5px}
+.sprint-list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 24px;box-shadow:var(--shadow-s);margin-bottom:16px}
+.sprint-list li{list-style:none;padding:11px 0;border-bottom:1px dashed #e2eef3;font-family:var(--font-kai);font-size:15px;line-height:1.7}
+.sprint-list li:last-child{border-bottom:none}
+.sprint-list li b{color:var(--primary-d)}
+
+/* ---- 响应式 ---- */
+@media (max-width:760px){
+  .wrap{padding:20px 14px 50px}
+  .home-hero{padding:30px 22px}
+  .q-card,.wrong-item,.tpl-block,.plan-day{padding:18px 16px}
+  .err-row{grid-template-columns:1fr;gap:4px}
+  .formula-tbl{display:block;overflow-x:auto}
+  .topnav{padding:0 12px}
+  .topnav .brand{margin-right:8px;font-size:16px}
+  .topnav .nav-links a{padding:7px 10px;font-size:14px}
+}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span class="logo">工程定额</span>工程定额复习系统</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#/home" data-route="home">首页</a>
+    <a href="#/study" data-route="study">章节学习</a>
+    <a href="#/quiz" data-route="quiz">在线测试</a>
+    <a href="#/exam" data-route="exam">模拟考试</a>
+    <a href="#/wrong" data-route="wrong">错题本</a>
+    <a href="#/sprint" data-route="sprint">速记专区</a>
+    <a href="#/plan" data-route="plan">学习计划</a>
+    <a href="../" style="color:#fff;background:linear-gradient(150deg,var(--primary),var(--cyan));margin-left:6px">课程中心</a>
+  </div>
+</nav>
+
+<!-- 首页 -->
+<div class="view" id="view-home">
+  <div class="wrap">
+    <div class="home-hero">
+      <h2>工程定额 · 期末复习系统</h2>
+      <p>工程定额</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#/study">开始复习 →</a>
+        <a class="btn btn-ghost" href="#/quiz">知识点自测</a>
+        <a class="btn btn-ghost" href="#/exam">模拟考试</a>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="sc-label">章节进度</div><div class="sc-value" id="homeChDone">0</div><div class="sc-sub">已完成章节</div></div>
+      <div class="stat-card"><div class="sc-label">题库规模</div><div class="sc-value" id="homeBank">0</div><div class="sc-sub">在线测试题</div></div>
+      <div class="stat-card"><div class="sc-label">测试正确率</div><div class="sc-value" id="homeRate">--</div><div class="sc-sub">累计作答</div></div>
+      <div class="stat-card"><div class="sc-label">错题本</div><div class="sc-value" id="homeWrong">0</div><div class="sc-sub">待攻克错题</div></div>
+    </div>
+    <div class="section-title">整体复习进度</div>
+    <div class="stat-card">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>章节内容掌握情况</span><span id="homePct">0%</span></div>
+      <div class="progress-bar"><i id="homeBar" style="width:0%"></i></div>
+    </div>
+    <div class="section-title">考前倒计时</div>
+    <div class="stat-card countdown-box">
+      <div class="countdown-num" id="cdNum">--</div>
+      <div class="countdown-label">天<br><span style="font-size:12.5px;color:var(--t-know)">距离考试</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" class="inline-input" id="examDateInput">
+        <button class="mini-btn" id="saveExamDate" type="button">保存考试日期</button>
+      </div>
+    </div>
+    <div class="section-title">知识体系 · 点击进入章节</div>
+    <div class="chip-grid" id="homeChips"></div>
+  </div>
+</div>
+
+<!-- 在线测试 -->
+<div class="view" id="view-quiz">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">知识点在线自测</div>
+    <div class="filter-bar">
+      <select id="fCh"><option value="0">全部章节</option></select>
+      <select id="fType"><option value="0">全部题型</option><option value="single">选择题</option><option value="judge">判断题</option></select>
+      <select id="fLevel"><option value="0">全部难度</option><option value="1">★ 基础题</option><option value="2">★★ 提高题</option><option value="3">★★★ 综合题</option></select>
+      <button class="mini-btn" id="quizStart" type="button">开始练习</button>
+      <span class="q-summary" id="quizSummary"></span>
+    </div>
+    <div class="result-banner" id="quizBanner"><div class="rb-score" id="rbScore"></div><div id="rbText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    <div id="quizMount"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn btn-line" id="quizRetry" type="button" style="display:none">再练一遍</button></div>
+  </div>
+</div>
+
+<!-- 模拟考试 -->
+<div class="view" id="view-exam">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">综合模拟考试</div>
+    <div class="exam-setup" id="examSetup">
+      <p style="font-family:var(--font-kai);color:var(--ink-2)">从题库随机抽题组卷，限时作答、交卷评分。以下试卷为基于课程重点的预测性练习，不代表真实考试真题。</p>
+      <div class="exam-modes">
+        <div class="exam-mode" data-mode="basic"><h4>基础模拟卷</h4><p>覆盖核心知识，以基础与提高题为主，用于查漏补缺。</p></div>
+        <div class="exam-mode" data-mode="advanced"><h4>进阶模拟卷</h4><p>提高与综合题占比更高，强化综合计算与分析。</p></div>
+        <div class="exam-mode" data-mode="keynote"><h4>考前押重点卷</h4><p>优先抽取高频考点题，围绕必考结论集中训练。</p></div>
+      </div>
+    </div>
+    <div id="examPanel" style="display:none">
+      <div class="exam-bar">
+        <div class="exam-timer" id="examTimer">00:00</div>
+        <div style="font-family:var(--font-kai);font-size:14px;color:var(--ink-2)" id="examInfo"></div>
+        <button class="btn btn-primary" id="examSubmit" type="button" style="margin-left:auto;padding:8px 18px">交卷</button>
+      </div>
+      <div id="examMount"></div>
+      <div class="result-banner" id="examBanner"><div class="rb-score" id="examScore"></div><div id="examText" style="font-family:var(--font-kai);margin-top:6px"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:14px"><button class="btn btn-line" id="examBack" type="button" style="display:none">返回选择试卷</button></div>
+  </div>
+</div>
+
+<!-- 错题本 -->
+<div class="view" id="view-wrong">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">我的错题本</div>
+    <div class="filter-bar">
+      <button class="mini-btn" id="wrongClear" type="button">清空错题本</button>
+      <span class="q-summary" id="wrongSummary"></span>
+    </div>
+    <div id="wrongMount"></div>
+  </div>
+</div>
+
+<!-- 学习计划 -->
+<div class="view" id="view-plan">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">7 天复习计划</div>
+    <div class="stat-card" style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-kai);font-size:14px;color:var(--ink-2)"><span>每日任务完成情况</span><span id="planPct">0%</span></div>
+      <div class="progress-bar"><i id="planBar" style="width:0%"></i></div>
+    </div>
+    <div id="planMount"></div>
+  </div>
+</div>
+
+<!-- 速记专区 -->
+<div class="view" id="view-sprint">
+  <div class="wrap">
+    <div class="section-title" style="margin-top:4px">考前速记 · 高频易错 · 解题模板 · 公式大全</div>
+<div class="tabs" id="sprintTabs">
+  <button class="tab-btn active" data-tab="t1" type="button">考前速记</button>
+  <button class="tab-btn" data-tab="t2" type="button">高频易错</button>
+  <button class="tab-btn" data-tab="t3" type="button">解题模板</button>
+  <button class="tab-btn" data-tab="t4" type="button">公式大全</button>
+</div>
+
+<div class="tab-pane active" id="t1">
+  <ul class="sprint-list">
+    <li><b>三要素：</b>劳动定额、材料消耗定额、机械台班定额。</li>
+    <li><b>按用途：</b>施工→预算→概算→概算指标→投资估算指标，由细到粗。</li>
+    <li><b>时间/产量定额：</b>互为倒数，乘积为 1。</li>
+    <li><b>材料消耗：</b>消耗量 = 净用量 + 损耗量，损耗量 = 净用量 × 损耗率。</li>
+    <li><b>机械台班产量：</b>纯工作一小时生产率 × 班延续时间 × 利用系数。</li>
+    <li><b>预算定额人工：</b>基本用工 + 超运距 + 辅助用工 + 人工幅度差。</li>
+    <li><b>材料预算价：</b>原价 + 运杂费 + 运输损耗 + 采购及保管费。</li>
+    <li><b>机械台班单价：</b>折旧、大修、经常修理、安拆场外运输（不变）+ 人工、燃料动力、税费（可变）。</li>
+    <li><b>建安费（要素）：</b>人材机 + 管理费 + 利润 + 规费 + 税金。</li>
+    <li><b>综合单价：</b>人材机 + 管理费 + 利润 + 风险，不含规费税金。</li>
+  </ul>
+</div>
+
+<div class="tab-pane" id="t2">
+  <div class="err-block">
+    <div class="eb-head">易错点 1 · 定额时间与损失时间混淆</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把停工、违反劳动纪律时间计入定额时间。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>定额时间只含有效工作、休息和不可避免中断；停工、多余工作、违纪损失属于非定额时间。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 2 · 损耗率的基数</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>用含损耗的消耗量直接乘损耗率。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>损耗量 = 净用量 × 损耗率，基数是净用量；材料消耗量 = 净用量 ×（1+损耗率）。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 3 · 幅度差漏算</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>用施工定额消耗量直接作为预算定额。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>预算定额要在施工定额基础上增加人工幅度差和机械幅度差，考虑现场难免停歇。</span></div>
+    </div>
+  <div class="err-block">
+    <div class="eb-head">易错点 4 · 综合单价范围</div>
+    <div class="eb-body">
+      <div class="err-row bad"><span class="er-k">错误认识</span><span>把规费、税金也塞进综合单价。</span></div>
+      <div class="err-row good"><span class="er-k">正确结论</span><span>综合单价只含人材机、管理费、利润和风险；规费、税金单独按规定计取。</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane" id="t3">
+  <div class="tpl-block">
+    <h4>模板一 · 材料消耗量计算</h4>
+    <ol class="tpl-steps">
+      <li>确定材料净用量（理论计算或配合比）。</li>
+      <li>查损耗率，损耗量 = 净用量 × 损耗率。</li>
+      <li>材料消耗量 = 净用量 + 损耗量。</li>
+      <li>乘以材料预算价格得到材料费。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板二 · 预算定额人工消耗量</h4>
+    <ol class="tpl-steps">
+      <li>计算基本用工、超运距用工、辅助用工。</li>
+      <li>三者之和作为人工幅度差基数。</li>
+      <li>人工幅度差 = 基数 × 幅度差系数。</li>
+      <li>人工消耗量 = 三种用工 + 人工幅度差。</li>
+    </ol>
+  </div>
+  <div class="tpl-block">
+    <h4>模板三 · 清单综合单价组价</h4>
+    <ol class="tpl-steps">
+      <li>依据清单项目特征确定组价定额子目。</li>
+      <li>计算人材机费用并考虑风险。</li>
+      <li>计取企业管理费和利润。</li>
+      <li>汇总形成综合单价，乘以清单工程量。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="tab-pane" id="t4">
+  <table class="formula-tbl">
+    <thead><tr><th>公式</th><th>含义</th><th>条件</th></tr></thead>
+    <tbody>
+      <tr><td class="f-eq">时间定额 × 产量定额 = 1</td><td>劳动定额两形式关系</td><td class="f-cond">同一产品</td></tr>
+      <tr><td class="f-eq">消耗量 = 净用量 ×（1+损耗率）</td><td>材料消耗定额</td><td class="f-cond">损耗率以净用量为基数</td></tr>
+      <tr><td class="f-eq">台班产量 = 纯工作生产率 × 班时 × 利用系数</td><td>机械台班产量</td><td class="f-cond">正常施工条件</td></tr>
+      <tr><td class="f-eq">材料预算价 = 原价+运杂费+运输损耗+采保</td><td>材料单价</td><td class="f-cond">到场入库</td></tr>
+      <tr><td class="f-eq">基价 = 人工费+材料费+机械费</td><td>预算定额基价</td><td class="f-cond">单位分部分项</td></tr>
+      <tr><td class="f-eq">综合单价 = 人材机+管理费+利润+风险</td><td>清单综合单价</td><td class="f-cond">不含规费税金</td></tr>
+    </tbody>
+  </table>
+</div>
+  </div>
+</div>
+
+<!-- 章节学习 -->
+<div class="view" id="view-study">
+<main>
+<!-- ===== 章节学习：工程定额（扩充版） ===== -->
+<section class="chapter acc" id="ch1">
+  <div class="ch-head acc-head"><span class="ch-num">第一章</span><span class="ch-name">工程定额概论</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.1 工程定额基本概念</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>定额的产生与工程定额的概念</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">定额是社会化大生产和科学管理的产物，泰勒的科学管理通过动作与时间研究奠定了定额基础。工程定额是指在合理的劳动组织、合理使用材料和机械的条件下，完成单位合格产品所必需消耗的人工、材料、机械及其资金的数量标准。</p>
+            <div class="plain"><span class="p-t">大白话</span>定额本质上是一道“数量标准线”：在正常施工条件下，干一个合格的活，到底该用多少工、多少料、多少台班。</div>
+            <ul class="key-list"><li>前提是合理劳动组织与正常施工条件</li><li>针对的是单位合格产品</li><li>规定的是资源消耗量的标准</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>工程定额的性质</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">工程定额具有科学性、系统性、统一性、权威性（法令性）、稳定性与时效性。科学性体现在有客观技术经济依据；稳定性指在一定时期内保持相对稳定，时效性指随着技术与管理水平提高需及时修订。</p>
+            <table class="cmp"><tr><th>性质</th><th>含义</th></tr><tr><td>权威性</td><td>经规定程序颁发，在适用范围内应遵照执行</td></tr><tr><td>稳定性</td><td>一定时期内相对稳定，不能朝令夕改</td></tr><tr><td>时效性</td><td>生产力发展后定额水平要相应调整修订</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>工程定额的作用</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">定额是编制计划、估算与确定工程造价、进行经济核算、贯彻按劳分配、组织劳动竞赛和提高劳动生产率的重要依据，贯穿工程建设决策、设计、施工各阶段。</p>
+            <ul class="key-list"><li>计价依据：确定和控制工程造价</li><li>管理依据：计划、核算与考核</li><li>分配依据：衡量劳动、计算报酬</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>1.2 工程定额分类与定额体系</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>按生产要素分类</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">按生产要素分为劳动定额（人工定额）、材料消耗定额和机械台班定额，这是最基本的分类，三者分别规定人工、材料和机械的消耗标准。</p>
+            <div class="plain"><span class="p-t">大白话</span>记住“人、料、机”三大要素，后面所有消耗量定额都是围绕这三类展开。</div>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>按编制程序和用途分类</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">按编制程序和用途分为施工定额、预算定额、概算定额、概算指标和投资估算指标，对象由细到粗、精度由高到低，分别对应施工、施工图预算、设计概算和投资估算等阶段。</p>
+            <table class="cmp"><tr><th>定额</th><th>对象/用途</th><th>阶段</th></tr><tr><td>施工定额</td><td>工序，最细</td><td>施工管理</td></tr><tr><td>预算定额</td><td>分部分项工程</td><td>施工图预算</td></tr><tr><td>概算定额</td><td>扩大结构构件</td><td>设计概算</td></tr><tr><td>概算指标</td><td>单位建筑面积等</td><td>初步设计概算</td></tr><tr><td>投资估算指标</td><td>建设/单项工程</td><td>投资估算</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>按专业、编制单位与管理权限分类</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">按专业分为建筑工程、安装工程、市政、园林等定额；按管理权限分为全国统一定额、行业统一定额、地区统一定额、企业定额和补充定额。</p>
+            <ul class="key-list"><li>企业定额只在企业内部使用，体现企业个别水平</li><li>补充定额用于统一定额缺项时</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch2">
+  <div class="ch-head acc-head"><span class="ch-num">第二章</span><span class="ch-name">施工过程与工作时间研究</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.1 施工过程及其分类</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>施工过程的概念与构成要素</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">施工过程是在一定地点，由劳动者利用劳动工具对劳动对象进行加工使之成为产品的过程，构成要素包括劳动者、劳动对象、劳动工具和劳动地点。</p>
+            <ul class="key-list"><li>劳动者是主导因素</li><li>按是否工艺必需可区分不同作业</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>施工过程的分类与工序</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">施工过程按复杂程度分为工序、工作过程和综合工作过程。工序是一个工人（或班组）在一个工作地点对同一劳动对象连续完成的生产活动，其特点是劳动者、对象、地点、工具均不变，是技术测定和定额制定的基本单元。</p>
+            <div class="plain"><span class="p-t">大白话</span>工序的“三不变”：人不变、地点不变、干活对象不变；一旦其中一个变了，通常就进入下一道工序。</div>
+            <ul class="key-list"><li>工序是最基本的技术测定单元</li><li>工作过程由若干工序组成</li><li>综合工作过程由多个工作过程组合而成</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>2.2 工作时间分析与技术测定</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>工人工作时间的分类</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">工人工作时间分为定额时间（必需消耗时间）和非定额时间（损失时间）。定额时间包括有效工作时间（基本工作、辅助工作、准备与结束时间）、休息时间和不可避免的中断时间；非定额时间包括多余和偶然工作、停工、违反劳动纪律的损失时间。</p>
+            <table class="cmp"><tr><th>大类</th><th>组成</th></tr><tr><td>定额时间</td><td>有效工作时间 + 休息时间 + 不可避免中断</td></tr><tr><td>有效工作时间</td><td>基本工作 + 辅助工作 + 准备与结束</td></tr><tr><td>非定额时间</td><td>多余偶然工作 + 停工 + 违反纪律损失</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>机械工作时间的分类</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">机械工作时间分为必需消耗时间和损失时间。必需消耗时间包括有效工作时间（正常负荷、有根据地降低负荷）、不可避免的无负荷工作时间和不可避免的中断时间；损失时间包括多余工作、停工、违反劳动纪律和低负荷下的工作时间。</p>
+            <ul class="key-list"><li>不可避免的无负荷与中断属于定额时间</li><li>低负荷下工作属于损失时间，不计入定额</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>技术测定法</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">技术测定法包括测时法、写实记录法、工作日写实法和简易测定法。测时法侧重研究循环作业的基本工作时间；写实记录法可获得全部工时消耗；工作日写实法对整个工作班进行观察记录。</p>
+            <ul class="key-list"><li>测时法：研究循环作业、精度高</li><li>写实记录法：获得全部工时资料</li><li>工作日写实：以整个工作班为对象</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch3">
+  <div class="ch-head acc-head"><span class="ch-num">第三章</span><span class="ch-name">人材机消耗量定额</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.1 劳动定额与材料消耗定额</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>劳动定额的两种表现形式</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">劳动定额有时间定额和产量定额两种形式。时间定额是完成单位合格产品所必需的工作时间（工日），产量定额是单位时间内完成的合格产品数量，二者互为倒数：时间定额 × 产量定额 = 1。</p>
+            <div class="plain"><span class="p-t">大白话</span>一个讲“干一个活要多久”，一个讲“一天能出多少活”，乘起来正好等于 1。</div>
+            <ul class="key-list"><li>时间定额单位常为工日，每工日按 8 小时计</li><li>产量定额 = 1 / 时间定额</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>劳动定额的制定方法</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">制定劳动定额的方法有技术测定法、统计分析法、比较类推法和经验估计法。技术测定法最科学，经验估计法简便但准确性较差，统计分析法依赖历史统计资料。</p>
+            <ul class="key-list"><li>技术测定法科学但工作量大</li><li>经验估计法快但易受主观影响</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>材料消耗定额及其构成</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">材料消耗定额由材料净用量和合理损耗量组成：材料消耗量 = 净用量 + 损耗量，损耗量 = 净用量 × 损耗率。损耗包括场内运输损耗、加工制作损耗和施工操作损耗。</p>
+            <ul class="key-list"><li>净用量是构成产品实体的部分</li><li>损耗率 = 损耗量 / 净用量</li><li>定额考虑的是合理损耗而非浪费</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>材料消耗定额的确定方法</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">确定材料消耗定额的方法有现场技术测定法、实验室试验法、现场统计法和理论计算法。块料、周转材料等可结合理论计算与实测确定。</p>
+            <ul class="key-list"><li>理论计算法适合标准块料、配合比材料</li><li>试验法用于确定配合比、物理性能</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>3.2 机械台班定额</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>机械台班定额的形式</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">机械台班定额也分时间定额（台班）和产量定额，互为倒数。一个台班指机械工作一个工作班（8 小时）。</p>
+            <ul class="key-list"><li>机械时间定额单位为台班</li><li>机械产量定额 = 1 / 机械时间定额</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>机械台班产量的计算</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">机械台班产量 = 机械一小时纯工作正常生产率 × 工作班延续时间 × 机械正常利用系数。先求纯工作一小时生产率，再考虑工作班内实际利用程度。</p>
+            <ul class="key-list"><li>纯工作生产率不计中断和空转</li><li>利用系数反映班内时间利用程度</li><li>人工配合机械时还要考虑工人小组</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>机械幅度差</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">机械幅度差是指在施工定额中未包括、而预算定额中必须考虑的机械停歇或效率降低因素，如机械转移、配套机械相互影响、检查质量、临时水电故障等造成的间歇，编制预算定额机械消耗量时在施工定额基础上乘以幅度差系数。</p>
+            <div class="plain"><span class="p-t">大白话</span>施工定额是理想连续作业，预算定额要预留现场难免的停歇，这个预留量就是机械幅度差。</div>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch4">
+  <div class="ch-head acc-head"><span class="ch-num">第四章</span><span class="ch-name">企业定额与预算定额</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.1 企业定额</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>企业定额的概念与作用</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">企业定额是施工企业根据自身技术与管理水平，参照国家或行业定额自行编制、只在本企业内部使用的定额，反映企业个别（先进）消耗水平，是企业投标报价、成本控制和内部核算的重要依据。</p>
+            <table class="cmp"><tr><th>对比</th><th>企业定额</th><th>统一定额</th></tr><tr><td>反映水平</td><td>企业个别先进水平</td><td>社会平均水平</td></tr><tr><td>使用范围</td><td>企业内部</td><td>规定适用范围</td></tr><tr><td>主要用途</td><td>投标报价、成本控制</td><td>计价、审批、监督</td></tr></table>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>企业定额编制原则与依据</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">企业定额编制应遵循平均先进性、简明适用性、以专家为主、独立自主和动态管理原则，依据本企业施工技术、管理经验、统计资料并参考现行国家、行业和地区定额。</p>
+            <ul class="key-list"><li>平均先进性：多数人努力可达到</li><li>动态管理：及时修订保持先进</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>4.2 预算定额</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>预算定额的概念与作用</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">预算定额是规定消耗在合格质量的单位分部分项工程上的人工、材料和机械台班数量标准，属于计价性定额，反映社会平均水平，用于编制施工图预算、确定工程造价、招投标和工程结算。</p>
+            <ul class="key-list"><li>对象是分部分项工程</li><li>性质是计价定额、社会平均水平</li><li>是编制施工图预算的主要依据</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>预算定额消耗量的确定</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">预算定额人工消耗量包括基本用工、超运距用工、辅助用工和人工幅度差；材料消耗量包括净用量和损耗；机械消耗量在施工定额基础上考虑机械幅度差。人工幅度差 =（基本用工+超运距用工+辅助用工）× 人工幅度差系数。</p>
+            <div class="plain"><span class="p-t">大白话</span>预算定额比施工定额多了“幅度差”和各种额外用工，这是从现场作业到社会平均计价的合理放大。</div>
+            <ul class="key-list"><li>基本用工是主要组成</li><li>人工幅度差指班组定额未含的零星用工停歇</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>预算定额基价（工料单价）</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">预算定额基价 = 人工费 + 材料费 + 机械费，其中人工费 = 人工消耗量 × 人工单价，材料费 = Σ（材料消耗量 × 材料预算价格），机械费 = Σ（机械台班量 × 台班单价）。</p>
+            <ul class="key-list"><li>基价是单位分部分项工程的工料机费用</li><li>只含人材机，不含管理费、利润等</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch5">
+  <div class="ch-head acc-head"><span class="ch-num">第五章</span><span class="ch-name">要素单价与费用定额</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.1 人工、材料、机械单价</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>人工单价及其构成</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">人工单价是指一个建筑安装工人一个工作日在计价时应计入的全部人工费用，一般包括计时工资或计件工资、奖金、津贴补贴和特殊情况下支付的工资。</p>
+            <ul class="key-list"><li>按一个工作日（工日）计算</li><li>受地区、工种和市场行情影响</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>材料预算价格</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">材料预算价格 = 材料原价 + 运杂费 + 运输损耗费 + 采购及保管费。原价指出厂价或交货价，运杂费含装卸运输，采购及保管费按规定费率计算。</p>
+            <ul class="key-list"><li>运输损耗 =（原价+运杂费）× 损耗率</li><li>采购及保管费 = 前几项之和 × 费率</li><li>“两票制”“一票制”影响进项抵扣</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>机械台班单价</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">机械台班单价包括折旧费、大修理费、经常修理费、安拆费及场外运费、机上人工费、燃料动力费和车船税费（七项），前四项为不变费用，后三项为可变费用。</p>
+            <table class="cmp"><tr><th>费用类别</th><th>项目</th></tr><tr><td>不变费用</td><td>折旧费、大修理费、经常修理费、安拆及场外运费</td></tr><tr><td>可变费用</td><td>机上人工费、燃料动力费、车船税费</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>5.2 建筑安装工程费用定额</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>按费用构成要素划分</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">建筑安装工程费按费用构成要素分为人工费、材料费、施工机具使用费、企业管理费、利润、规费和税金七部分。规费和税金属于不可竞争性费用，必须按规定计取。</p>
+            <ul class="key-list"><li>人材机 + 企业管理费 + 利润 + 规费 + 税金</li><li>规费含社会保险费、住房公积金等</li><li>税金指增值税</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>按造价形成顺序划分</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">按造价形成顺序分为分部分项工程费、措施项目费、其他项目费、规费和税金。分部分项与措施项目费均含人工费、材料费、机具费、管理费和利润。</p>
+            <div class="plain"><span class="p-t">大白话</span>两种划分只是“切蛋糕”的角度不同：一个按费用是什么，一个按钱花在工程的哪个部位。</div>
+            <ul class="key-list"><li>措施项目费含安全文明施工费（不可竞争）</li><li>其他项目费含暂列金额、计日工、总承包服务费等</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>企业管理费、规费与利润</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">企业管理费是组织施工生产和经营管理所需费用，常以人工费或人材机费为基数乘费率计取；规费按国家规定计取；利润是施工企业应获得的盈利，费率结合工程特点和市场确定。</p>
+            <ul class="key-list"><li>管理费、利润属可竞争性费用</li><li>规费不可竞争、不得作为让利</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch6">
+  <div class="ch-head acc-head"><span class="ch-num">第六章</span><span class="ch-name">概算定额与投资估算指标</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.1 概算定额与概算指标</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>概算定额的概念与作用</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">概算定额是规定完成单位合格的扩大结构构件或扩大分项工程所需人材机消耗量的标准，以预算定额为基础综合扩大编制，用于编制设计概算、选择设计方案和控制建设投资。</p>
+            <ul class="key-list"><li>对象是扩大结构构件，比预算定额粗</li><li>是编制设计概算的主要依据</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>概算指标的概念与内容</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">概算指标是以每 100 平方米建筑面积、每座构筑物等为计量单位，规定所需人材机消耗量或造价的指标，比概算定额更综合、更概括，用于初步设计阶段快速编制概算。</p>
+            <table class="cmp"><tr><th>对比</th><th>概算定额</th><th>概算指标</th></tr><tr><td>对象</td><td>扩大结构构件</td><td>单位建筑面积/座</td></tr><tr><td>综合程度</td><td>较细</td><td>更综合概括</td></tr><tr><td>阶段</td><td>设计概算</td><td>初步设计快速估算</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>6.2 投资估算指标</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>投资估算指标的作用与内容</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">投资估算指标是在项目建议书和可行性研究阶段编制投资估算、计算投资需要量时使用的定额，分为建设项目综合指标、单项工程指标和单位工程指标三个层次。</p>
+            <ul class="key-list"><li>建设项目综合指标最综合</li><li>单项工程指标按生产能力或建筑面积表示</li><li>单位工程指标最具体</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>各类定额由粗到细的关系</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">投资估算指标、概算指标、概算定额、预算定额、施工定额依次对应投资估算、初步设计、技术设计、施工图和施工阶段，对象由综合到具体、精度由低到高，构成完整定额体系。</p>
+            <div class="plain"><span class="p-t">大白话</span>越靠前越粗、越靠后越细：估算管“总共多少钱”，施工定额管“一道工序怎么干”。</div>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+<section class="chapter acc" id="ch7">
+  <div class="ch-head acc-head"><span class="ch-num">第七章</span><span class="ch-name">造价信息与定额应用</span>
+    <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ch-body acc-body"><div class="inner">
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.1 工程造价信息与指数</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>工程造价信息的内容与特点</h4><span class="tags"><span class="tag know">了解</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">工程造价信息包括价格信息（人工、材料、机械单价）、工程造价指数和已完工程信息，具有区域性、多样性、专业性、系统性和动态性特点。</p>
+            <ul class="key-list"><li>价格信息是最基础、最活跃的信息</li><li>已完工程信息可作类比依据</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>工程造价指数</h4><span class="tags"><span class="tag hot">高频</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">工程造价指数反映一定时期价格变动趋势和程度，分为单项价格指数和综合造价指数，按基期不同分为定基指数和环比指数，用于价差调整和造价动态管理。</p>
+            <ul class="key-list"><li>定基指数以固定基期为 100</li><li>环比指数以上一期为基期</li><li>综合指数需加权汇总</li></ul>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="section acc">
+      <div class="sec-head acc-head"><span class="bar"></span><h3>7.2 定额套用与清单计价</h3>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sec-body acc-body"><div class="inner">
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>定额的直接套用、换算与补充</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">当设计要求与定额条件一致时直接套用；条件不同且允许换算时进行系数换算、配合比换算或厚度换算后套用；定额缺项时编制补充定额。换算后应在编号后注明“换”字。</p>
+            <ul class="key-list"><li>直接套用：条件完全一致</li><li>换算：系数、配合比、厚度、运距等</li><li>补充定额：统一定额缺项时编制</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>工程量清单与综合单价</h4><span class="tags"><span class="tag must">必考</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">工程量清单由分部分项工程量清单、措施项目清单、其他项目清单、规费和税金项目清单组成。综合单价 = 人工费 + 材料费 + 机械费 + 企业管理费 + 利润，并考虑一定范围的风险费用。</p>
+            <div class="plain"><span class="p-t">大白话</span>清单计价的核心是综合单价：一个单价里把人材机、管理费、利润和风险都打包，乘以清单工程量即得费用。</div>
+            <ul class="key-list"><li>清单工程量按实体净量计算</li><li>综合单价不含规费和税金</li><li>风险费用在综合单价中考虑</li></ul>
+          </div></div>
+        </div>
+
+        <div class="kp acc">
+          <div class="kp-head acc-head"><h4>定额计价与清单计价的区别</h4><span class="tags"><span class="tag hard">难点</span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kp-body acc-body"><div class="inner">
+            <p class="define">定额计价以预算定额为依据、量价合一，价格由政府指导价主导；清单计价实行量价分离，招标人提供工程量、投标人自主报价，体现市场竞争和风险分担。</p>
+            <table class="cmp"><tr><th>对比项</th><th>定额计价</th><th>清单计价</th></tr><tr><td>量价关系</td><td>量价合一</td><td>量价分离</td></tr><tr><td>价格形成</td><td>政府指导价</td><td>市场竞争、自主报价</td></tr><tr><td>单价内容</td><td>工料单价</td><td>综合单价</td></tr><tr><td>风险分担</td><td>主要由业主承担</td><td>发承包双方合理分担</td></tr></table>
+          </div></div>
+        </div>
+
+      </div></div>
+    </div>
+
+  </div></div>
+</section>
+</main>
+</div>
+
+<script>
+var COURSE={"key": "quota", "name": "工程定额", "brand": "定额", "intro": "以工程造价与工程管理专业《工程定额》课程为蓝本，覆盖工程定额概论、施工过程与工作时间研究、人材机消耗量定额、企业定额与预算定额、要素单价与费用定额、概算定额与估算指标、造价信息与定额应用。按“理解概念 → 分清类别 → 掌握测定 → 学会计价 → 综合应用”的路径，把定额原理与工程量清单计价转化为应考与实务能力。", "theme": {"--primary": "#b45309", "--primary-d": "#92400e", "--cyan": "#d97706", "--cyan-l": "#fcd34d"}, "examCount": 20, "examMinutes": 40, "chapters": [{"id": 1, "name": "工程定额概论"}, {"id": 2, "name": "施工过程与工作时间研究"}, {"id": 3, "name": "人材机消耗量定额"}, {"id": 4, "name": "企业定额与预算定额"}, {"id": 5, "name": "要素单价与费用定额"}, {"id": 6, "name": "概算定额与投资估算指标"}, {"id": 7, "name": "造价信息与定额应用"}], "plan": [{"day": "第 1 天 · 定额概论", "tasks": ["掌握定额概念与性质", "分清按要素和用途的分类", "理解定额体系", "完成第 1 章自测"]}, {"day": "第 2 天 · 施工过程与工时", "tasks": ["掌握工序等施工过程分类", "分清工人与机械工作时间", "了解技术测定法", "完成第 2 章练习"]}, {"day": "第 3 天 · 消耗量定额", "tasks": ["掌握时间定额与产量定额", "理解材料净用量与损耗", "会算机械台班产量", "完成第 3 章练习"]}, {"day": "第 4 天 · 企业与预算定额", "tasks": ["理解企业定额作用", "掌握预算定额消耗量确定", "理解定额基价", "完成第 4 章练习"]}, {"day": "第 5 天 · 单价与费用", "tasks": ["掌握人工材料机械单价构成", "理解建安费按要素和造价形成划分", "完成第 5 章练习"]}, {"day": "第 6 天 · 概算与估算", "tasks": ["分清概算定额与概算指标", "理解投资估算指标", "梳理由粗到细的定额关系"]}, {"day": "第 7 天 · 造价信息与应用冲刺", "tasks": ["理解造价指数", "掌握定额套用换算", "掌握清单综合单价", "完成模拟考试并回顾错题"]}]};
+
+var BANK_FULL = [{"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "定额概念", "q": "工程定额是在什么条件下规定的资源消耗数量标准？", "opts": ["合理劳动组织、正常施工", "任意施工", "赶工", "停工"], "a": 0, "exp": "定额以合理劳动组织和正常施工条件为前提。", "id": 1}, {"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "定额前提", "q": "工程定额针对的产品是？", "opts": ["单位合格产品", "废品", "半成品即可", "任意数量"], "a": 0, "exp": "定额针对单位合格产品。", "id": 2}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "定额性质", "q": "定额在一定时期内保持相对稳定体现了？", "opts": ["稳定性", "时效性", "随意性", "唯一性"], "a": 0, "exp": "相对稳定即稳定性。", "id": 3}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "定额性质", "q": "随着技术进步需要修订定额，体现定额的？", "opts": ["时效性", "稳定性", "权威性", "统一性"], "a": 0, "exp": "随生产力调整即时效性。", "id": 4}, {"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "定额性质", "q": "经规定程序颁发、在适用范围内应遵照执行，体现？", "opts": ["权威性", "灵活性", "隐蔽性", "局部性"], "a": 0, "exp": "权威性（法令性）。", "id": 5}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "定额分类", "q": "按生产要素分类，工程定额不包括下列哪项？", "opts": ["工期定额（人材机之外）", "劳动定额", "材料定额", "机械台班定额"], "a": 0, "exp": "三要素是劳动、材料、机械台班。", "id": 6}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "定额分类", "q": "按编制程序和用途，对象最细的是？", "opts": ["施工定额", "预算定额", "概算定额", "概算指标"], "a": 0, "exp": "施工定额以工序为对象，最细。", "id": 7}, {"ch": 1, "type": "single", "lv": 2, "hot": 1, "kp": "定额分类", "q": "用于编制施工图预算的定额是？", "opts": ["预算定额", "概算指标", "投资估算指标", "施工定额"], "a": 0, "exp": "预算定额对应施工图预算。", "id": 8}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "定额分类", "q": "用于项目建议书和可行性研究阶段投资估算的是？", "opts": ["投资估算指标", "预算定额", "施工定额", "企业定额"], "a": 0, "exp": "投资估算指标用于投资估算。", "id": 9}, {"ch": 1, "type": "single", "lv": 3, "hot": 0, "kp": "定额分类", "q": "按管理权限，只在本企业内部使用的是？", "opts": ["企业定额", "全国统一定额", "地区统一定额", "行业定额"], "a": 0, "exp": "企业定额企业内部使用。", "id": 10}, {"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "定额分类", "q": "统一定额缺项时编制的是？", "opts": ["补充定额", "预算定额", "概算定额", "估算指标"], "a": 0, "exp": "缺项用补充定额。", "id": 11}, {"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "定额作用", "q": "下列不属于工程定额作用的是？", "opts": ["直接决定工程质量验收结论", "计价依据", "经济核算依据", "计划依据"], "a": 0, "exp": "定额不是质量验收结论的直接依据。", "id": 12}, {"ch": 1, "type": "single", "lv": 2, "hot": 0, "kp": "科学管理", "q": "被称为科学管理之父、奠定定额基础的是？", "opts": ["泰勒", "法约尔", "韦伯", "梅奥"], "a": 0, "exp": "泰勒的动作时间研究。", "id": 13}, {"ch": 1, "type": "single", "lv": 1, "hot": 0, "kp": "三要素", "q": "材料消耗定额属于按什么分类的结果？", "opts": ["生产要素", "用途", "专业", "阶段"], "a": 0, "exp": "按生产要素分类。", "id": 14}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "定额水平越高，单位产品资源消耗量通常越少。", "opts": ["正确", "错误"], "a": 0, "exp": "先进水平意味着消耗更少。", "id": 15}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "工程定额规定的是资源消耗的数量标准。", "opts": ["正确", "错误"], "a": 0, "exp": "定额本质是数量标准。", "id": 16}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "定额一经颁发就永远不能修改。", "opts": ["正确", "错误"], "a": 1, "exp": "定额有时效性，需适时修订。", "id": 17}, {"ch": 1, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "全国统一定额、地区定额和企业定额是按管理权限划分的。", "opts": ["正确", "错误"], "a": 0, "exp": "按编制单位和管理权限。", "id": 18}, {"ch": 1, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "概算指标比概算定额的综合程度更高。", "opts": ["正确", "错误"], "a": 0, "exp": "概算指标更综合概括。", "id": 19}, {"ch": 2, "type": "single", "lv": 1, "hot": 0, "kp": "施工过程", "q": "施工过程的构成要素不包括？", "opts": ["建设单位资金", "劳动者", "劳动对象", "劳动工具"], "a": 0, "exp": "要素是劳动者、对象、工具、地点。", "id": 20}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "工序", "q": "技术测定和定额制定最基本的单元是？", "opts": ["工序", "综合工作过程", "建设项目", "单位工程"], "a": 0, "exp": "工序是基本测定单元。", "id": 21}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "工序", "q": "工序的特点是劳动者、劳动对象、工作地点和工具？", "opts": ["均不变", "经常变化", "仅人变", "仅地点变"], "a": 0, "exp": "工序中四者保持不变。", "id": 22}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "施工过程", "q": "由若干工序组成、劳动者不变而地点或工具可能变换的是？", "opts": ["工作过程", "工序", "单项工程", "建设项目"], "a": 0, "exp": "工作过程由若干工序组成。", "id": 23}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "工人时间", "q": "工人定额时间（必需消耗时间）不包括？", "opts": ["停工时间", "有效工作时间", "休息时间", "不可避免中断时间"], "a": 0, "exp": "停工属非定额时间。", "id": 24}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "工人时间", "q": "有效工作时间包括基本工作、辅助工作和？", "opts": ["准备与结束时间", "停工时间", "违纪时间", "多余工作时间"], "a": 0, "exp": "有效工作含准备与结束。", "id": 25}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "工人时间", "q": "下列属于非定额时间的是？", "opts": ["违反劳动纪律的损失时间", "休息时间", "基本工作时间", "不可避免中断"], "a": 0, "exp": "违纪损失属非定额。", "id": 26}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "机械时间", "q": "机械必需消耗时间包括有效工作、不可避免中断和？", "opts": ["不可避免的无负荷工作时间", "低负荷工作时间", "停工时间", "多余工作时间"], "a": 0, "exp": "不可避免无负荷属定额时间。", "id": 27}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "机械时间", "q": "机械低负荷下的工作时间属于？", "opts": ["损失时间", "定额时间", "有效工作时间", "正常负荷时间"], "a": 0, "exp": "低负荷属损失时间。", "id": 28}, {"ch": 2, "type": "single", "lv": 2, "hot": 1, "kp": "技术测定", "q": "侧重研究循环作业基本工作时间、精度较高的是？", "opts": ["测时法", "工作日写实", "经验估计", "统计分析"], "a": 0, "exp": "测时法研究循环作业。", "id": 29}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "技术测定", "q": "以整个工作班为对象进行观察记录的是？", "opts": ["工作日写实法", "测时法", "比较类推", "理论计算"], "a": 0, "exp": "工作日写实针对整个工作班。", "id": 30}, {"ch": 2, "type": "single", "lv": 2, "hot": 0, "kp": "技术测定", "q": "能获得全部工时消耗资料的方法是？", "opts": ["写实记录法", "测时法", "经验估计", "抽样"], "a": 0, "exp": "写实记录获得全部工时。", "id": 31}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "工序是技术测定的基本单元。", "opts": ["正确", "错误"], "a": 0, "exp": "工序为基本单元。", "id": 32}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "工人休息时间属于定额时间。", "opts": ["正确", "错误"], "a": 0, "exp": "休息是必需消耗。", "id": 33}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "机械不可避免的无负荷工作时间应计入损失时间。", "opts": ["正确", "错误"], "a": 1, "exp": "它属于必需消耗（定额）时间。", "id": 34}, {"ch": 2, "type": "judge", "lv": 1, "hot": 0, "kp": "判断", "q": "多余和偶然工作时间属于非定额时间。", "opts": ["正确", "错误"], "a": 0, "exp": "多余偶然属损失。", "id": 35}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "测时法主要用于研究循环作业的工时。", "opts": ["正确", "错误"], "a": 0, "exp": "测时法适用循环作业。", "id": 36}, {"ch": 2, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "准备与结束时间属于有效工作时间。", "opts": ["正确", "错误"], "a": 0, "exp": "有效工作含准备结束。", "id": 37}, {"ch": 3, "type": "single", "lv": 1, "hot": 1, "kp": "时间定额", "q": "完成单位合格产品所必需的工作时间称？", "opts": ["时间定额", "产量定额", "损耗率", "幅度差"], "a": 0, "exp": "时间定额定义。", "id": 38}, {"ch": 3, "type": "single", "lv": 1, "hot": 1, "kp": "产量定额", "q": "单位时间内完成合格产品的数量称？", "opts": ["产量定额", "时间定额", "净用量", "机械幅度差"], "a": 0, "exp": "产量定额定义。", "id": 39}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "劳动定额", "q": "时间定额与产量定额的关系是？", "opts": ["互为倒数", "相等", "和为1", "乘积为0"], "a": 0, "exp": "二者互为倒数。", "id": 40}, {"ch": 3, "type": "single", "lv": 1, "hot": 0, "kp": "工日", "q": "一个工日通常按多少小时计算？", "opts": ["8 小时", "6 小时", "10 小时", "12 小时"], "a": 0, "exp": "每工日 8 小时。", "id": 41}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料定额", "q": "材料消耗定额由净用量和什么组成？", "opts": ["合理损耗量", "废品量", "库存量", "采购量"], "a": 0, "exp": "消耗量=净用量+损耗量。", "id": 42}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "损耗率", "q": "材料损耗量的计算基数是？", "opts": ["净用量", "消耗量", "总用量", "采购量"], "a": 0, "exp": "损耗量=净用量×损耗率。", "id": 43}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "材料损耗", "q": "材料损耗不包括下列哪项？", "opts": ["工程实体净用量", "场内运输损耗", "加工制作损耗", "施工操作损耗"], "a": 0, "exp": "净用量是实体，不是损耗。", "id": 44}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "劳动定额方法", "q": "最科学的劳动定额制定方法是？", "opts": ["技术测定法", "经验估计法", "比较类推", "统计分析"], "a": 0, "exp": "技术测定法最科学。", "id": 45}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "劳动定额方法", "q": "简便但准确性较差、易受主观影响的是？", "opts": ["经验估计法", "技术测定法", "实验室法", "测时法"], "a": 0, "exp": "经验估计主观、准确性差。", "id": 46}, {"ch": 3, "type": "single", "lv": 2, "hot": 0, "kp": "材料方法", "q": "确定配合比、材料物理性能常用？", "opts": ["实验室试验法", "经验估计", "工作日写实", "测时法"], "a": 0, "exp": "试验法确定配合比。", "id": 47}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "机械台班", "q": "机械工作一个工作班（8小时）称为一个？", "opts": ["台班", "工日", "工时", "工序"], "a": 0, "exp": "一个台班即工作一个班。", "id": 48}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械台班产量 = 纯工作生产率 × 班延续时间 ×？", "opts": ["机械利用系数", "损耗率", "幅度差", "税率"], "a": 0, "exp": "乘以正常利用系数。", "id": 49}, {"ch": 3, "type": "single", "lv": 3, "hot": 0, "kp": "机械幅度差", "q": "施工定额未包括、预算定额需考虑的机械停歇称？", "opts": ["机械幅度差", "损耗量", "净用量", "产量定额"], "a": 0, "exp": "机械幅度差。", "id": 50}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "时间定额×产量定额=1。", "opts": ["正确", "错误"], "a": 0, "exp": "互为倒数。", "id": 51}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "材料消耗量等于净用量加合理损耗量。", "opts": ["正确", "错误"], "a": 0, "exp": "消耗量构成。", "id": 52}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "材料损耗率应以材料消耗量为基数计算。", "opts": ["正确", "错误"], "a": 1, "exp": "基数是净用量。", "id": 53}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "机械低负荷下的工作时间应计入台班定额。", "opts": ["正确", "错误"], "a": 1, "exp": "低负荷属损失，不计入。", "id": 54}, {"ch": 3, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "机械幅度差是预算定额相对施工定额增加的合理停歇。", "opts": ["正确", "错误"], "a": 0, "exp": "幅度差概念。", "id": 55}, {"ch": 4, "type": "single", "lv": 1, "hot": 1, "kp": "企业定额", "q": "企业定额反映的消耗水平是？", "opts": ["企业个别先进水平", "社会平均水平", "行业最低水平", "政府指导价"], "a": 0, "exp": "企业定额体现个别先进水平。", "id": 56}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "企业定额", "q": "企业定额的主要用途是？", "opts": ["投标报价与成本控制", "审批政府投资", "制定国家标准", "质量监督"], "a": 0, "exp": "用于投标、成本控制。", "id": 57}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "企业定额原则", "q": "企业定额编制应遵循的水平原则是？", "opts": ["平均先进性", "越松越好", "最低水平", "随意估计"], "a": 0, "exp": "平均先进性，多数人努力可达。", "id": 58}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "预算定额", "q": "预算定额属于什么性质的定额？", "opts": ["计价性定额", "生产性施工定额", "估算指标", "概算指标"], "a": 0, "exp": "预算定额是计价定额。", "id": 59}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "预算定额", "q": "预算定额反映的水平是？", "opts": ["社会平均水平", "企业先进水平", "个别水平", "最低水平"], "a": 0, "exp": "预算定额社会平均水平。", "id": 60}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "预算定额对象", "q": "预算定额的编制对象是？", "opts": ["分部分项工程", "工序", "建设项目", "扩大结构构件"], "a": 0, "exp": "对象为分部分项工程。", "id": 61}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "人工消耗", "q": "预算定额人工消耗量不包括？", "opts": ["返工用工", "基本用工", "超运距用工", "人工幅度差"], "a": 0, "exp": "返工不是定额组成。", "id": 62}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额人工幅度差的计算基数是？", "opts": ["基本+超运距+辅助用工", "仅基本用工", "净用量", "材料量"], "a": 0, "exp": "以三种用工之和为基数。", "id": 63}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "人工消耗", "q": "预算定额中超过施工定额运距的用工称？", "opts": ["超运距用工", "基本用工", "辅助用工", "停工"], "a": 0, "exp": "超运距用工。", "id": 64}, {"ch": 4, "type": "single", "lv": 2, "hot": 1, "kp": "定额基价", "q": "预算定额基价包括人工费、材料费和？", "opts": ["机械费", "管理费", "利润", "税金"], "a": 0, "exp": "基价=人材机。", "id": 65}, {"ch": 4, "type": "single", "lv": 2, "hot": 0, "kp": "定额基价", "q": "预算定额基价不包括？", "opts": ["企业管理费", "人工费", "材料费", "机械费"], "a": 0, "exp": "基价只含人材机。", "id": 66}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "企业定额只在本企业内部使用。", "opts": ["正确", "错误"], "a": 0, "exp": "企业定额内部使用。", "id": 67}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "预算定额反映社会平均水平。", "opts": ["正确", "错误"], "a": 0, "exp": "预算定额社会平均。", "id": 68}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "预算定额基价包含企业管理费和利润。", "opts": ["正确", "错误"], "a": 1, "exp": "基价只含人材机。", "id": 69}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "人工幅度差是预算定额人工消耗量的组成部分。", "opts": ["正确", "错误"], "a": 0, "exp": "人工幅度差计入。", "id": 70}, {"ch": 4, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "企业定额水平一般应高于社会平均水平。", "opts": ["正确", "错误"], "a": 0, "exp": "企业定额追求个别先进。", "id": 71}, {"ch": 5, "type": "single", "lv": 1, "hot": 1, "kp": "人工单价", "q": "人工单价按多长时间计入全部人工费用？", "opts": ["一个工作日（工日）", "一小时", "一个月", "一年"], "a": 0, "exp": "人工单价按工日。", "id": 72}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "人工单价", "q": "人工单价构成不包括？", "opts": ["设备折旧费", "计时或计件工资", "奖金", "津贴补贴"], "a": 0, "exp": "设备折旧不属人工单价。", "id": 73}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "材料预算价", "q": "材料预算价格不包括？", "opts": ["企业管理费", "材料原价", "运杂费", "采购及保管费"], "a": 0, "exp": "材料预算价四项，不含管理费。", "id": 74}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "材料预算价", "q": "材料运输损耗费的计算基础是？", "opts": ["原价加运杂费", "仅原价", "仅保管费", "利润"], "a": 0, "exp": "运输损耗=（原价+运杂费）×率。", "id": 75}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "材料预算价", "q": "材料预算价格中最后计取的费用是？", "opts": ["采购及保管费", "原价", "运杂费", "税金利润"], "a": 0, "exp": "采保费用最后计取。", "id": 76}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "台班单价", "q": "机械台班单价中的不变费用是？", "opts": ["折旧费", "机上人工费", "燃料动力费", "车船税费"], "a": 0, "exp": "折旧费属不变费用。", "id": 77}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "台班单价", "q": "机械台班单价中的可变费用是？", "opts": ["燃料动力费", "折旧费", "大修理费", "经常修理费"], "a": 0, "exp": "燃料动力属可变。", "id": 78}, {"ch": 5, "type": "single", "lv": 3, "hot": 0, "kp": "台班单价", "q": "机械台班单价共由几项费用组成？", "opts": ["七项", "五项", "三项", "九项"], "a": 0, "exp": "台班单价七项。", "id": 79}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "建安费", "q": "按费用构成要素，建安费分为几项？", "opts": ["七项", "五项", "三项", "六项"], "a": 0, "exp": "人材机管利规税七项。", "id": 80}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "建安费", "q": "属于不可竞争性费用的是？", "opts": ["规费和税金", "人工费", "利润", "企业管理费"], "a": 0, "exp": "规费税金不可竞争。", "id": 81}, {"ch": 5, "type": "single", "lv": 2, "hot": 1, "kp": "建安费", "q": "按造价形成顺序，建安费不包括？", "opts": ["企业管理费（不直接列）", "分部分项工程费", "措施项目费", "其他项目费"], "a": 0, "exp": "造价形成口径列分措其规税。", "id": 82}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "措施费", "q": "下列属于不可竞争措施项目费的是？", "opts": ["安全文明施工费", "二次搬运费", "夜间施工增加费", "冬雨季施工费"], "a": 0, "exp": "安全文明施工费不可竞争。", "id": 83}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "其他项目费", "q": "其他项目费不包括？", "opts": ["住房公积金", "暂列金额", "计日工", "总承包服务费"], "a": 0, "exp": "公积金属规费。", "id": 84}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "税金", "q": "建安费中的税金主要指？", "opts": ["增值税", "所得税", "印花税", "房产税"], "a": 0, "exp": "税金指增值税。", "id": 85}, {"ch": 5, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "材料预算价格包含采购及保管费。", "opts": ["正确", "错误"], "a": 0, "exp": "材料预算价四项。", "id": 86}, {"ch": 5, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "机械折旧费属于台班单价中的可变费用。", "opts": ["正确", "错误"], "a": 1, "exp": "折旧属不变费用。", "id": 87}, {"ch": 5, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "规费和税金可以作为投标让利下浮。", "opts": ["正确", "错误"], "a": 1, "exp": "不可竞争，不得让利。", "id": 88}, {"ch": 5, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "安全文明施工费属于不可竞争费用。", "opts": ["正确", "错误"], "a": 0, "exp": "安全文明施工费不可竞争。", "id": 89}, {"ch": 6, "type": "single", "lv": 1, "hot": 1, "kp": "概算定额", "q": "概算定额的编制对象是？", "opts": ["扩大结构构件", "工序", "分部分项工程", "建设项目整体"], "a": 0, "exp": "概算定额对象为扩大构件。", "id": 90}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "概算定额", "q": "概算定额主要用于编制？", "opts": ["设计概算", "施工图预算", "施工预算", "竣工决算"], "a": 0, "exp": "概算定额用于设计概算。", "id": 91}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "概算指标", "q": "概算指标常用计量单位是？", "opts": ["每100平方米建筑面积或每座", "每立方米混凝土", "每工日", "每吨钢筋"], "a": 0, "exp": "以100㎡/座为单位。", "id": 92}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "概算指标", "q": "与概算定额相比，概算指标的综合程度？", "opts": ["更高更概括", "更低", "相同", "更细"], "a": 0, "exp": "概算指标更综合。", "id": 93}, {"ch": 6, "type": "single", "lv": 2, "hot": 1, "kp": "估算指标", "q": "投资估算指标用于哪个阶段？", "opts": ["项目建议书和可行性研究", "竣工验收", "施工准备", "保修阶段"], "a": 0, "exp": "用于投资估算阶段。", "id": 94}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "估算指标", "q": "投资估算指标最综合的层次是？", "opts": ["建设项目综合指标", "单位工程指标", "分部指标", "工序指标"], "a": 0, "exp": "建设项目综合指标最综合。", "id": 95}, {"ch": 6, "type": "single", "lv": 2, "hot": 0, "kp": "估算指标", "q": "投资估算指标的三个层次不包括？", "opts": ["分部工程指标", "建设项目综合指标", "单项工程指标", "单位工程指标"], "a": 0, "exp": "三层为建设、单项、单位。", "id": 96}, {"ch": 6, "type": "single", "lv": 3, "hot": 1, "kp": "定额关系", "q": "定额体系中对象最具体、精度最高的是？", "opts": ["施工定额", "投资估算指标", "概算指标", "概算定额"], "a": 0, "exp": "施工定额最细。", "id": 97}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "概算定额以预算定额为基础综合扩大编制。", "opts": ["正确", "错误"], "a": 0, "exp": "概算定额由预算定额扩大。", "id": 98}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "概算指标比概算定额更适合初步设计阶段快速估算。", "opts": ["正确", "错误"], "a": 0, "exp": "概算指标快速估算。", "id": 99}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "投资估算指标只能在竣工验收阶段使用。", "opts": ["正确", "错误"], "a": 1, "exp": "用于前期投资估算。", "id": 100}, {"ch": 6, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "从估算指标到施工定额，精度由低到高。", "opts": ["正确", "错误"], "a": 0, "exp": "由粗到细。", "id": 101}, {"ch": 7, "type": "single", "lv": 1, "hot": 0, "kp": "造价信息", "q": "工程造价信息中最基础、最活跃的是？", "opts": ["价格信息", "已完工程信息", "定额编号", "施工日志"], "a": 0, "exp": "价格信息最活跃。", "id": 102}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "造价信息", "q": "工程造价信息不包括？", "opts": ["企业内部考勤记录", "价格信息", "造价指数", "已完工程信息"], "a": 0, "exp": "考勤不属造价信息。", "id": 103}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "造价指数", "q": "以固定时期为基期（100）编制的指数是？", "opts": ["定基指数", "环比指数", "个体指数", "平均数"], "a": 0, "exp": "定基指数固定基期。", "id": 104}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "造价指数", "q": "以上一期为基期编制的指数是？", "opts": ["环比指数", "定基指数", "综合指标", "总价指数"], "a": 0, "exp": "环比指数以上期为基。", "id": 105}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "定额套用", "q": "设计要求与定额条件完全一致时应？", "opts": ["直接套用", "重新编制", "补充定额", "拒绝使用"], "a": 0, "exp": "一致则直接套用。", "id": 106}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "定额换算", "q": "定额换算后编号应注明？", "opts": ["“换”字", "“废”字", "“新”字", "无需标注"], "a": 0, "exp": "换算注明换。", "id": 107}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "定额缺项", "q": "统一定额缺项时应编制？", "opts": ["补充定额", "概算指标", "估算指标", "造价指数"], "a": 0, "exp": "缺项编补充定额。", "id": 108}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "清单组成", "q": "工程量清单不包括？", "opts": ["竣工决算清单", "分部分项清单", "措施项目清单", "其他项目清单"], "a": 0, "exp": "清单含分措其规税。", "id": 109}, {"ch": 7, "type": "single", "lv": 2, "hot": 1, "kp": "综合单价", "q": "清单综合单价不包括？", "opts": ["规费和税金", "人工费", "材料费", "企业管理费"], "a": 0, "exp": "综合单价不含规税。", "id": 110}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "综合单价", "q": "综合单价中需要考虑的风险体现在？", "opts": ["风险费用", "质量验收", "竣工日期", "保修期限"], "a": 0, "exp": "综合单价含风险费用。", "id": 111}, {"ch": 7, "type": "single", "lv": 3, "hot": 1, "kp": "计价对比", "q": "清单计价实行的量价关系是？", "opts": ["量价分离", "量价合一", "按量定价", "政府定价"], "a": 0, "exp": "清单量价分离。", "id": 112}, {"ch": 7, "type": "single", "lv": 2, "hot": 0, "kp": "计价对比", "q": "定额计价的单价形式主要是？", "opts": ["工料单价", "综合单价", "全费用单价", "市场单价"], "a": 0, "exp": "定额用工料单价。", "id": 113}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "清单工程量一般按实体净量计算。", "opts": ["正确", "错误"], "a": 0, "exp": "清单按净量。", "id": 114}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "综合单价包含规费和税金。", "opts": ["正确", "错误"], "a": 1, "exp": "不含规税。", "id": 115}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "清单计价下发承包双方合理分担风险。", "opts": ["正确", "错误"], "a": 0, "exp": "风险合理分担。", "id": 116}, {"ch": 7, "type": "judge", "lv": 2, "hot": 0, "kp": "判断", "q": "定额换算包括系数换算、配合比换算和厚度换算等。", "opts": ["正确", "错误"], "a": 0, "exp": "常见换算类型。", "id": 117}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 100，损耗率 2%，材料消耗量为？", "opts": ["102", "86.70", "127.50", "114.24"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 102。", "id": 118}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 100，损耗率 3%，材料消耗量为？", "opts": ["103", "87.55", "115.36", "128.75"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 103。", "id": 119}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 100，损耗率 5%，材料消耗量为？", "opts": ["89.25", "105", "131.25", "117.60"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 105。", "id": 120}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 150，损耗率 2%，材料消耗量为？", "opts": ["191.25", "153", "171.36", "130.05"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 153。", "id": 121}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 150，损耗率 3%，材料消耗量为？", "opts": ["193.12", "173.04", "154.50", "131.32"], "a": 2, "exp": "消耗量 = 净用量 ×（1+损耗率）= 154.50。", "id": 122}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 150，损耗率 5%，材料消耗量为？", "opts": ["176.40", "157.50", "196.88", "133.88"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 157.50。", "id": 123}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 200，损耗率 2%，材料消耗量为？", "opts": ["173.40", "204", "228.48", "255"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 204。", "id": 124}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 200，损耗率 3%，材料消耗量为？", "opts": ["206", "175.10", "257.50", "230.72"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 206。", "id": 125}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 200，损耗率 5%，材料消耗量为？", "opts": ["210", "235.20", "178.50", "262.50"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 210。", "id": 126}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 240，损耗率 2%，材料消耗量为？", "opts": ["306", "208.08", "244.80", "274.18"], "a": 2, "exp": "消耗量 = 净用量 ×（1+损耗率）= 244.80。", "id": 127}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 240，损耗率 3%，材料消耗量为？", "opts": ["276.86", "247.20", "309", "210.12"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 247.20。", "id": 128}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 240，损耗率 5%，材料消耗量为？", "opts": ["282.24", "214.20", "315", "252"], "a": 3, "exp": "消耗量 = 净用量 ×（1+损耗率）= 252。", "id": 129}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 300，损耗率 2%，材料消耗量为？", "opts": ["260.10", "382.50", "306", "342.72"], "a": 2, "exp": "消耗量 = 净用量 ×（1+损耗率）= 306。", "id": 130}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 300，损耗率 3%，材料消耗量为？", "opts": ["386.25", "346.08", "309", "262.65"], "a": 2, "exp": "消耗量 = 净用量 ×（1+损耗率）= 309。", "id": 131}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 300，损耗率 5%，材料消耗量为？", "opts": ["315", "393.75", "352.80", "267.75"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 315。", "id": 132}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 400，损耗率 2%，材料消耗量为？", "opts": ["456.96", "408", "510", "346.80"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 408。", "id": 133}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 400，损耗率 3%，材料消耗量为？", "opts": ["412", "350.20", "515", "461.44"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 412。", "id": 134}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 400，损耗率 5%，材料消耗量为？", "opts": ["525", "420", "470.40", "357"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 420。", "id": 135}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 500，损耗率 2%，材料消耗量为？", "opts": ["571.20", "510", "433.50", "637.50"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 510。", "id": 136}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 500，损耗率 3%，材料消耗量为？", "opts": ["515", "576.80", "643.75", "437.75"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 515。", "id": 137}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 500，损耗率 5%，材料消耗量为？", "opts": ["656.25", "525", "588", "446.25"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 525。", "id": 138}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 600，损耗率 2%，材料消耗量为？", "opts": ["612", "685.44", "765", "520.20"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 612。", "id": 139}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 600，损耗率 3%，材料消耗量为？", "opts": ["692.16", "525.30", "618", "772.50"], "a": 2, "exp": "消耗量 = 净用量 ×（1+损耗率）= 618。", "id": 140}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 600，损耗率 5%，材料消耗量为？", "opts": ["630", "705.60", "787.50", "535.50"], "a": 0, "exp": "消耗量 = 净用量 ×（1+损耗率）= 630。", "id": 141}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 800，损耗率 2%，材料消耗量为？", "opts": ["1020", "816", "693.60", "913.92"], "a": 1, "exp": "消耗量 = 净用量 ×（1+损耗率）= 816。", "id": 142}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 800，损耗率 3%，材料消耗量为？", "opts": ["1030", "700.40", "824", "922.88"], "a": 2, "exp": "消耗量 = 净用量 ×（1+损耗率）= 824。", "id": 143}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "材料消耗", "q": "某材料净用量 800，损耗率 5%，材料消耗量为？", "opts": ["714", "1050", "940.80", "840"], "a": 3, "exp": "消耗量 = 净用量 ×（1+损耗率）= 840。", "id": 144}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "产量定额", "q": "某产品时间定额为 0.2 工日，其产量定额（每工日产量）为？", "opts": ["7.50", "6", "5", "4"], "a": 2, "exp": "产量定额 = 1 / 时间定额 = 5。", "id": 145}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "产量定额", "q": "某产品时间定额为 0.25 工日，其产量定额（每工日产量）为？", "opts": ["3.20", "4.80", "4", "6"], "a": 2, "exp": "产量定额 = 1 / 时间定额 = 4。", "id": 146}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "产量定额", "q": "某产品时间定额为 0.4 工日，其产量定额（每工日产量）为？", "opts": ["3", "2", "2.50", "3.75"], "a": 2, "exp": "产量定额 = 1 / 时间定额 = 2.50。", "id": 147}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "产量定额", "q": "某产品时间定额为 0.5 工日，其产量定额（每工日产量）为？", "opts": ["1.60", "2.40", "2", "3"], "a": 2, "exp": "产量定额 = 1 / 时间定额 = 2。", "id": 148}, {"ch": 3, "type": "single", "lv": 2, "hot": 1, "kp": "产量定额", "q": "某产品时间定额为 0.8 工日，其产量定额（每工日产量）为？", "opts": ["1.88", "1", "1.25", "1.50"], "a": 2, "exp": "产量定额 = 1 / 时间定额 = 1.25。", "id": 149}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 10，班延续 8 小时，利用系数 0.8，台班产量为？", "opts": ["71.68", "54.40", "64", "80"], "a": 2, "exp": "台班产量 = 10×8×0.8 = 64。", "id": 150}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 10，班延续 8 小时，利用系数 0.85，台班产量为？", "opts": ["68", "85", "57.80", "76.16"], "a": 0, "exp": "台班产量 = 10×8×0.85 = 68。", "id": 151}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 10，班延续 8 小时，利用系数 0.9，台班产量为？", "opts": ["61.20", "72", "80.64", "90"], "a": 1, "exp": "台班产量 = 10×8×0.9 = 72。", "id": 152}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 12，班延续 8 小时，利用系数 0.8，台班产量为？", "opts": ["96", "65.28", "86.02", "76.80"], "a": 3, "exp": "台班产量 = 12×8×0.8 = 76.80。", "id": 153}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 12，班延续 8 小时，利用系数 0.85，台班产量为？", "opts": ["102", "69.36", "91.39", "81.60"], "a": 3, "exp": "台班产量 = 12×8×0.85 = 81.60。", "id": 154}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 12，班延续 8 小时，利用系数 0.9，台班产量为？", "opts": ["108", "73.44", "96.77", "86.40"], "a": 3, "exp": "台班产量 = 12×8×0.9 = 86.40。", "id": 155}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 15，班延续 8 小时，利用系数 0.8，台班产量为？", "opts": ["96", "81.60", "107.52", "120"], "a": 0, "exp": "台班产量 = 15×8×0.8 = 96。", "id": 156}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 15，班延续 8 小时，利用系数 0.85，台班产量为？", "opts": ["86.70", "127.50", "102", "114.24"], "a": 2, "exp": "台班产量 = 15×8×0.85 = 102。", "id": 157}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 15，班延续 8 小时，利用系数 0.9，台班产量为？", "opts": ["135", "120.96", "108", "91.80"], "a": 2, "exp": "台班产量 = 15×8×0.9 = 108。", "id": 158}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 18，班延续 8 小时，利用系数 0.8，台班产量为？", "opts": ["129.02", "144", "115.20", "97.92"], "a": 2, "exp": "台班产量 = 18×8×0.8 = 115.20。", "id": 159}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 18，班延续 8 小时，利用系数 0.85，台班产量为？", "opts": ["104.04", "153", "122.40", "137.09"], "a": 2, "exp": "台班产量 = 18×8×0.85 = 122.40。", "id": 160}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 18，班延续 8 小时，利用系数 0.9，台班产量为？", "opts": ["162", "110.16", "145.15", "129.60"], "a": 3, "exp": "台班产量 = 18×8×0.9 = 129.60。", "id": 161}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 20，班延续 8 小时，利用系数 0.8，台班产量为？", "opts": ["143.36", "160", "108.80", "128"], "a": 3, "exp": "台班产量 = 20×8×0.8 = 128。", "id": 162}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 20，班延续 8 小时，利用系数 0.85，台班产量为？", "opts": ["115.60", "152.32", "170", "136"], "a": 3, "exp": "台班产量 = 20×8×0.85 = 136。", "id": 163}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 20，班延续 8 小时，利用系数 0.9，台班产量为？", "opts": ["144", "161.28", "122.40", "180"], "a": 0, "exp": "台班产量 = 20×8×0.9 = 144。", "id": 164}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 25，班延续 8 小时，利用系数 0.8，台班产量为？", "opts": ["160", "136", "200", "179.20"], "a": 0, "exp": "台班产量 = 25×8×0.8 = 160。", "id": 165}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 25，班延续 8 小时，利用系数 0.85，台班产量为？", "opts": ["170", "212.50", "190.40", "144.50"], "a": 0, "exp": "台班产量 = 25×8×0.85 = 170。", "id": 166}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 25，班延续 8 小时，利用系数 0.9，台班产量为？", "opts": ["225", "153", "180", "201.60"], "a": 2, "exp": "台班产量 = 25×8×0.9 = 180。", "id": 167}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 30，班延续 8 小时，利用系数 0.8，台班产量为？", "opts": ["240", "215.04", "192", "163.20"], "a": 2, "exp": "台班产量 = 30×8×0.8 = 192。", "id": 168}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 30，班延续 8 小时，利用系数 0.85，台班产量为？", "opts": ["228.48", "255", "173.40", "204"], "a": 3, "exp": "台班产量 = 30×8×0.85 = 204。", "id": 169}, {"ch": 3, "type": "single", "lv": 3, "hot": 1, "kp": "台班产量", "q": "机械纯工作一小时生产率 30，班延续 8 小时，利用系数 0.9，台班产量为？", "opts": ["241.92", "183.60", "216", "270"], "a": 2, "exp": "台班产量 = 30×8×0.9 = 216。", "id": 170}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 100，人工幅度差系数 10%，人工幅度差为？", "opts": ["10", "9", "13", "11"], "a": 0, "exp": "幅度差 = 基数 × 系数 = 10。", "id": 171}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 100，人工幅度差系数 12%，人工幅度差为？", "opts": ["10.80", "13.20", "12", "15.60"], "a": 2, "exp": "幅度差 = 基数 × 系数 = 12。", "id": 172}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 100，人工幅度差系数 15%，人工幅度差为？", "opts": ["19.50", "15", "16.50", "13.50"], "a": 1, "exp": "幅度差 = 基数 × 系数 = 15。", "id": 173}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 200，人工幅度差系数 10%，人工幅度差为？", "opts": ["20", "26", "18", "22"], "a": 0, "exp": "幅度差 = 基数 × 系数 = 20。", "id": 174}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 200，人工幅度差系数 12%，人工幅度差为？", "opts": ["26.40", "31.20", "21.60", "24"], "a": 3, "exp": "幅度差 = 基数 × 系数 = 24。", "id": 175}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 200，人工幅度差系数 15%，人工幅度差为？", "opts": ["33", "27", "30", "39"], "a": 2, "exp": "幅度差 = 基数 × 系数 = 30。", "id": 176}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 300，人工幅度差系数 10%，人工幅度差为？", "opts": ["33", "27", "39", "30"], "a": 3, "exp": "幅度差 = 基数 × 系数 = 30。", "id": 177}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 300，人工幅度差系数 12%，人工幅度差为？", "opts": ["36", "46.80", "32.40", "39.60"], "a": 0, "exp": "幅度差 = 基数 × 系数 = 36。", "id": 178}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 300，人工幅度差系数 15%，人工幅度差为？", "opts": ["49.50", "45", "40.50", "58.50"], "a": 1, "exp": "幅度差 = 基数 × 系数 = 45。", "id": 179}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 500，人工幅度差系数 10%，人工幅度差为？", "opts": ["55", "50", "65", "45"], "a": 1, "exp": "幅度差 = 基数 × 系数 = 50。", "id": 180}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 500，人工幅度差系数 12%，人工幅度差为？", "opts": ["60", "54", "78", "66"], "a": 0, "exp": "幅度差 = 基数 × 系数 = 60。", "id": 181}, {"ch": 4, "type": "single", "lv": 3, "hot": 1, "kp": "人工幅度差", "q": "预算定额三种用工之和 500，人工幅度差系数 15%，人工幅度差为？", "opts": ["67.50", "97.50", "75", "82.50"], "a": 2, "exp": "幅度差 = 基数 × 系数 = 75。", "id": 182}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 500，运输损耗率 1%，运输损耗费为？", "opts": ["4.25", "5.75", "7", "5"], "a": 3, "exp": "运输损耗 =（原价+运杂费）× 率 = 5。", "id": 183}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 500，运输损耗率 2%，运输损耗费为？", "opts": ["10", "8.50", "14", "11.50"], "a": 0, "exp": "运输损耗 =（原价+运杂费）× 率 = 10。", "id": 184}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 800，运输损耗率 1%，运输损耗费为？", "opts": ["8", "11.20", "6.80", "9.20"], "a": 0, "exp": "运输损耗 =（原价+运杂费）× 率 = 8。", "id": 185}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 800，运输损耗率 2%，运输损耗费为？", "opts": ["13.60", "16", "22.40", "18.40"], "a": 1, "exp": "运输损耗 =（原价+运杂费）× 率 = 16。", "id": 186}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 1000，运输损耗率 1%，运输损耗费为？", "opts": ["10", "14", "8.50", "11.50"], "a": 0, "exp": "运输损耗 =（原价+运杂费）× 率 = 10。", "id": 187}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 1000，运输损耗率 2%，运输损耗费为？", "opts": ["20", "17", "28", "23"], "a": 0, "exp": "运输损耗 =（原价+运杂费）× 率 = 20。", "id": 188}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 2000，运输损耗率 1%，运输损耗费为？", "opts": ["23", "20", "28", "17"], "a": 1, "exp": "运输损耗 =（原价+运杂费）× 率 = 20。", "id": 189}, {"ch": 5, "type": "single", "lv": 2, "hot": 0, "kp": "运输损耗", "q": "材料原价加运杂费共 2000，运输损耗率 2%，运输损耗费为？", "opts": ["34", "46", "40", "56"], "a": 2, "exp": "运输损耗 =（原价+运杂费）× 率 = 40。", "id": 190}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "材料预算价", "q": "材料原价 1000、运杂费 50、运输损耗率 1%、采保费率 2%，材料预算价格为？", "opts": ["1298.05", "1081.71", "973.54", "1168.25"], "a": 1, "exp": "预算价 = 原价+运杂+运输损耗+采保 = 1081.71。", "id": 191}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "材料预算价", "q": "材料原价 2000、运杂费 100、运输损耗率 1%、采保费率 2%，材料预算价格为？", "opts": ["1947.08", "2596.10", "2163.42", "2336.49"], "a": 2, "exp": "预算价 = 原价+运杂+运输损耗+采保 = 2163.42。", "id": 192}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "材料预算价", "q": "材料原价 3000、运杂费 150、运输损耗率 1%、采保费率 2%，材料预算价格为？", "opts": ["3504.74", "2920.62", "3245.13", "3894.16"], "a": 2, "exp": "预算价 = 原价+运杂+运输损耗+采保 = 3245.13。", "id": 193}, {"ch": 5, "type": "single", "lv": 3, "hot": 1, "kp": "材料预算价", "q": "材料原价 5000、运杂费 200、运输损耗率 1%、采保费率 2%，材料预算价格为？", "opts": ["5785.60", "4821.34", "5357.04", "6428.45"], "a": 2, "exp": "预算价 = 原价+运杂+运输损耗+采保 = 5357.04。", "id": 194}];
+
+/* ============ 通用复习系统引擎（数据驱动，COURSE + BANK_FULL） ============ */
+(function(){
+"use strict";
+/* 应用课程主题色（覆盖 CSS 变量） */
+if(COURSE.theme){var _r=document.documentElement;Object.keys(COURSE.theme).forEach(function(k){_r.style.setProperty(k,COURSE.theme[k]);});}
+var BANK = BANK_FULL;
+var CH_META = COURSE.chapters;
+var CH_N = CH_META.length;
+var P = "sys_" + COURSE.key + "_";
+var KEYS={done:P+"done",wrong:P+"wrong",stat:P+"stat",plan:P+"plan",examdate:P+"examdate"};
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function $(s,ctx){return (ctx||document).querySelector(s);}
+function $$(s,ctx){return Array.prototype.slice.call((ctx||document).querySelectorAll(s));}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function stars(n){var s="";for(var i=0;i<3;i++){s+= i<n ? "★" : "☆";}return s;}
+function chName(id){var m=CH_META.filter(function(x){return x.id===id;})[0];return m?m.name:"";}
+function pad(n){return n<10?"0"+n:""+n;}
+
+/* 折叠（事件委托） */
+document.addEventListener("click",function(e){
+ var head=e.target.closest(".acc-head");
+ if(!head)return;
+ var acc=head.parentElement;
+ if(acc&&acc.classList.contains("acc"))acc.classList.toggle("open");
+});
+/* 单图动态/静态 */
+var figBtns=$$(".fig-switch");
+figBtns.forEach(function(btn){
+ btn.addEventListener("click",function(e){
+  e.stopPropagation();
+  var fig=btn.closest(".figure");if(!fig)return;
+  var f=fig.classList.toggle("frozen");
+  btn.textContent=f?"切换动态":"切换静态";
+ });
+});
+/* 章节完成按钮 */
+function isDone(id){return load(KEYS.done,[]).indexOf(id)>=0;}
+function toggleDone(id){var d=load(KEYS.done,[]);var i=d.indexOf(id);if(i>=0)d.splice(i,1);else d.push(id);save(KEYS.done,d);}
+$$("main .chapter").forEach(function(ch){
+ var id=Number(ch.id.replace("ch",""));
+ var inner=$(".ch-body .inner",ch);if(!inner)return;
+ var box=document.createElement("div");box.style.cssText="margin-top:18px;text-align:right";
+ var btn=document.createElement("button");btn.type="button";btn.className="mini-btn";
+ function paint(){btn.textContent=isDone(id)?"✓ 已掌握（取消标记）":"标记本章已掌握";}
+ btn.addEventListener("click",function(){toggleDone(id);paint();if(route()==="home")renderHome();});
+ box.appendChild(btn);inner.appendChild(box);paint();
+});
+
+/* 路由 */
+function route(){return location.hash.replace("#/","")||"home";}
+function showView(name){
+ $$(".view").forEach(function(v){v.classList.remove("active");});
+ var el=$("#view-"+name);if(el)el.classList.add("active");
+ $$("#navLinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-route")===name);});
+ window.scrollTo(0,0);
+ if(name==="home")renderHome();
+ if(name==="quiz")initQuiz();
+ if(name==="wrong")renderWrong();
+ if(name==="plan")renderPlan();
+ if(name==="exam")resetExam();
+}
+window.addEventListener("hashchange",function(){showView(route());});
+
+/* 首页 */
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+function renderHome(){
+ var done=load(KEYS.done,[]),wrong=load(KEYS.wrong,[]),stat=load(KEYS.stat,{total:0,correct:0});
+ $("#homeChDone").textContent=done.length+"/"+CH_N;
+ $("#homeBank").textContent=BANK.length;
+ $("#homeRate").textContent=stat.total?Math.round(stat.correct/stat.total*100)+"%":"--";
+ $("#homeWrong").textContent=wrong.length;
+ var pct=Math.round(done.length/CH_N*100);
+ $("#homePct").textContent=pct+"%";$("#homeBar").style.width=pct+"%";
+ var dstr=load(KEYS.examdate,null);
+ if(dstr)$("#examDateInput").value=dstr;
+ $("#cdNum").textContent=dstr?daysBetween(todayStr(),dstr):"--";
+ var chips=$("#homeChips");chips.innerHTML="";
+ CH_META.forEach(function(m){
+  var a=document.createElement("a");
+  a.className="chip-card"+(isDone(m.id)?" done":"");a.href="#/study";
+  a.innerHTML='<div class="cc-no">第'+m.id+"章"+'</div><div class="cc-name">'+esc(m.name)+'</div><div class="cc-meta">题库 '+BANK.filter(function(q){return q.ch===m.id;}).length+' 题</div>';
+  chips.appendChild(a);
+ });
+}
+$("#saveExamDate").addEventListener("click",function(){var v=$("#examDateInput").value;if(v){save(KEYS.examdate,v);renderHome();}});
+
+/* 在线测试 */
+var quizState={list:[],picked:{}};
+function initQuiz(){
+ var sel=$("#fCh");
+ if(sel.options.length===1){CH_META.forEach(function(m){var o=document.createElement("option");o.value=m.id;o.textContent="第"+m.id+"章";sel.appendChild(o);});}
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="none";
+ $("#quizMount").innerHTML='<div class="empty-state"><div class="es-icon">📝</div>选择章节与难度后点击“开始练习”</div>';
+ $("#quizSummary").textContent="共 "+BANK.length+" 题可选";
+}
+function filterBank(){
+ var c=Number($("#fCh").value),t=$("#fType").value,l=Number($("#fLevel").value);
+ if(t==="0")t="";
+ return BANK.filter(function(q){return (!c||q.ch===c)&&(!t||q.type===t)&&(!l||q.lv===l);});
+}
+$("#quizStart").addEventListener("click",function(){
+ var list=filterBank();
+ if(!list.length){$("#quizMount").innerHTML='<div class="empty-state">该条件下暂无题目</div>';return;}
+ quizState={list:list.slice(),picked:{}};
+ $("#quizBanner").classList.remove("show");$("#quizRetry").style.display="inline-block";
+ renderQuizList();
+});
+$("#quizRetry").addEventListener("click",function(){quizState.picked={};$("#quizBanner").classList.remove("show");renderQuizList();});
+function renderQuizList(){
+ var mount=$("#quizMount");mount.innerHTML="";var an=0;
+ quizState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"practice"));if(quizState.picked[q.id]!=null)an++;});
+ $("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";
+}
+function buildQCard(q,idx,mode){
+ var card=document.createElement("div");card.className="q-card";card.setAttribute("data-qid",q.id);
+ var tn=q.type==="judge"?"判断题":"选择题";
+ var head='<div class="q-head"><span class="q-index">'+(idx+1)+'.</span><div class="q-text">'+esc(q.q)+'</div>'+
+  '<div class="q-badges"><span class="tag know">第'+q.ch+"章</span><span class=\"stars\">"+stars(q.lv)+'</span><span class="tag '+(q.hot?"hot":"know")+'">'+(q.hot?"高频":"")+tn+'</span></div></div>';
+ var opts='<div class="opt-list">';
+ q.opts.forEach(function(op,oi){opts+='<div class="opt" data-oi="'+oi+'"><span class="opt-key">'+(q.type==="judge"?(oi===0?"√":"×"):String.fromCharCode(65+oi))+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ card.innerHTML=head+opts;
+ $$(".opt",card).forEach(function(opt){opt.addEventListener("click",function(){
+  if(mode==="practice")answerPractice(q,card,Number(opt.getAttribute("data-oi")));
+  else pickExam(q,card,Number(opt.getAttribute("data-oi")));});});
+ if(quizState.picked[q.id]!=null&&mode==="exam")$$(".opt",card)[quizState.picked[q.id]].classList.add("selected");
+ return card;
+}
+function answerPractice(q,card,oi){
+ if(quizState.picked[q.id]!=null)return;
+ quizState.picked[q.id]=oi;
+ var opts=$$(".opt",card),correct=oi===q.a;
+ opts.forEach(function(o,i){o.classList.add("disabled");if(i===q.a)o.classList.add("correct");});
+ if(!correct)opts[oi].classList.add("wrong");
+ $(".q-exp",card).classList.add("show");
+ var st=load(KEYS.stat,{total:0,correct:0});st.total++;if(correct)st.correct++;save(KEYS.stat,st);
+ if(!correct)addWrong(q.id,oi);else removeWrong(q.id);
+ renderQuizSummary();
+ if(allAnswered())showQuizBanner();
+}
+function renderQuizSummary(){var an=quizState.list.filter(function(q){return quizState.picked[q.id]!=null;}).length;$("#quizSummary").textContent="已答 "+an+" / "+quizState.list.length+" 题";}
+function allAnswered(){return quizState.list.every(function(q){return quizState.picked[q.id]!=null;});}
+function showQuizBanner(){
+ var c=quizState.list.filter(function(q){return quizState.picked[q.id]===q.a;}).length,t=quizState.list.length,sc=Math.round(c/t*100);
+ var b=$("#quizBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#rbScore").textContent=sc+" 分";$("#rbText").textContent="答对 "+c+" / "+t+" 题，错题已自动收录";
+}
+
+/* 错题 */
+function addWrong(id,picked){var w=load(KEYS.wrong,[]);var ex=w.filter(function(x){return x.id===id;})[0];if(ex)ex.picked=picked;else w.push({id:id,picked:picked});save(KEYS.wrong,w);}
+function removeWrong(id){save(KEYS.wrong,load(KEYS.wrong,[]).filter(function(x){return x.id!==id;}));}
+function renderWrong(){
+ var w=load(KEYS.wrong,[]),mount=$("#wrongMount");mount.innerHTML="";
+ $("#wrongSummary").textContent=w.length?"共 "+w.length+" 道错题":"暂无错题";
+ if(!w.length){mount.innerHTML='<div class="empty-state"><div class="es-icon">🎉</div>还没有错题，去在线测试练一练</div>';return;}
+ w.forEach(function(item){
+  var q=BANK.filter(function(x){return x.id===item.id;})[0];if(!q)return;
+  var d=document.createElement("div");d.className="wrong-item";
+  var opts='<div class="opt-list">';
+  q.opts.forEach(function(op,oi){var cls="opt disabled";if(oi===q.a)cls+=" correct";if(oi===item.picked&&oi!==q.a)cls+=" wrong";opts+='<div class="'+cls+'"><span class="opt-key">'+String.fromCharCode(65+oi)+'</span><span>'+esc(op)+'</span></div>';});
+ opts+='</div><div class="q-exp show"><span class="qe-t">解析</span>'+esc(q.exp)+'</div>';
+ d.innerHTML='<div class="wi-meta">第'+q.ch+"章 · "+esc(chName(q.ch))+" · "+stars(q.lv)+'</div><div class="q-text" style="margin-bottom:6px">'+esc(q.q)+'</div>'+opts+'<div class="q-actions"><button class="mini-btn" data-rm="'+q.id+'" type="button">移除该题</button></div>';
+ mount.appendChild(d);
+ });
+ $$("[data-rm]",mount).forEach(function(b){b.addEventListener("click",function(){removeWrong(Number(b.getAttribute("data-rm")));renderWrong();});});
+}
+$("#wrongClear").addEventListener("click",function(){if(load(KEYS.wrong,[]).length){save(KEYS.wrong,[]);renderWrong();}});
+
+/* 模拟考试 */
+var examState={list:[],picked:{},timer:null,left:COURSE.examMinutes*60};
+function resetExam(){clearInterval(examState.timer);$("#examSetup").style.display="block";$("#examPanel").style.display="none";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");}
+$$(".exam-mode").forEach(function(m){m.addEventListener("click",function(){startExam(m.getAttribute("data-mode"));});});
+function pickPool(mode){
+ if(mode==="basic")return BANK.filter(function(q){return q.lv<=2;});
+ if(mode==="advanced")return BANK.filter(function(q){return q.lv>=2;});
+ return BANK.filter(function(q){return q.hot;});
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startExam(mode){
+ var pool=shuffle(pickPool(mode).slice());
+ if(pool.length<COURSE.examCount)pool=shuffle(BANK.slice());
+ examState={list:pool.slice(0,COURSE.examCount),picked:{},timer:null,left:COURSE.examMinutes*60};
+ $("#examSetup").style.display="none";$("#examPanel").style.display="block";$("#examBack").style.display="none";$("#examBanner").classList.remove("show");
+ $("#examInfo").textContent={basic:"基础模拟卷",advanced:"进阶模拟卷",keynote:"考前押重点卷"}[mode]+" · 共 "+COURSE.examCount+" 题";
+ var mount=$("#examMount");mount.innerHTML="";
+ examState.list.forEach(function(q,i){mount.appendChild(buildQCard(q,i,"exam"));});
+ examState.timer=setInterval(tick,1000);updateTimerText();
+}
+function tick(){examState.left--;updateTimerText();if(examState.left<=0){clearInterval(examState.timer);submitExam();}}
+function updateTimerText(){$("#examTimer").textContent=pad(Math.floor(examState.left/60))+":"+pad(examState.left%60);}
+function pickExam(q,card,oi){examState.picked[q.id]=oi;$$(".opt",card).forEach(function(o,i){o.classList.toggle("selected",i===oi);});}
+$("#examSubmit").addEventListener("click",function(){clearInterval(examState.timer);submitExam();});
+function submitExam(){
+ var mount=$("#examMount"),c=0;
+ examState.list.forEach(function(q){
+  var card=$('.q-card[data-qid="'+q.id+'"]',mount),picked=examState.picked[q.id],opts=$$(".opt",card);
+  opts.forEach(function(o,i){o.classList.add("disabled");o.classList.remove("selected");if(i===q.a)o.classList.add("correct");});
+  if(picked===q.a)c++;else{if(picked!=null)opts[picked].classList.add("wrong");addWrong(q.id,picked);}
+  $(".q-exp",card).classList.add("show");
+ });
+ var sc=Math.round(c/COURSE.examCount*100);
+ var b=$("#examBanner");b.className="result-banner show "+(sc>=80?"good":sc>=60?"mid":"low");
+ $("#examScore").textContent=sc+" 分";$("#examText").textContent="答对 "+c+" / "+COURSE.examCount+" 题，错题已收录";
+ $("#examBack").style.display="inline-block";
+}
+$("#examBack").addEventListener("click",resetExam);
+
+/* 学习计划 */
+function renderPlan(){
+ var done=load(KEYS.plan,{}),mount=$("#planMount");mount.innerHTML="";var total=0,fin=0;
+ COURSE.plan.forEach(function(d,di){
+  var box=document.createElement("div");box.className="plan-day";var html="<h4>"+esc(d.day)+"</h4>";
+  d.tasks.forEach(function(t,ti){total++;var key=di+"_"+ti,on=done[key];if(on)fin++;
+   html+='<label class="plan-task'+(on?" done":"")+'"><input type="checkbox" '+(on?"checked":"")+' data-k="'+key+'"><span>'+esc(t)+'</span></label>';});
+  box.innerHTML=html;mount.appendChild(box);
+ });
+ $$("input[type=checkbox]",mount).forEach(function(cb){cb.addEventListener("change",function(){
+  var d=load(KEYS.plan,{});if(cb.checked)d[cb.getAttribute("data-k")]=1;else delete d[cb.getAttribute("data-k")];
+  save(KEYS.plan,d);renderPlan();});});
+ var pct=total?Math.round(fin/total*100):0;
+ $("#planPct").textContent=pct+"%";$("#planBar").style.width=pct+"%";
+}
+
+/* 速记 tab */
+$$("#sprintTabs .tab-btn").forEach(function(b){b.addEventListener("click",function(){
+ $$("#sprintTabs .tab-btn").forEach(function(x){x.classList.remove("active");});
+ $$(".tab-pane").forEach(function(x){x.classList.remove("active");});
+ b.classList.add("active");$("#"+b.getAttribute("data-tab")).classList.add("active");});});
+
+showView(route());
+})();
+
+</script>
+</body>
+</html>
