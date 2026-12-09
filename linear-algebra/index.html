@@ -382,7 +382,7 @@ button{font-family:inherit}
     <li><b>矩阵乘法：</b>前行乘后列，一般不可交换。</li>
     <li><b>逆矩阵：</b>A⁻¹=A*/|A|，(AB)⁻¹=B⁻¹A⁻¹。</li>
     <li><b>秩：</b>行阶梯非零行数；r(AB)≤min(r(A),r(B))。</li>
-    <li><b>解判定：</b>r(A)=r(增广) 有解，=n 唯一、<n 无穷。</li>
+    <li><b>解判定：</b>r(A)=r(增广) 有解，=n 唯一、&lt;n 无穷。</li>
     <li><b>基础解系：</b>含 n−r 个无关解；非齐次通解=特解+齐次通解。</li>
     <li><b>特征值：</b>和=迹、积=行列式；可对角化需 n 个无关特征向量。</li>
     <li><b>正定：</b>特征值全正或顺序主子式全正。</li>
@@ -396,18 +396,21 @@ button{font-family:inherit}
       <div class="err-row bad"><span class="er-k">错误认识</span><span>默认 AB=BA，或由 AB=0 推出 A=0/B=0。</span></div>
       <div class="err-row good"><span class="er-k">正确结论</span><span>矩阵一般不可交换、消去律不成立；AB=0 不因子为零。</span></div>
     </div>
+  </div>
   <div class="err-block">
     <div class="eb-head">易错点 2 · |kA| 的幂次</div>
     <div class="eb-body">
       <div class="err-row bad"><span class="er-k">错误认识</span><span>把 |kA| 写成 k|A|。</span></div>
       <div class="err-row good"><span class="er-k">正确结论</span><span>n 阶矩阵 |kA|=k^n|A|，每行提一个 k。</span></div>
     </div>
+  </div>
   <div class="err-block">
     <div class="eb-head">易错点 3 · 二次型矩阵交叉项</div>
     <div class="eb-body">
       <div class="err-row bad"><span class="er-k">错误认识</span><span>把交叉项系数原样放在矩阵对称位置。</span></div>
       <div class="err-row good"><span class="er-k">正确结论</span><span>交叉项 x_i x_j 系数要平分，a_ij=a_ji=系数的一半。</span></div>
     </div>
+  </div>
   <div class="err-block">
     <div class="eb-head">易错点 4 · 对角化与重根</div>
     <div class="eb-body">
@@ -517,7 +520,7 @@ button{font-family:inherit}
           <div class="kp-head acc-head"><h4>行列式的常用计算方法</h4><span class="tags"><span class="tag hot">高频</span></span>
             <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div class="kp-body acc-body"><div class="inner">
-            <p class="define">数字型常用化上（下）三角法或展开法；含字母型利用性质化简；范德蒙德行列式 ∏_{i<j}(x_j−x_i) 应记住结论。</p>
+            <p class="define">数字型常用化上（下）三角法或展开法；含字母型利用性质化简；范德蒙德行列式 ∏_{i&lt;j}(x_j−x_i) 应记住结论。</p>
             <ul class="key-list"><li>各行（列）之和相等时先把列加到首列</li><li>范德蒙德结论直接套用</li></ul>
           </div></div>
         </div>
@@ -655,8 +658,8 @@ button{font-family:inherit}
           <div class="kp-head acc-head"><h4>线性方程组解的判定</h4><span class="tags"><span class="tag must">必考</span></span>
             <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div class="kp-body acc-body"><div class="inner">
-            <p class="define">n 元方程组 Ax=b：r(A)=r(A|b)=n 唯一解；r(A)=r(A|b)<n 无穷多解；r(A)≠r(A|b) 无解。齐次 Ax=0 必有零解，r(A)<n 时有非零解。</p>
-            <table class="cmp"><tr><th>秩的关系</th><th>Ax=b</th><th>Ax=0</th></tr><tr><td>r(A)=r(增广)=n</td><td>唯一解</td><td>只有零解</td></tr><tr><td>r(A)=r(增广)<n</td><td>无穷多解</td><td>有非零解</td></tr><tr><td>r(A)≠r(增广)</td><td>无解</td><td>—</td></tr></table>
+            <p class="define">n 元方程组 Ax=b：r(A)=r(A|b)=n 唯一解；r(A)=r(A|b)&lt;n 无穷多解；r(A)≠r(A|b) 无解。齐次 Ax=0 必有零解，r(A)&lt;n 时有非零解。</p>
+            <table class="cmp"><tr><th>秩的关系</th><th>Ax=b</th><th>Ax=0</th></tr><tr><td>r(A)=r(增广)=n</td><td>唯一解</td><td>只有零解</td></tr><tr><td>r(A)=r(增广)&lt;n</td><td>无穷多解</td><td>有非零解</td></tr><tr><td>r(A)≠r(增广)</td><td>无解</td><td>—</td></tr></table>
           </div></div>
         </div>
 
@@ -697,7 +700,7 @@ button{font-family:inherit}
           <div class="kp-head acc-head"><h4>线性相关与线性无关</h4><span class="tags"><span class="tag must">必考</span></span>
             <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div class="kp-body acc-body"><div class="inner">
-            <p class="define">存在不全为零的数使 k1a1+…+kmam=0 则线性相关，否则线性无关。判定：相关等价于齐次方程组有非零解、r(A)<m；无关等价于只有零解、r(A)=m。</p>
+            <p class="define">存在不全为零的数使 k1a1+…+kmam=0 则线性相关，否则线性无关。判定：相关等价于齐次方程组有非零解、r(A)&lt;m；无关等价于只有零解、r(A)=m。</p>
             <div class="plain"><span class="p-t">大白话</span>线性相关就是“有人能被别人凑出来”；无关就是谁也离不开谁、凑不出零。</div>
             <ul class="key-list"><li>含零向量的向量组必相关</li><li>向量个数大于维数必相关</li><li>单个非零向量无关</li></ul>
           </div></div>
